@@ -45,6 +45,7 @@ Saudi content comes first. National and religious occasions use Umm al-Qura Hijr
 - The site must reflect **the Waves identity** (confirmed 2026-12-09). The only brand asset is the logo, `public/brand/waves.png`: a deep purple wordmark (about `#662D91`) with a blue-to-purple gradient (about `#3399D6` → purple) on the "W", rounded wave-like curves, and a geometric Arabic line «شركة ويفز للتسويق». There is no brand guide, secondary palette or official typeface.
 - Product name: رَزنامة / Roznamah. Arabic tagline: «قوِّم عامك بمناسباتك».
 - The "تصميم وإعداد ويفز / Designed by Waves" stamp appears on every output page and in the email.
+- **Standing preference (Waves, 2026-12-13):** after seeing two concept directions, Waves chose the category-standard look, played straight: a clean, conventional product website with no themed concept. The quality bar is **Stripe, Canva and Linear**: their restraint, precision, finish and quality of interaction. "Luxurious" (فخم) means that level of craft, not ornament.
 
 ## Evidence on Hand
 
