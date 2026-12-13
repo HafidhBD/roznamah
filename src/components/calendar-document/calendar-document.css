@@ -330,13 +330,6 @@
 .rzm-band:not(.has-logo) .rzm-orb-a {
   display: none;
 }
-.rzm-orb-b {
-  width: 40mm;
-  height: 40mm;
-  inset-inline-end: 44mm;
-  bottom: -24mm;
-  border: 0.7mm solid color-mix(in srgb, var(--p-ink) 26%, transparent);
-}
 .rzm-band-title {
   position: relative;
   min-width: 0;
@@ -433,7 +426,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: repeat(6, 1fr);
+  grid-template-rows: repeat(var(--weeks, 6), 1fr);
   gap: 1.2mm;
 }
 .rzm-cell {
@@ -451,11 +444,10 @@
 }
 .rzm-cell.is-outside {
   background: none;
-  box-shadow: inset 0 0 0 0.2mm color-mix(in srgb, var(--p) 7%, #fff);
 }
 .rzm-cell.is-outside .rz-gday {
-  color: #d4d0de;
-  font-weight: 500;
+  color: #dcd8e4;
+  font-weight: 400;
 }
 .rzm-cell.is-weekend .rz-gday {
   color: var(--p);
@@ -739,7 +731,7 @@
   margin-top: 4mm;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: auto repeat(6, 1fr);
+  grid-template-rows: auto repeat(var(--weeks, 6), 1fr);
   border: 0.4mm solid var(--p);
 }
 .rzo-th {
@@ -784,11 +776,7 @@
   font-weight: 400;
 }
 .rzo-td.is-outside {
-  background: repeating-linear-gradient(
-    135deg,
-    #fff 0 1.1mm,
-    color-mix(in srgb, var(--p) 7%, #fff) 1.1mm 1.5mm
-  );
+  background: color-mix(in srgb, var(--p) 3%, #fff);
 }
 .rzo-td .rz-gday {
   font-family: var(--kufi);

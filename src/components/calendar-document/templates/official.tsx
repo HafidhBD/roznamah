@@ -2,6 +2,7 @@
  * Official: a double-ruled frame, a centered letterhead with the logo, formal Noto Kufi headings
  * and a ruled table grid with marked lines for occasions.
  */
+import type { CSSProperties } from 'react';
 import { toHijri } from '@/lib/dates/hijri';
 import type { SnapshotMonth } from '@/lib/snapshot-core';
 import { hijriRange, isWeekend, monthName, monthOccasions, gridDays, weekDows, weekdayName, yearRange } from '../doc';
@@ -77,11 +78,13 @@ function Month({ ctx, month, index }: MonthProps) {
               {monthName(langs.second, month.year, month.month0)} {month.year}
             </Second>
           )}
-          {design.showHijri && <span className="rzo-hijri-range">{hijriRange(langs.main, month.year, month.month0)}</span>}
+          {design.showHijri && (
+            <span className="rzo-hijri-range">{hijriRange(langs.main, month.year, month.month0)}</span>
+          )}
         </div>
       </header>
 
-      <div className="rzo-table">
+      <div className="rzo-table" style={{ '--weeks': weeks.length } as CSSProperties}>
         {dows.map((dow) => (
           <div key={`h${dow}`} className={`rzo-th ${isWeekend(dow) ? 'is-weekend' : ''}`}>
             {weekdayName(langs.main, dow)}

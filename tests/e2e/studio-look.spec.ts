@@ -81,8 +81,26 @@ test('a long address in the download confirmation wraps at 360px', async ({ page
 test('the page-chip row fades at its end so it reads as a scroller', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
-  const mask = await page
-    .locator('main nav')
-    .evaluate((el) => getComputedStyle(el).getPropertyValue('mask-image'));
+  const mask = await page.locator('main nav').evaluate((el) => getComputedStyle(el).getPropertyValue('mask-image'));
   expect(mask).toMatch(/gradient/);
+});
+
+test('a month page prints only the weeks it needs', async ({ page }) => {
+  // A first visit starts the calendar next January; page 2 is February.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio', { waitUntil: 'networkidle' });
+  const month = page.getByTestId('preview').locator('[data-page="month"]');
+  await expect(async () => {
+    await page.getByTestId('preview-page-2').click();
+    await expect(month).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const rows = await month.evaluate((el) => {
+    const grid = el.querySelector('.rzm-grid, .rzo-table')!;
+    const cells = [...grid.children].filter((c) => !c.classList.contains('rzo-th'));
+    const weeks = [];
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    return weeks.map((w) => w.some((c) => !c.classList.contains('is-outside')));
+  });
+  expect(rows.length).toBeLessThanOrEqual(6);
+  expect(rows.every(Boolean)).toBe(true);
 });
