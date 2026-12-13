@@ -1,5 +1,7 @@
 'use client';
 
+import { Chip, OptionCard } from '@/components/ui';
+
 type Props = {
   id: string;
   label: string;
@@ -11,24 +13,9 @@ type Props = {
 };
 
 export function ChoiceChip({ label, selected, onToggle, variant = 'chip', testId }: Props) {
-  const base =
-    'cursor-pointer select-none border text-start transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
-  const size =
-    variant === 'card'
-      ? 'flex min-h-16 items-center rounded-2xl px-4 py-3 text-sm sm:text-base font-semibold'
-      : 'rounded-full px-4 py-2 text-sm';
-  const tone = selected
-    ? 'border-brand bg-brand text-white shadow-sm'
-    : 'border-line bg-surface text-ink hover:border-brand hover:text-brand';
-  return (
-    <button
-      type="button"
-      data-testid={testId}
-      aria-pressed={selected}
-      onClick={onToggle}
-      className={`${base} ${size} ${tone}`}
-    >
-      {label}
-    </button>
+  return variant === 'card' ? (
+    <OptionCard title={label} selected={selected} onSelect={onToggle} testId={testId} className="justify-center" />
+  ) : (
+    <Chip label={label} selected={selected} onToggle={onToggle} testId={testId} />
   );
 }

@@ -54,3 +54,28 @@ test('uploaded logo appears in the hero', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('hero-preview').locator('img').first()).toBeVisible();
 });
+
+test('recommendation cards show kind, no emoji', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('sector-government').click();
+  await page.getByTestId('chip-health').click();
+  await page.getByTestId('recommend-btn').click();
+  await remember(page.context());
+  const card = page.getByTestId('rec-card').first();
+  await expect(card).toBeVisible();
+  const kind = (await card.getByTestId('rec-kind').innerText()).trim();
+  expect(['وطنية', 'دينية', 'عالمية', 'مهنية', 'تجارية']).toContain(kind);
+  await expect(card.getByTestId('rec-fit')).toBeVisible();
+  expect(await card.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
+});
+
+test('keyboard focus is visible on chips', async ({ page }) => {
+  await page.goto('/');
+  const chip = page.getByTestId('chip-health');
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press('Tab');
+    if (await chip.evaluate((el) => el === document.activeElement)) break;
+  }
+  await expect(chip).toBeFocused();
+  expect(await chip.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+});

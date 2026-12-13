@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { Alert, Button, buttonClass, cx, Field, inputClass } from '@/components/ui';
 import { t, type Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
@@ -23,8 +24,7 @@ type Props = {
 
 const SAVE_DELAY_MS = 500;
 const PAGE_SIZE = 12;
-const toggleIn = (list: string[], key: string) =>
-  list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+const toggleIn = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
 export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   const [sel, setSel] = useState(initial.selections);
@@ -108,11 +108,19 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   const highNotAdded = (recs ?? []).filter((r) => r.band === 'high' && !draft.has(r.eventId));
   const hasHigh = (recs ?? []).some((r) => r.band === 'high');
 
-  const step = (title: string, hint: string, children: React.ReactNode) => (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="flex flex-wrap items-baseline gap-x-2 text-lg font-semibold">
-        {title}
-        <span className="text-sm font-normal text-muted">{hint}</span>
+  const step = (n: number, title: string, hint: string, children: React.ReactNode) => (
+    <fieldset className="flex flex-col gap-4 py-7 first:pt-0">
+      <legend className="contents">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span
+            aria-hidden
+            className="tabular flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand"
+          >
+            {n}
+          </span>
+          <span className="font-display text-lg font-semibold text-ink">{title}</span>
+          {hint && <span className="text-sm text-muted">{hint}</span>}
+        </span>
       </legend>
       {children}
     </fieldset>
@@ -135,44 +143,49 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
 
   return (
     <>
-      <section className="flex flex-col gap-8 rounded-3xl border border-line bg-surface p-5 shadow-sm md:p-8">
-        {step(
-          t(lang, 'plan.step.sector'),
-          '',
-          <div className="grid grid-cols-2 gap-3">
-            {taxonomy.sector.map((o) => (
-              <ChoiceChip
-                key={o.key}
-                id={o.key}
-                testId={`sector-${o.key}`}
-                variant="card"
-                label={o.label}
-                selected={sel.sector === o.key}
-                onToggle={() => change({ ...sel, sector: sel.sector === o.key ? null : o.key }, startMonth)}
-              />
-            ))}
-          </div>,
-        )}
-        {step(t(lang, 'plan.step.field'), t(lang, 'plan.hint.multi'), chips('field', 'fields'))}
-        {step(
-          t(lang, 'plan.step.audience'),
-          `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
-          chips('audience', 'audiences'),
-        )}
-        {step(
-          t(lang, 'plan.step.use'),
-          `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
-          chips('use', 'uses'),
-        )}
+      <section className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-raised md:p-8">
+        <div className="flex flex-col divide-y divide-line">
+          {step(
+            1,
+            t(lang, 'plan.step.sector'),
+            '',
+            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+              {taxonomy.sector.map((o) => (
+                <ChoiceChip
+                  key={o.key}
+                  id={o.key}
+                  testId={`sector-${o.key}`}
+                  variant="card"
+                  label={o.label}
+                  selected={sel.sector === o.key}
+                  onToggle={() => change({ ...sel, sector: sel.sector === o.key ? null : o.key }, startMonth)}
+                />
+              ))}
+            </div>,
+          )}
+          {step(2, t(lang, 'plan.step.field'), t(lang, 'plan.hint.multi'), chips('field', 'fields'))}
+          {step(
+            3,
+            t(lang, 'plan.step.audience'),
+            `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
+            chips('audience', 'audiences'),
+          )}
+          {step(
+            4,
+            t(lang, 'plan.step.use'),
+            `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
+            chips('use', 'uses'),
+          )}
+        </div>
 
-        <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
-          <label className="flex flex-col gap-2 text-sm font-semibold sm:w-64">
-            {t(lang, 'plan.startMonth')}
+        <div className="flex flex-col gap-4 border-t border-line pt-7 sm:flex-row sm:items-end sm:justify-between">
+          <Field id="start-month" label={t(lang, 'plan.startMonth')} className="sm:w-72">
             <select
+              id="start-month"
               data-testid="start-month"
               value={startMonth}
               onChange={(e) => change(sel, e.target.value)}
-              className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base font-normal"
+              className={inputClass}
             >
               {months.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -180,43 +193,36 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
                 </option>
               ))}
             </select>
-          </label>
-          <button
-            type="button"
-            data-testid="recommend-btn"
-            onClick={recommend}
-            disabled={loading}
-            className="min-h-12 rounded-xl bg-brand px-8 text-base font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
-          >
+          </Field>
+          <Button data-testid="recommend-btn" onClick={recommend} loading={loading} className="sm:min-w-56">
             {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
-          </button>
+          </Button>
         </div>
       </section>
 
       {failed && (
-        <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <Alert tone="danger" className="mt-6">
           {t(lang, 'plan.results.error')}
-        </p>
+        </Alert>
       )}
 
       {recs && (
-        <section className="mt-10" aria-live="polite" data-testid="results">
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-xl font-semibold">
+        <section className="mt-12" aria-live="polite" data-testid="results">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="flex flex-wrap items-baseline gap-x-2 font-display text-2xl font-semibold text-ink">
               {t(lang, 'plan.results.title')}
-              <span className="ms-2 text-sm font-normal text-muted">
+              <span className="tabular font-sans text-sm font-normal text-muted">
                 {recs.length} {t(lang, 'plan.results.count')}
               </span>
             </h2>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               data-testid="add-high"
               disabled={highNotAdded.length === 0}
               onClick={() => draft.add(highNotAdded.map((r) => r.eventId))}
-              className="min-h-11 rounded-xl border border-brand px-5 text-sm font-semibold text-brand transition hover:bg-[#f1ecff] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t(lang, hasHigh ? 'plan.addAllHigh' : 'plan.addAllHigh.none')}
-            </button>
+            </Button>
           </div>
           {recs.length === 0 ? (
             <p className="text-muted">{t(lang, 'plan.results.empty')}</p>
@@ -235,38 +241,29 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
             </div>
           )}
           {recs.length > visible && (
-            <div className="mt-6 flex justify-center">
-              <button
-                type="button"
-                data-testid="show-more"
-                onClick={() => setVisible((v) => v + PAGE_SIZE)}
-                className="min-h-11 rounded-xl border border-line bg-surface px-8 text-sm font-semibold hover:border-brand hover:text-brand"
-              >
+            <div className="mt-8 flex justify-center">
+              <Button variant="secondary" data-testid="show-more" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
                 {t(lang, 'plan.showMore')}
-              </button>
+              </Button>
             </div>
           )}
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-12 z-10 border-t border-line bg-surface/95 backdrop-blur md:bottom-0">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-2 px-3 md:bottom-4">
         {draft.failure && (
-          <div className="mx-auto max-w-5xl px-4 pt-3">
+          <div className="pointer-events-auto w-full max-w-[560px]">
             <DraftFailureAlert lang={lang} failure={draft.failure} onDismiss={draft.clearFailure} testId="plan-error" />
           </div>
         )}
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <p className="text-sm font-semibold" data-testid="plan-bar">
-            <span data-testid="plan-count" className="text-brand">
+        <div className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-2xl border border-line bg-surface py-2 ps-5 pe-2 shadow-raised">
+          <p className="text-sm text-ink" data-testid="plan-bar">
+            <span data-testid="plan-count" className="tabular font-semibold text-brand">
               {draft.count}
             </span>{' '}
             {t(lang, 'plan.bar.suffix')}
           </p>
-          <Link
-            href="/calendar"
-            data-testid="plan-bar-link"
-            className="rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
-          >
+          <Link href="/calendar" data-testid="plan-bar-link" className={cx(buttonClass('primary', 'sm'), 'shrink-0')}>
             {t(lang, 'plan.bar.open')}
           </Link>
         </div>
