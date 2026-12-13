@@ -8,7 +8,7 @@ const testDb =
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx'],
     passWithNoTests: true,
     // next-auth imports 'next/server' without an extension; let vite resolve it.
     server: { deps: { inline: ['next-auth'] } },
