@@ -47,6 +47,13 @@ describe('download email', () => {
     expect(downloadEmail('ar', 'https://x/download/t', 'Org\r\nBcc: x@evil.test').subject).toBe('تقويم OrgBcc: x@evil.test جاهز للتحميل');
   });
 
+  it('the button and link wear Waves purple', () => {
+    const { html } = downloadEmail('ar', 'https://x/download/t', 'Org');
+    expect(html).toContain('background:#662d91');
+    expect(html).toContain('color:#662d91');
+    expect(html).not.toMatch(/#6d3df5/i);
+  });
+
   it('English is LTR', () => {
     const { subject, html } = downloadEmail('en', 'https://x/download/t', 'Acme');
     expect(subject).toBe('Your Acme calendar is ready to download');

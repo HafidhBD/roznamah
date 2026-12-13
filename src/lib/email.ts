@@ -125,10 +125,10 @@ export function downloadEmail(lang: Lang, link: string, rawOrgName: string) {
 <tr><td style="padding:8px 32px 0;"><h1 style="margin:0;font-size:22px;line-height:1.5;font-weight:700;">${e(heading)}</h1></td></tr>
 <tr><td style="padding:12px 32px 0;font-size:15px;line-height:1.8;color:#4b4566;">${e(body)}</td></tr>
 <tr><td align="center" style="padding:28px 32px;">
-<a href="${e(link)}" style="display:inline-block;background:#6d3df5;color:#ffffff;text-decoration:none;font-size:17px;font-weight:700;padding:16px 40px;border-radius:14px;">${e(button)}</a>
+<a href="${e(link)}" style="display:inline-block;background:#662d91;color:#ffffff;text-decoration:none;font-size:17px;font-weight:700;padding:16px 40px;border-radius:14px;">${e(button)}</a>
 </td></tr>
 <tr><td style="padding:0 32px;font-size:13px;line-height:1.8;color:#6b6585;">${e(validity)}</td></tr>
-<tr><td style="padding:12px 32px 0;font-size:12px;line-height:1.7;color:#8a85a0;">${e(fallback)}<br><a href="${e(link)}" style="color:#6d3df5;word-break:break-all;" dir="ltr">${e(link)}</a></td></tr>
+<tr><td style="padding:12px 32px 0;font-size:12px;line-height:1.7;color:#8a85a0;">${e(fallback)}<br><a href="${e(link)}" style="color:#662d91;word-break:break-all;" dir="ltr">${e(link)}</a></td></tr>
 <tr><td style="padding:24px 32px 28px;font-size:12px;color:#8a85a0;border-top:1px solid #efecf6;margin-top:16px;">${e(footer)}</td></tr>
 </table>
 </td></tr>

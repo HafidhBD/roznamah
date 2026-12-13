@@ -36,7 +36,7 @@ describe('draft API', () => {
     expect(header).toMatch(/Max-Age=7776000/i);
     expect(header).toMatch(/SameSite=lax/i);
     expect(json.calendar.startMonth).toMatch(/^\d{4}-01-01$/);
-    expect(json.calendar.design.primary).toBe('#6d3df5');
+    expect(json.calendar.design.primary).toBe('#662d91');
     expect(json.events).toEqual([]);
   });
 
@@ -107,7 +107,7 @@ describe('draft API', () => {
     const bad = await PATCH(req('PATCH', '/api/draft', token, { design: { primary: 'red' } }));
     expect(bad.status).toBe(400);
     const j = await (await GET(req('GET', '/api/draft', token))).json();
-    expect(j.calendar.design.primary).toBe('#6d3df5');
+    expect(j.calendar.design.primary).toBe('#662d91');
   });
 
   it('merges a partial design, normalizes startMonth and validates selections', async () => {
@@ -142,7 +142,7 @@ describe('draft API', () => {
     );
     expect(inside.status).toBe(200);
     const ev = (await inside.json()).events[0];
-    expect(ev).toMatchObject({ custom: true, kind: 'custom', icon: '★', color: '#6d3df5', title: 'حدث', eventId: null });
+    expect(ev).toMatchObject({ custom: true, kind: 'custom', icon: '★', color: '#662d91', title: 'حدث', eventId: null });
     expect(ev.occurrences[0]).toMatchObject({ start: `${year}-05-10`, status: 'confirmed' });
   });
 
