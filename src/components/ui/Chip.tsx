@@ -20,7 +20,14 @@ export function Chip({ label, selected, onToggle, testId }: Props) {
     >
       {selected && (
         <svg viewBox="0 0 16 16" aria-hidden className="me-1.5 inline size-3.5 align-[-2px]">
-          <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="m3.5 8.5 3 3 6-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       )}
       {label}

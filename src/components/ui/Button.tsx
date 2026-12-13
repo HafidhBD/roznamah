@@ -24,9 +24,22 @@ export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize
     SIZE[size],
   );
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize; loading?: boolean };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+};
 
-export function Button({ variant = 'primary', size = 'md', loading = false, className, disabled, type, children, ...rest }: Props) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  className,
+  disabled,
+  type,
+  children,
+  ...rest
+}: Props) {
   return (
     <button
       type={type ?? 'button'}

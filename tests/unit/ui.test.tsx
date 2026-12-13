@@ -13,7 +13,9 @@ describe('ui primitives', () => {
   });
 
   test('Chip exposes aria-pressed', () => {
-    expect(renderToStaticMarkup(<Chip label="A" selected onToggle={noop} testId="c" />)).toContain('aria-pressed="true"');
+    expect(renderToStaticMarkup(<Chip label="A" selected onToggle={noop} testId="c" />)).toContain(
+      'aria-pressed="true"',
+    );
     expect(renderToStaticMarkup(<Chip label="A" selected={false} onToggle={noop} testId="c" />)).toContain(
       'aria-pressed="false"',
     );

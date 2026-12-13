@@ -9,7 +9,14 @@ export const inputClass = cx(
   focusRing,
 );
 
-type Props = { id: string; label: ReactNode; hint?: ReactNode; error?: ReactNode; children: ReactNode; className?: string };
+type Props = {
+  id: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
 
 /** Label + control + hint + error. The error paragraph's id is `${id}-error`. */
 export function Field({ id, label, hint, error, children, className }: Props) {

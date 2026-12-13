@@ -90,11 +90,6 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Pages that need the full width (the studio's side-by-side preview). */
-main:has(> [data-wide]) {
-  max-width: 1440px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

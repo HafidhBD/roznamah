@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { DownloadStatusView } from '@/components/download/DownloadStatusView';
 import { getLang, t } from '@/i18n';
 import { getDownloadStatus } from '@/lib/downloads';
+import { Container } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,5 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const [lang, status] = await Promise.all([getLang(), getDownloadStatus(token)]);
-  return <DownloadStatusView lang={lang} token={token} initial={status} />;
+  return (
+    <Container>
+      <DownloadStatusView lang={lang} token={token} initial={status} />
+    </Container>
+  );
 }
