@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { CustomPayload, CustomResult } from '@/components/plan-builder/useDraftEvents';
+import { Button, cx, focusRing, inputClass } from '@/components/ui';
 import { Modal } from './Modal';
 import { monthLabel, pad, spanMonths } from './util';
 
@@ -17,8 +18,8 @@ type Props = {
 };
 
 const PRESETS = ['#0f9d77', '#e0702c', '#d6336c', '#2f6fdd', '#c79a2e'];
-const field =
-  'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
+const field = inputClass;
+const label = 'flex flex-col gap-1.5 text-sm font-medium text-ink';
 
 export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit, onClose }: Props) {
   const [titleAr, setTitleAr] = useState('');
@@ -67,15 +68,20 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
 
   const err = (k: keyof typeof errors) =>
     errors[k] && (
-      <p role="alert" data-testid={`custom-error-${k}`} className="mt-1 text-sm text-red-700">
+      <p role="alert" data-testid={`custom-error-${k}`} className="text-[13px] font-normal text-danger">
         {t(lang, errors[k])}
       </p>
     );
 
   return (
-    <Modal title={t(lang, 'calendar.custom.title')} closeLabel={t(lang, 'calendar.day.close')} onClose={onClose} testId="custom-form">
+    <Modal
+      title={t(lang, 'calendar.custom.title')}
+      closeLabel={t(lang, 'calendar.day.close')}
+      onClose={onClose}
+      testId="custom-form"
+    >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+        <label className={label}>
           {t(lang, 'calendar.custom.titleAr')}
           <input
             data-testid="custom-title-ar"
@@ -88,7 +94,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
           />
           {err('titleAr')}
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+        <label className={label}>
           {t(lang, 'calendar.custom.titleEn')}
           <input
             data-testid="custom-title-en"
@@ -102,7 +108,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
           {err('titleEn')}
         </label>
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-semibold">{t(lang, 'calendar.custom.date')}</legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink">{t(lang, 'calendar.custom.date')}</legend>
           <div className="flex gap-2">
             <select
               data-testid="custom-day"
@@ -136,7 +142,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
           {err('date')}
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-semibold">{t(lang, 'calendar.custom.color')}</legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink">{t(lang, 'calendar.custom.color')}</legend>
           <div className="flex flex-wrap gap-2.5">
             {colors.map((c) => (
               <button
@@ -146,9 +152,11 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
                 aria-pressed={color === c}
                 aria-label={c}
                 onClick={() => setColor(c)}
-                className={`size-9 rounded-full border-2 border-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                  color === c ? 'ring-2 ring-ink' : 'ring-1 ring-line'
-                }`}
+                className={cx(
+                  'size-9 rounded-full border-2 border-white transition-shadow duration-150',
+                  focusRing,
+                  color === c ? 'ring-2 ring-ink' : 'ring-1 ring-line',
+                )}
                 style={{ background: c }}
               />
             ))}
@@ -156,21 +164,12 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
         </fieldset>
         {err('form')}
         <div className="flex gap-3 pt-1">
-          <button
-            type="submit"
-            data-testid="custom-submit"
-            disabled={saving}
-            className="min-h-11 flex-1 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
-          >
+          <Button type="submit" data-testid="custom-submit" loading={saving} className="flex-1">
             {saving ? t(lang, 'calendar.custom.saving') : t(lang, 'calendar.custom.save')}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-xl border border-line px-4 text-sm font-semibold text-muted hover:border-brand hover:text-brand"
-          >
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
             {t(lang, 'calendar.custom.cancel')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
