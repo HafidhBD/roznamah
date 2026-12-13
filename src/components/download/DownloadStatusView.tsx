@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { Alert, Button, buttonClass, cx, focusRing } from '@/components/ui';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { DownloadStatus } from '@/lib/downloads';
 import type { DownloadFile } from '@/db/schema';
@@ -13,7 +14,15 @@ type Props = { lang: Lang; token: string; initial: DownloadStatus | null };
 type View = 'preparing' | 'ready' | 'expired' | 'failed' | 'notFound';
 
 const viewOf = (s: DownloadStatus | null): View =>
-  !s ? 'notFound' : s.expired ? 'expired' : s.status === 'ready' ? 'ready' : s.status === 'failed' ? 'failed' : 'preparing';
+  !s
+    ? 'notFound'
+    : s.expired
+      ? 'expired'
+      : s.status === 'ready'
+        ? 'ready'
+        : s.status === 'failed'
+          ? 'failed'
+          : 'preparing';
 
 /** Polls the status every 3 s while queued / rendering. */
 function useDownloadStatus(token: string, initial: DownloadStatus | null) {
@@ -67,7 +76,14 @@ function Icon({ kind }: { kind: 'clock' | 'check' | 'alert' | 'file' }) {
   };
   return (
     <svg viewBox="0 0 24 24" className="size-full" aria-hidden>
-      <path d={paths[kind]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={paths[kind]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -105,54 +121,73 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     );
   }
 
-  const header = (tone: string, icon: Parameters<typeof Icon>[0]['kind'], title: MessageKey, body: MessageKey, spin = false) => (
+  const header = (tone: string, icon: Parameters<typeof Icon>[0]['kind'], title: MessageKey, body?: MessageKey) => (
     <div className="flex flex-col items-center gap-4 text-center">
-      <span className={`flex size-16 items-center justify-center rounded-full p-4 ${tone} ${spin ? 'animate-pulse' : ''}`}>
+      <span className={cx('flex size-14 items-center justify-center rounded-full p-3.5', tone)}>
         <Icon kind={icon} />
       </span>
-      <h1 className="text-2xl font-semibold leading-snug md:text-3xl">{t(lang, title)}</h1>
-      <p className="max-w-md text-sm leading-relaxed text-muted">{t(lang, body)}</p>
+      <h1 className="font-display text-2xl leading-snug font-bold text-ink md:text-[28px]">{t(lang, title)}</h1>
+      {body && <p className="max-w-md text-[15px] leading-relaxed text-muted">{t(lang, body)}</p>}
     </div>
   );
 
-  const studioLink = (
-    <Link href="/studio" className="text-sm font-medium text-brand hover:underline">
-      {t(lang, 'dlp.studio')}
-    </Link>
-  );
+  const textLink = cx('rounded text-sm font-medium text-accent-ink underline-offset-4 hover:underline', focusRing);
   const againButton = (
     <Link
       href={AGAIN_HREF}
       data-testid="download-again"
-      className="flex min-h-12 items-center justify-center rounded-xl bg-brand px-8 text-base font-semibold text-white shadow-sm hover:bg-brand/90"
+      className={cx(buttonClass('primary', 'md'), 'min-h-12 w-full')}
     >
       {t(lang, 'dlp.again')}
     </Link>
   );
+  const problem = (
+    tone: 'warning' | 'danger' | 'info',
+    icon: 'clock' | 'alert',
+    title: MessageKey,
+    body: MessageKey,
+  ) => (
+    <>
+      {header(
+        tone === 'warning'
+          ? 'bg-warning-soft text-warning'
+          : tone === 'danger'
+            ? 'bg-danger-soft text-danger'
+            : 'bg-bg-subtle text-muted',
+        icon,
+        title,
+      )}
+      <Alert tone={tone}>{t(lang, body)}</Alert>
+      {againButton}
+    </>
+  );
 
   const steps: { key: MessageKey; state: 'done' | 'active' | 'todo' }[] = [
     { key: 'dlp.step.queued', state: status?.status === 'queued' ? 'active' : 'done' },
-    { key: 'dlp.step.rendering', state: status?.status === 'rendering' ? 'active' : status?.status === 'queued' ? 'todo' : 'done' },
+    {
+      key: 'dlp.step.rendering',
+      state: status?.status === 'rendering' ? 'active' : status?.status === 'queued' ? 'todo' : 'done',
+    },
     { key: 'dlp.step.ready', state: view === 'ready' ? 'done' : 'todo' },
   ];
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-8 py-6" data-testid="download-page" data-state={view}>
-      <div className="flex flex-col gap-8 rounded-3xl border border-line bg-surface px-5 py-8 shadow-sm sm:px-10">
+    <div className="mx-auto flex max-w-[560px] flex-col gap-6 py-4" data-testid="download-page" data-state={view}>
+      <div className="flex flex-col gap-7 rounded-2xl border border-line bg-surface px-5 py-8 shadow-raised sm:px-10 sm:py-10">
         {view === 'preparing' && (
           <>
-            {header('bg-brand/10 text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body', true)}
-            <div className="flex flex-col gap-4">
+            {header('bg-brand-soft text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
+            <div className="flex flex-col gap-5">
               <div
                 role="progressbar"
                 aria-label={t(lang, 'dlp.preparing.title')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress)}
-                className="h-2.5 overflow-hidden rounded-full bg-[#ece8f6]"
+                className="h-1.5 overflow-hidden rounded-full bg-line"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-brand to-[#9d7bff] transition-[width] duration-500 ease-out"
+                  className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -160,15 +195,20 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                 {steps.map((s) => (
                   <li key={s.key} className="flex flex-col items-center gap-1.5" data-step-state={s.state}>
                     <span
-                      className={`flex size-6 items-center justify-center rounded-full p-1 ${
+                      className={cx(
+                        'flex size-6 items-center justify-center rounded-full p-1',
                         s.state === 'done'
                           ? 'bg-brand text-white'
                           : s.state === 'active'
-                            ? 'bg-brand/15 text-brand ring-2 ring-brand/40'
-                            : 'bg-[#ece8f6] text-muted'
-                      }`}
+                            ? 'bg-brand-soft text-brand ring-2 ring-brand/40'
+                            : 'bg-bg-subtle text-muted ring-1 ring-line',
+                      )}
                     >
-                      {s.state === 'done' ? <Icon kind="check" /> : <span className="size-1.5 rounded-full bg-current" />}
+                      {s.state === 'done' ? (
+                        <Icon kind="check" />
+                      ) : (
+                        <span className="size-1.5 rounded-full bg-current" />
+                      )}
                     </span>
                     <span className={s.state === 'todo' ? 'text-muted' : 'font-medium text-ink'}>{t(lang, s.key)}</span>
                   </li>
@@ -180,21 +220,24 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
 
         {view === 'ready' && (
           <>
-            {header('bg-emerald-50 text-emerald-600', 'check', 'dlp.ready.title', 'dlp.ready.body')}
-            <ul className="flex flex-col gap-3" data-testid="download-files">
+            {header('bg-success-soft text-success', 'check', 'dlp.ready.title', 'dlp.ready.body')}
+            <ul
+              className="flex flex-col divide-y divide-line rounded-xl border border-line"
+              data-testid="download-files"
+            >
               {files.map((f) => {
                 const label = fileLabel(lang, f);
                 return (
-                  <li key={f.name} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 sm:p-4">
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 p-2.5 text-brand">
+                  <li key={f.name} className="flex items-center gap-3 p-3 sm:p-4">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft p-2.5 text-brand">
                       <Icon kind="file" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-sm font-semibold text-ink">{label.title}</span>
-                      <span className="truncate text-xs text-muted" data-testid="file-details">
+                      <span className="text-sm font-semibold break-words text-ink">{label.title}</span>
+                      <span className="tabular text-xs text-muted" data-testid="file-details">
                         {label.sub}
                       </span>
-                      <span className="truncate font-mono text-[11px] text-muted/80">
+                      <span className="truncate font-mono text-[11px] text-muted">
                         <bdi>{f.name}</bdi>
                       </span>
                     </span>
@@ -202,10 +245,17 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                       href={f.url}
                       download={f.name}
                       data-testid={`file-${f.name}`}
-                      className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand/90"
+                      className={cx(buttonClass('primary', 'sm'), 'shrink-0')}
                     >
                       <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
-                        <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path
+                          d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                       {t(lang, 'dlp.download')}
                     </a>
@@ -214,38 +264,25 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
               })}
             </ul>
             {files.length > 1 && (
-              <button
-                type="button"
-                data-testid="download-all"
-                onClick={downloadAll}
-                className="min-h-12 rounded-xl border-2 border-brand px-6 text-base font-semibold text-brand hover:bg-brand/5"
-              >
+              <Button variant="secondary" data-testid="download-all" onClick={downloadAll} className="min-h-12">
                 {t(lang, 'dlp.downloadAll')}
-              </button>
+              </Button>
             )}
           </>
         )}
 
-        {view === 'expired' && (
-          <>
-            {header('bg-amber-50 text-amber-600', 'clock', 'dlp.expired.title', 'dlp.expired.body')}
-            {againButton}
-          </>
-        )}
-        {view === 'failed' && (
-          <>
-            {header('bg-red-50 text-red-600', 'alert', 'dlp.failed.title', 'dlp.failed.body')}
-            {againButton}
-          </>
-        )}
-        {view === 'notFound' && (
-          <>
-            {header('bg-[#ece8f6] text-muted', 'alert', 'dlp.notFound.title', 'dlp.notFound.body')}
-            {againButton}
-          </>
-        )}
+        {view === 'expired' && problem('warning', 'clock', 'dlp.expired.title', 'dlp.expired.body')}
+        {view === 'failed' && problem('danger', 'alert', 'dlp.failed.title', 'dlp.failed.body')}
+        {view === 'notFound' && problem('info', 'alert', 'dlp.notFound.title', 'dlp.notFound.body')}
       </div>
-      <div className="text-center">{studioLink}</div>
+      <div className="flex items-center justify-center gap-5">
+        <Link href="/studio" className={textLink}>
+          {t(lang, 'dlp.studio')}
+        </Link>
+        <Link href="/" className={textLink}>
+          {t(lang, 'nav.home')}
+        </Link>
+      </div>
     </div>
   );
 }

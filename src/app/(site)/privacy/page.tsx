@@ -20,22 +20,26 @@ export default async function Page() {
   const email = privacyEmail();
   return (
     <Container>
-      <article className="mx-auto flex max-w-2xl flex-col gap-6 py-4" data-testid="privacy">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-3xl font-semibold">{t(lang, 'privacy.title')}</h1>
-          <p className="leading-relaxed text-muted">{t(lang, 'privacy.intro')}</p>
+      <article className="mx-auto flex max-w-[680px] flex-col gap-10 py-2" data-testid="privacy">
+        <header className="flex flex-col gap-4 border-b border-line pb-8">
+          <h1 className="font-display text-4xl leading-tight font-bold text-ink">{t(lang, 'privacy.title')}</h1>
+          <p className="text-[17px] leading-[1.8] text-muted">{t(lang, 'privacy.intro')}</p>
         </header>
         {SECTIONS.map((s) => (
-          <section key={s.title} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
-            <h2 className="text-lg font-semibold">{t(lang, s.title)}</h2>
-            <p className="leading-relaxed text-ink/90">{t(lang, s.body)}</p>
+          <section key={s.title} className="flex flex-col gap-3">
+            <h2 className="font-display text-xl font-semibold text-ink">{t(lang, s.title)}</h2>
+            <p className="text-[17px] leading-[1.8] text-ink/85">{t(lang, s.body)}</p>
           </section>
         ))}
-        <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
-          <h2 className="text-lg font-semibold">{t(lang, 'privacy.delete.title')}</h2>
-          <p className="leading-relaxed text-ink/90">
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl font-semibold text-ink">{t(lang, 'privacy.delete.title')}</h2>
+          <p className="text-[17px] leading-[1.8] text-ink/85">
             {t(lang, 'privacy.delete.body')}{' '}
-            <a href={`mailto:${email}`} dir="ltr" className="font-medium text-brand hover:underline">
+            <a
+              href={`mailto:${email}`}
+              dir="ltr"
+              className="rounded font-medium text-accent-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
               {email}
             </a>
           </p>
