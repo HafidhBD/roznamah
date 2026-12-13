@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { cx, focusRing } from '@/components/ui';
+import { cx, focusRing, Container } from '@/components/ui';
 import { t, type Lang } from '@/i18n';
-import { ShellContainer } from './ShellContainer';
 import { LangToggle } from './SiteHeader';
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   return (
     <footer data-testid="site-footer" className="mt-16 border-t border-line bg-bg-subtle">
-      <ShellContainer className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+      <Container className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark, intrinsic size known */}
           <img
@@ -30,7 +29,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           </Link>
           <LangToggle lang={lang} testId="footer-lang-toggle" />
         </div>
-      </ShellContainer>
+      </Container>
     </footer>
   );
 }

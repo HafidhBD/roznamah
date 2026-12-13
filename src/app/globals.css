@@ -80,9 +80,8 @@ a {
   text-underline-offset: 3px;
 }
 
-h1,
-h2,
-h3 {
+/* Not inside the calendar document: the print route has no site stylesheet, so previews must wrap like the PDF. */
+:is(h1, h2, h3):not(.rz-doc *) {
   text-wrap: balance;
 }
 
@@ -100,5 +99,15 @@ h3 {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* While the floating plan bar shows, leave room for it so the footer can scroll clear of it. */
+body:has([data-plan-bar]) {
+  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  body:has([data-plan-bar]) {
+    padding-bottom: 5rem;
   }
 }

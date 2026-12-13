@@ -9,15 +9,19 @@ type Props = {
   testId: string;
   children?: ReactNode;
   className?: string;
+  /** `radio`: one option of a surrounding `role="radiogroup"` (aria-checked instead of aria-pressed). */
+  role?: 'radio';
 };
 
 /** Single-choice card (sector, font, template). */
-export function OptionCard({ title, description, selected, onSelect, testId, children, className }: Props) {
+export function OptionCard({ title, description, selected, onSelect, testId, children, className, role }: Props) {
   return (
     <button
       type="button"
       data-testid={testId}
-      aria-pressed={selected}
+      role={role}
+      aria-pressed={role ? undefined : selected}
+      aria-checked={role ? selected : undefined}
       onClick={onSelect}
       className={cx(
         'flex min-h-14 w-full cursor-pointer flex-col items-start gap-1 rounded-xl border px-4 py-3 text-start transition-[border-color,background-color,box-shadow] duration-150',

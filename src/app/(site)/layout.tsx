@@ -39,7 +39,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   }));
 
   return (
-    <html lang={lang} dir={dir}>
+    <html lang={lang} dir={dir} data-scroll-behavior="smooth">
       <body className="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader lang={lang} items={items} />
         <main className="flex-1 py-8 md:py-12">{children}</main>

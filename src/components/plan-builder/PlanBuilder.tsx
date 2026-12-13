@@ -256,17 +256,22 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
             <DraftFailureAlert lang={lang} failure={draft.failure} onDismiss={draft.clearFailure} testId="plan-error" />
           </div>
         )}
-        <div className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-2xl border border-line bg-surface py-2 ps-5 pe-2 shadow-raised">
-          <p className="text-sm text-ink" data-testid="plan-bar">
-            <span data-testid="plan-count" className="tabular font-semibold text-brand">
-              {draft.count}
-            </span>{' '}
-            {t(lang, 'plan.bar.suffix')}
-          </p>
-          <Link href="/calendar" data-testid="plan-bar-link" className={cx(buttonClass('primary', 'sm'), 'shrink-0')}>
-            {t(lang, 'plan.bar.open')}
-          </Link>
-        </div>
+        {draft.count > 0 && (
+          <div
+            data-plan-bar
+            className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-2xl border border-line bg-surface py-2 ps-5 pe-2 shadow-raised"
+          >
+            <p className="text-sm text-ink" data-testid="plan-bar">
+              <span data-testid="plan-count" className="tabular font-semibold text-brand">
+                {draft.count}
+              </span>{' '}
+              {t(lang, 'plan.bar.suffix')}
+            </p>
+            <Link href="/calendar" data-testid="plan-bar-link" className={cx(buttonClass('primary', 'sm'), 'shrink-0')}>
+              {t(lang, 'plan.bar.open')}
+            </Link>
+          </div>
+        )}
       </div>
     </>
   );

@@ -523,11 +523,16 @@ export function StudioPanel({
           </Section>
 
           <Section title={t(lang, 'studio.section.font')}>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            <div
+              role="radiogroup"
+              aria-label={t(lang, 'studio.section.font')}
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
+            >
               {FONT_KEYS.map((key) => (
                 <OptionCard
                   key={key}
                   testId={`font-${key}`}
+                  role="radio"
                   selected={design.font === key}
                   onSelect={() => update({ font: key })}
                   title={t(lang, `studio.font.${key}` as MessageKey)}

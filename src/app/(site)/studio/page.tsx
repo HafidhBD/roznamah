@@ -45,7 +45,7 @@ export default async function Page({
   }));
 
   return (
-    <Container size="wide" data-wide>
+    <Container>
       <StudioPanel
         key={lang}
         lang={lang}

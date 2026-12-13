@@ -10,7 +10,10 @@ test('preview column stays in view while settings scroll', async ({ browser }) =
   await page.mouse.wheel(0, 1200);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
 
-  const headerBottom = await page.locator('header').first().evaluate((el) => el.getBoundingClientRect().bottom);
+  const headerBottom = await page
+    .locator('header')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().bottom);
   const top = await preview.evaluate((el) => el.getBoundingClientRect().top);
   // Below the sticky site header, and still on screen.
   expect(top).toBeGreaterThanOrEqual(headerBottom);
@@ -24,7 +27,9 @@ test('studio controls use the shared radiogroups and switches', async ({ browser
   await page.goto('/studio');
   await expect(page.getByTestId('language-ar')).toHaveAttribute('role', 'radio');
   await expect(page.getByTestId('toggle-hijri')).toHaveAttribute('role', 'switch');
-  await expect(page.getByTestId('font-plex')).toHaveAttribute('aria-pressed', /true|false/);
+  await expect(page.getByTestId('font-plex')).toHaveAttribute('role', 'radio');
+  await expect(page.getByTestId('font-plex')).toHaveAttribute('aria-checked', /true|false/);
+  await expect(page.getByRole('radiogroup').filter({ has: page.getByTestId('font-plex') })).toHaveCount(1);
   await ctx.close();
 });
 
@@ -33,7 +38,42 @@ test('studio content lines up with the header at wide screens', async ({ browser
   const page = await ctx.newPage();
   await page.goto('/studio');
   const brand = await page.getByTestId('brand').evaluate((el) => el.getBoundingClientRect().right);
-  const title = await page.locator('main h1').first().evaluate((el) => el.getBoundingClientRect().right);
+  const title = await page
+    .locator('main h1')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().right);
   expect(Math.abs(brand - title)).toBeLessThanOrEqual(1);
   await ctx.close();
+});
+
+test('preview headings wrap like the printed PDF', async ({ page }) => {
+  // The print route does not load the site stylesheet, so site-wide heading rules must not reach the document.
+  await page.goto('/studio');
+  const wrap = await page
+    .getByTestId('preview')
+    .locator('.rz-doc h1, .rz-doc h2, .rz-doc h3')
+    .first()
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('text-wrap-style'));
+  expect(wrap).not.toBe('balance');
+});
+
+test('a long address in the download confirmation wraps at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.route('**/api/downloads', (route) =>
+    route.request().method() === 'POST' ? route.fulfill({ status: 200, body: '{}' }) : route.continue(),
+  );
+  await page.goto('/studio');
+  await page.getByTestId('download').click();
+  await page.getByTestId('dl-email').fill('a.very.long.mailbox.name.for.wrapping@subdomain.example-organisation.com');
+  await page.getByTestId('dl-org').fill('Org');
+  await page.getByTestId('dl-sector').selectOption('private');
+  await page.getByTestId('download-submit').click();
+  const email = page.getByTestId('download-success-email');
+  await expect(email).toBeVisible();
+  const fits = await email.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const dialog = el.closest('[data-testid="download-dialog"]')!.getBoundingClientRect();
+    return el.scrollWidth <= el.clientWidth && box.left >= dialog.left && box.right <= dialog.right;
+  });
+  expect(fits).toBe(true);
 });

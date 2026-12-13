@@ -13,6 +13,8 @@ import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
 import { buttonClass, Container } from '@/components/ui';
 
+/** Waves brand colours, for the hero before the visitor has a design. */
+const WAVES_PALETTE = { primary: '#662D91', secondary: '#3399D6' };
 export const dynamic = 'force-dynamic';
 
 const emptySelections: Selections = {
@@ -70,7 +72,8 @@ export default async function Page() {
   const startMonth = draft?.startMonth ?? defaultMonth;
   const views = draft ? await listEventViews(draft, lang) : [];
   // The hero previews the visitor's own calendar; before any draft (or any pick), the national occasions.
-  const design = { ...newDraftDesign(lang), ...draft?.design };
+  // A first visit has no design of its own yet, so the preview wears the Waves palette.
+  const design = draft ? { ...newDraftDesign(lang), ...draft.design } : { ...newDraftDesign(lang), ...WAVES_PALETTE };
   const previewViews = views.length ? views : await listNationalEventViews(startMonth, lang, design.primary);
   const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
   const snapshot = assembleSnapshot(design, startMonth, previewViews, logoPath ? logoUrlFor(logoPath) : null);
@@ -81,10 +84,10 @@ export default async function Page() {
   ];
 
   return (
-    <Container className="flex flex-col gap-16 pb-28 md:gap-24">
+    <Container className="flex flex-col gap-16 md:gap-24">
       <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
         <div className="flex flex-col items-start gap-6">
-          <h1 className="max-w-[20ch] font-display text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
+          <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
             {t(lang, 'plan.hero.title')}
           </h1>
           <p className="max-w-xl text-[17px] leading-relaxed text-muted md:text-[19px]">

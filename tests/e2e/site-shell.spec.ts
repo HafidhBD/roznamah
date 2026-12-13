@@ -46,3 +46,35 @@ test('no horizontal overflow at 360px on every public page in ar and en', async 
     }
   }
 });
+
+test('the header keeps its edges on every page', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const edges: number[] = [];
+  for (const path of ['/', '/calendar', '/studio', '/privacy']) {
+    await page.goto(path);
+    edges.push(await page.getByTestId('brand').evaluate((el) => Math.round(el.getBoundingClientRect().right)));
+  }
+  expect(new Set(edges).size).toBe(1);
+  await ctx.close();
+});
+
+test('navigating jumps to the top instead of animating the scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
+  await page.getByTestId('nav-studio').click();
+  await page.waitForURL('**/studio');
+  await expect(page.getByTestId('preview')).toBeVisible();
+  // Next 16 keeps a global smooth scroll during navigation unless <html data-scroll-behavior="smooth"> is set.
+  const ys = await page.evaluate(async () => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 10; i++) {
+      seen.add(Math.round(scrollY));
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    return [...seen];
+  });
+  expect(ys).toEqual([0]);
+});

@@ -243,7 +243,7 @@ export function DownloadDialog({
           <p
             dir="ltr"
             data-testid="download-success-email"
-            className="rounded-lg bg-bg-subtle px-3 py-1.5 font-mono text-sm text-ink ring-1 ring-line"
+            className="max-w-full rounded-lg bg-bg-subtle px-3 py-1.5 font-mono text-sm break-all text-ink ring-1 ring-line"
           >
             {sentTo}
           </p>

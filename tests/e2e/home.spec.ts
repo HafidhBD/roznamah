@@ -28,7 +28,8 @@ test('fresh visitor sees a real calendar preview', async ({ browser }) => {
   await expect(hero).toBeVisible();
   await expect(hero.locator('[data-page="cover"]')).toHaveCount(1);
   await expect(hero.locator('[data-page="month"]')).toHaveCount(1);
-  // National occasions fill the month even without a draft (the year starts in January).
+  // National occasions fill the month even without a draft (the first month that has one).
+  await expect(hero.locator('[data-page="month"]')).toContainText(/يوم التأسيس|يوم العلم|اليوم الوطني|يوم المعلم/);
   expect((await ctx.cookies()).some((c) => c.name === 'rz_draft')).toBe(false);
   await ctx.close();
 });
@@ -51,8 +52,14 @@ test('uploaded logo appears in the hero', async ({ page }) => {
   await page.getByTestId('logo-input').setInputFiles(LOGO);
   await expect(page.getByTestId('preview').locator('[data-page="cover"] img[data-logo]')).toBeVisible();
   await remember(page.context());
+  expect((await page.request.patch('/api/draft', { data: { design: { primary: '#0a7a5c' } } })).ok()).toBeTruthy();
   await page.goto('/');
-  await expect(page.getByTestId('hero-preview').locator('img').first()).toBeVisible();
+  const cover = page.getByTestId('hero-preview').locator('[data-page="cover"]');
+  await expect(cover.locator('img[data-logo]')).toBeVisible();
+  // The visitor's own colour, not the Waves palette of a first visit.
+  expect(await cover.evaluate((el) => getComputedStyle(el).getPropertyValue('--p').trim().toLowerCase())).toBe(
+    '#0a7a5c',
+  );
 });
 
 test('recommendation cards show kind, no emoji', async ({ page }) => {
@@ -78,4 +85,83 @@ test('keyboard focus is visible on chips', async ({ page }) => {
   }
   await expect(chip).toBeFocused();
   expect(await chip.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+});
+
+test('a first visit previews the calendar in the Waves palette', async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const primary = await page
+    .getByTestId('hero-preview')
+    .locator('[data-page="cover"]')
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('--p').trim().toLowerCase());
+  expect(primary).toBe('#662d91');
+  await ctx.close();
+});
+
+test('the plan bar stays hidden until the plan holds an occasion', async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.getByTestId('hero-preview')).toBeVisible();
+  await expect(page.getByTestId('plan-bar')).toHaveCount(0);
+  await ctx.close();
+});
+
+test('the English headline keeps "12-month" on one line', async ({ browser }) => {
+  for (const width of [1440, 390]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.getByTestId('lang-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    const lines = await page
+      .locator('main h1')
+      .first()
+      .evaluate((h1) => {
+        const node = [...h1.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && /12/.test(n.textContent ?? ''))!;
+        const m = /12\S*month/.exec(node.textContent!)!;
+        const range = document.createRange();
+        range.setStart(node, m.index);
+        range.setEnd(node, m.index + m[0].length);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      });
+    expect(lines, `width ${width}`).toBe(1);
+    await ctx.close();
+  }
+});
+
+test('the home page ends without a dead band above the footer', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const end = await page.getByTestId('how-it-works').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+  const footer = await page.getByTestId('site-footer').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  expect(footer - end).toBeLessThanOrEqual(112);
+  await ctx.close();
+});
+
+test('with the plan bar showing, the footer controls stay reachable', async ({ browser }) => {
+  for (const width of [390, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.getByTestId('sector-private').click();
+    await page.getByTestId('recommend-btn').click();
+    await page.getByTestId('rec-card').first().getByTestId('rec-toggle').click();
+    await expect(page.getByTestId('plan-count')).toHaveText('1');
+    await remember(ctx);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect
+      .poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight))
+      .toBe(true);
+    for (const id of ['footer-privacy', 'footer-lang-toggle']) {
+      const hit = await page.getByTestId(id).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+      expect(hit, `${id} at ${width}`).toBe(true);
+    }
+    await ctx.close();
+  }
 });
