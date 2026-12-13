@@ -52,7 +52,7 @@ export const defaultDesign: Design = {
   orgNameAr: '',
   orgNameEn: '',
   logoPath: null,
-  primary: '#6d3df5',
+  primary: '#662d91',
   secondary: '#d8a54f',
   font: 'plex',
   template: 'modern',

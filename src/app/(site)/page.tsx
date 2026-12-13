@@ -2,13 +2,27 @@ import { and, asc, count, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { events, taxonomyTerms } from '@/db/schema';
 import { PlanBuilder, type MonthOption, type Taxonomy } from '@/components/plan-builder/PlanBuilder';
-import { getDraft, listEventViews } from '@/lib/draft';
+import { getDraft, listEventViews, listNationalEventViews, newDraftDesign } from '@/lib/draft';
+import { logoUrlFor } from '@/lib/logo';
+import { ownLogoPath } from '@/lib/snapshot';
+import { assembleSnapshot } from '@/lib/snapshot-core';
+import { HeroPreview } from '@/components/home/HeroPreview';
+import { HowItWorks } from '@/components/home/HowItWorks';
+import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
+import { buttonClass, Container } from '@/components/ui';
 
+/** Waves brand colours, for the hero before the visitor has a design. */
+const WAVES_PALETTE = { primary: '#662D91', secondary: '#3399D6' };
 export const dynamic = 'force-dynamic';
 
-const emptySelections: Selections = { sector: null, fields: [], audiences: [], uses: [] };
+const emptySelections: Selections = {
+  sector: null,
+  fields: [],
+  audiences: [],
+  uses: [],
+};
 
 /** The next 12 months from today, plus January of next year (the default) if it is not among them. */
 function monthOptions(lang: Lang, current: string): MonthOption[] {
@@ -29,7 +43,8 @@ function monthOptions(lang: Lang, current: string): MonthOption[] {
   return values.map((value) => ({
     value,
     label:
-      fmt.format(new Date(`${value}T12:00:00Z`)) + (value === janNext ? ` (${t(lang, 'plan.startMonth.janNext')})` : ''),
+      fmt.format(new Date(`${value}T12:00:00Z`)) +
+      (value === janNext ? ` (${t(lang, 'plan.startMonth.janNext')})` : ''),
   }));
 }
 
@@ -38,18 +53,30 @@ export default async function Page() {
   const [terms, [{ total }], [{ national }], draft] = await Promise.all([
     db.select().from(taxonomyTerms).where(eq(taxonomyTerms.active, true)).orderBy(asc(taxonomyTerms.sort)),
     db.select({ total: count() }).from(events).where(eq(events.active, true)),
-    db.select({ national: count() }).from(events).where(and(eq(events.active, true), eq(events.kind, 'national'))),
+    db
+      .select({ national: count() })
+      .from(events)
+      .where(and(eq(events.active, true), eq(events.kind, 'national'))),
     getDraft(),
   ]);
 
   const taxonomy: Taxonomy = { sector: [], field: [], audience: [], use: [] };
   for (const term of terms) {
-    taxonomy[term.group].push({ key: term.key, label: lang === 'en' ? term.labelEn : term.labelAr });
+    taxonomy[term.group].push({
+      key: term.key,
+      label: lang === 'en' ? term.labelEn : term.labelAr,
+    });
   }
 
   const defaultMonth = `${new Date().getUTCFullYear() + 1}-01-01`;
   const startMonth = draft?.startMonth ?? defaultMonth;
   const views = draft ? await listEventViews(draft, lang) : [];
+  // The hero previews the visitor's own calendar; before any draft (or any pick), the national occasions.
+  // A first visit has no design of its own yet, so the preview wears the Waves palette.
+  const design = draft ? { ...newDraftDesign(lang), ...draft.design } : { ...newDraftDesign(lang), ...WAVES_PALETTE };
+  const previewViews = views.length ? views : await listNationalEventViews(startMonth, lang, design.primary);
+  const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
+  const snapshot = assembleSnapshot(design, startMonth, previewViews, logoPath ? logoUrlFor(logoPath) : null);
 
   const stats = [
     { value: total, label: t(lang, 'plan.stat.occasions') },
@@ -57,28 +84,48 @@ export default async function Page() {
   ];
 
   return (
-    <div className="pb-24">
-      <section className="mb-10 flex flex-col gap-5 pt-2 md:mb-12">
-        <h1 className="text-3xl font-semibold leading-tight text-ink md:text-5xl md:leading-tight">
-          {t(lang, 'plan.hero.title')}
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-muted md:text-lg">{t(lang, 'plan.hero.subtitle')}</p>
-        <dl className="flex gap-3">
-          {stats.map((s) => (
-            <div key={s.label} className="flex items-baseline gap-2 rounded-2xl bg-[#f1ecff] px-4 py-2.5">
-              <dt className="order-2 text-sm text-brand">{s.label}</dt>
-              <dd className="order-1 text-2xl font-semibold text-brand">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+    <Container className="flex flex-col gap-16 md:gap-24">
+      <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
+        <div className="flex flex-col items-start gap-6">
+          <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
+            {t(lang, 'plan.hero.title')}
+          </h1>
+          <p className="max-w-xl text-[17px] leading-relaxed text-muted md:text-[19px]">
+            {t(lang, 'plan.hero.subtitle')}
+          </p>
+          <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
+            {stats.map((s, i) => (
+              <span key={s.label} className="flex items-baseline gap-1.5">
+                {i > 0 && (
+                  <span aria-hidden className="me-1.5 text-line-strong">
+                    ·
+                  </span>
+                )}
+                <span className="font-semibold text-ink">{s.value}</span>
+                {s.label}
+              </span>
+            ))}
+          </p>
+          <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'md')}>
+            {t(lang, 'plan.hero.cta')}
+          </Link>
+        </div>
+        <HeroPreview snapshot={snapshot} lang={lang} />
       </section>
-      <PlanBuilder
-        key={lang}
-        lang={lang}
-        taxonomy={taxonomy}
-        months={monthOptions(lang, startMonth)}
-        initial={{ selections: draft?.selections ?? emptySelections, startMonth, events: views }}
-      />
-    </div>
+      <div id="plan">
+        <PlanBuilder
+          key={lang}
+          lang={lang}
+          taxonomy={taxonomy}
+          months={monthOptions(lang, startMonth)}
+          initial={{
+            selections: draft?.selections ?? emptySelections,
+            startMonth,
+            events: views,
+          }}
+        />
+      </div>
+      <HowItWorks lang={lang} />
+    </Container>
   );
 }

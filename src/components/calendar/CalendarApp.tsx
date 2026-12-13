@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, buttonClass, cx, focusRing, SegmentedControl } from '@/components/ui';
 import { t, type Lang } from '@/i18n/core';
 import { DraftFailureAlert } from '@/components/plan-builder/DraftFailureAlert';
 import { useDraftEvents } from '@/components/plan-builder/useDraftEvents';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
 import { CustomEventForm } from './CustomEventForm';
-import { DayPanel, type RecState } from './DayPanel';
+import { DayPanel, Plus, type RecState } from './DayPanel';
 import { ListView } from './ListView';
 import { MonthView } from './MonthView';
 import { covers, flattenItems, monthLabel, spanBounds, spanMonths } from './util';
@@ -27,7 +28,14 @@ type View = 'month' | 'list';
 
 const Chevron = ({ flip }: { flip?: boolean }) => (
   <svg viewBox="0 0 20 20" className={`size-5 ${flip ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180'}`} aria-hidden>
-    <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M12.5 4.5 7 10l5.5 5.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -73,7 +81,8 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
     if (draft.failure) setDismissed(false);
   }, [draft.failure]);
 
-  const failureText = draft.failure && !dismissed ? t(lang, draft.failure === 'add' ? 'calendar.err.add' : 'calendar.err.remove') : null;
+  const failureText =
+    draft.failure && !dismissed ? t(lang, draft.failure === 'add' ? 'calendar.err.add' : 'calendar.err.remove') : null;
   const dayItems = day ? items.filter((it) => covers(it.occ, day)) : [];
   const empty = draft.events.length === 0;
 
@@ -92,26 +101,30 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
     setDay(iso);
   };
 
+  const navBtn = cx(
+    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
+    'hover:border-line-strong hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface',
+    focusRing,
+  );
+
   return (
-    <div className="flex flex-col gap-6 pb-24">
-      <header className="flex flex-wrap items-end justify-between gap-4 pt-2">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold leading-tight md:text-4xl">{t(lang, 'calendar.title')}</h1>
+    <div className="flex flex-col gap-6 pb-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
+            {t(lang, 'calendar.title')}
+          </h1>
           <p className="text-sm text-muted">
-            <span data-testid="calendar-count" className="font-semibold text-brand">
+            <span data-testid="calendar-count" className="tabular font-semibold text-ink">
               {draft.count}
             </span>{' '}
             {t(lang, 'calendar.count')}
           </p>
         </div>
-        <button
-          type="button"
-          data-testid="add-custom"
-          onClick={() => openCustom()}
-          className="min-h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
-        >
-          + {t(lang, 'calendar.addCustom')}
-        </button>
+        <Button data-testid="add-custom" onClick={() => openCustom()}>
+          <Plus />
+          {t(lang, 'calendar.addCustom')}
+        </Button>
       </header>
 
       <DraftFailureAlert
@@ -127,101 +140,115 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
       {empty ? (
         <section
           data-testid="calendar-empty"
-          className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-line bg-surface px-6 py-14 text-center"
+          className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-16 text-center"
         >
-          <span aria-hidden className="flex size-16 items-center justify-center rounded-2xl bg-[#f1ecff] text-3xl">
-            📅
+          <span aria-hidden className="flex size-14 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <svg
+              viewBox="0 0 24 24"
+              className="size-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+              <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2" />
+            </svg>
           </span>
-          <h2 className="text-xl font-semibold">{t(lang, 'calendar.empty.title')}</h2>
-          <p className="max-w-md text-muted">{t(lang, 'calendar.empty.body')}</p>
-          <Link
-            href="/"
-            data-testid="calendar-empty-cta"
-            className="min-h-11 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
-          >
+          <h2 className="font-display text-xl font-semibold text-ink">{t(lang, 'calendar.empty.title')}</h2>
+          <p className="max-w-md leading-relaxed text-muted">{t(lang, 'calendar.empty.body')}</p>
+          <Link href="/" data-testid="calendar-empty-cta" className={buttonClass('primary', 'md')}>
             {t(lang, 'calendar.empty.cta')}
           </Link>
         </section>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div role="tablist" aria-label={t(lang, 'calendar.views')} className="inline-flex rounded-full border border-line bg-surface p-1">
-              {(['month', 'list'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === v}
-                  data-testid={`view-${v}`}
-                  onClick={() => setView(v)}
-                  className={`min-h-9 rounded-full px-5 text-sm font-semibold transition ${
-                    view === v ? 'bg-brand text-white shadow-sm' : 'text-ink hover:text-brand'
-                  }`}
-                >
-                  {t(lang, v === 'month' ? 'calendar.view.month' : 'calendar.view.list')}
-                </button>
-              ))}
-            </div>
-            <ul className="flex flex-wrap items-center gap-4 text-xs text-muted">
-              <li className="flex items-center gap-1.5">
-                <span aria-hidden className="h-3 w-5 rounded-sm border border-dashed" style={{ borderColor: primary, background: `${primary}22` }} />
-                {t(lang, 'calendar.legend.estimated')}
-              </li>
-            </ul>
+            <SegmentedControl<View>
+              label={t(lang, 'calendar.views')}
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'month', label: t(lang, 'calendar.view.month'), testId: 'view-month' },
+                { value: 'list', label: t(lang, 'calendar.view.list'), testId: 'view-list' },
+              ]}
+            />
+            <p className="flex items-center gap-2 text-xs text-muted">
+              <span
+                aria-hidden
+                className="h-3 w-5 rounded-[3px] border border-dashed border-line-strong bg-bg-subtle"
+              />
+              {t(lang, 'calendar.legend.estimated')}
+            </p>
           </div>
 
           {view === 'month' ? (
             <section aria-label={monthLabel(lang, month.year, month.month0)} className="flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  data-testid="month-prev"
-                  aria-label={t(lang, 'calendar.prev')}
-                  disabled={index === 0}
-                  onClick={() => setIndex(index - 1)}
-                  className="flex size-11 items-center justify-center rounded-full border border-line bg-surface transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-line disabled:hover:text-inherit"
-                >
-                  <Chevron />
-                </button>
-                <h2 data-testid="month-title" aria-live="polite" className="text-xl font-semibold md:text-2xl">
-                  {monthLabel(lang, month.year, month.month0)}
-                </h2>
-                <button
-                  type="button"
-                  data-testid="month-next"
-                  aria-label={t(lang, 'calendar.next')}
-                  disabled={index === 11}
-                  onClick={() => setIndex(index + 1)}
-                  className="flex size-11 items-center justify-center rounded-full border border-line bg-surface transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-line disabled:hover:text-inherit"
-                >
-                  <Chevron flip />
-                </button>
-              </div>
-
-              <nav aria-label={t(lang, 'calendar.monthStrip')} className="-mx-4 overflow-x-auto px-4 pb-1">
-                <ol className="flex min-w-max gap-1.5">
-                  {months.map((m, i) => (
-                    <li key={m.key}>
-                      <button
-                        type="button"
-                        data-testid={`strip-${m.key}`}
-                        aria-current={i === index ? 'true' : undefined}
-                        onClick={() => setIndex(i)}
-                        className={`flex min-h-11 min-w-16 flex-col items-center justify-center rounded-xl border px-2.5 text-xs font-semibold transition ${
-                          i === index
-                            ? 'border-brand bg-brand text-white shadow-sm'
-                            : 'border-line bg-surface text-ink hover:border-brand hover:text-brand'
-                        }`}
-                      >
-                        <span>{monthLabel(lang, m.year, m.month0, 'short')}</span>
-                        <span className={`text-[10px] font-normal ${i === index ? 'text-white/80' : 'text-muted'}`}>
-                          {counts.get(m.key) ?? 0}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+              <nav
+                aria-label={t(lang, 'calendar.monthStrip')}
+                className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+              >
+                <ol className="flex min-w-max gap-1">
+                  {months.map((m, i) => {
+                    const on = i === index;
+                    return (
+                      <li key={m.key}>
+                        <button
+                          type="button"
+                          data-testid={`strip-${m.key}`}
+                          aria-current={on ? 'true' : undefined}
+                          onClick={() => setIndex(i)}
+                          className={cx(
+                            'flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-lg border px-2.5 text-xs transition-colors duration-150',
+                            focusRing,
+                            on
+                              ? 'border-brand bg-brand-soft font-semibold text-brand'
+                              : 'border-transparent text-ink hover:bg-bg-subtle',
+                          )}
+                        >
+                          <span>{monthLabel(lang, m.year, m.month0, 'short')}</span>
+                          <span className={cx('tabular text-[11px] font-normal', on ? 'text-brand' : 'text-muted')}>
+                            {counts.get(m.key) ?? 0}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ol>
               </nav>
+
+              <div className="flex items-center justify-between gap-3">
+                <h2
+                  data-testid="month-title"
+                  aria-live="polite"
+                  className="font-display text-xl font-semibold text-ink md:text-2xl"
+                >
+                  {monthLabel(lang, month.year, month.month0)}
+                </h2>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    data-testid="month-prev"
+                    aria-label={t(lang, 'calendar.prev')}
+                    disabled={index === 0}
+                    onClick={() => setIndex(index - 1)}
+                    className={navBtn}
+                  >
+                    <Chevron />
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="month-next"
+                    aria-label={t(lang, 'calendar.next')}
+                    disabled={index === 11}
+                    onClick={() => setIndex(index + 1)}
+                    className={navBtn}
+                  >
+                    <Chevron flip />
+                  </button>
+                </div>
+              </div>
 
               <MonthView
                 lang={lang}
@@ -235,7 +262,13 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
               />
             </section>
           ) : (
-            <ListView lang={lang} items={items} isBusy={draft.isBusy} onRemove={draft.removeRow} onSelect={jumpFromList} />
+            <ListView
+              lang={lang}
+              items={items}
+              isBusy={draft.isBusy}
+              onRemove={draft.removeRow}
+              onSelect={jumpFromList}
+            />
           )}
         </>
       )}

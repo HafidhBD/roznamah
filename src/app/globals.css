@@ -1,27 +1,65 @@
 @import 'tailwindcss';
 
+/*
+ * Waves design tokens (spec: docs/superpowers/specs/2026-12-13-public-site-redesign-design.md §7).
+ * Brand #662D91 and accent #3399D6 come from the Waves logo. The accent is a fill/mark only
+ * (≈3.2:1 on white): text links use --accent-ink. Variable names --brand, --line, --ink-muted are
+ * kept because the admin panel uses them too.
+ */
 :root {
-  --brand: #6d3df5;
+  --brand: #662d91;
+  --brand-strong: #4f2172;
+  --brand-soft: #f4eef9;
   --brand-contrast: #ffffff;
-  --bg: #faf9fd;
+  --accent: #3399d6;
+  --accent-ink: #1f6fa8;
+  --bg: #ffffff;
+  --bg-subtle: #faf9fb;
   --surface: #ffffff;
-  --ink: #1b1630;
-  --ink-muted: #5d5873;
-  --line: #e6e2f0;
+  --ink: #1a1523;
+  --ink-muted: #5e5670;
+  --line: #e9e5ef;
+  --line-strong: #d9d2e3;
+  --success: #1f7a4d;
+  --success-soft: #e9f6ef;
+  --warning: #8a5a00;
+  --warning-soft: #fdf3dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
   --font-ui: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 @theme inline {
   --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--ink-muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-ui);
+  --font-display: var(--font-heading);
+  --shadow-raised: 0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06),
+    0 12px 28px -8px rgb(26 21 35 / 0.14);
+  --shadow-paper: 0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28);
 }
 
 html {
   overflow-x: hidden;
+  scroll-padding-top: 88px;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -29,9 +67,48 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
+  caret-color: var(--brand);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Pages that need the full width (the studio's side-by-side preview). */
-main:has(> [data-wide]) {
-  max-width: 1440px;
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Not inside the calendar document: the print route has no site stylesheet, so previews must wrap like the PDF. */
+:is(h1, h2, h3):not(.rz-doc *) {
+  text-wrap: balance;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* While the floating plan bar shows, the footer grows by its height so the footer can scroll clear of it
+   and its tint still reaches the end of the page. */
+body:has([data-plan-bar]) [data-testid='site-footer'] {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  body:has([data-plan-bar]) [data-testid='site-footer'] {
+    padding-bottom: 5rem;
+  }
 }

@@ -8,6 +8,7 @@ import { getDraft, listEventViews, newDraftDesign } from '@/lib/draft';
 import { logoUrlFor, storedPalette } from '@/lib/logo';
 import { ownLogoPath } from '@/lib/snapshot';
 import { turnstileSiteKey } from '@/lib/turnstile';
+import { Container } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,12 +16,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(await getLang(), 'nav.studio') };
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const lang = await getLang();
   const [draft, sectorTerms] = await Promise.all([
     getDraft(),
     db
-      .select({ key: taxonomyTerms.key, labelAr: taxonomyTerms.labelAr, labelEn: taxonomyTerms.labelEn })
+      .select({
+        key: taxonomyTerms.key,
+        labelAr: taxonomyTerms.labelAr,
+        labelEn: taxonomyTerms.labelEn,
+      })
       .from(taxonomyTerms)
       .where(and(eq(taxonomyTerms.group, 'sector'), eq(taxonomyTerms.active, true)))
       .orderBy(asc(taxonomyTerms.sort)),
@@ -30,10 +39,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const startMonth = draft?.startMonth ?? `${new Date().getUTCFullYear() + 1}-01-01`;
   const events = draft ? await listEventViews(draft, lang) : [];
   const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
-  const sectors = sectorTerms.map((s) => ({ key: s.key, label: lang === 'en' ? s.labelEn : s.labelAr }));
+  const sectors = sectorTerms.map((s) => ({
+    key: s.key,
+    label: lang === 'en' ? s.labelEn : s.labelAr,
+  }));
 
   return (
-    <div data-wide>
+    <Container>
       <StudioPanel
         key={lang}
         lang={lang}
@@ -47,6 +59,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         initialPalette={await storedPalette(logoPath)}
         events={events}
       />
-    </div>
+    </Container>
   );
 }

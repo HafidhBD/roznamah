@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
 import { signIn } from '@/lib/auth';
 import { t } from '@/i18n/core';
+import { Alert, buttonClass, cx, inputClass } from '@/components/ui';
+import { AdminBrand } from '@/components/admin/AdminBrand';
 
 async function requestLink(formData: FormData) {
   'use server';
@@ -25,34 +27,39 @@ export default async function SignInPage({
 }) {
   const { sent, error, callbackUrl } = await searchParams;
   return (
-    <main className="mx-auto mt-20 max-w-sm px-4">
-      <div className="rounded-xl border border-line bg-surface p-6">
-        <h1 className="mb-1 text-xl font-semibold text-brand">{t('ar', 'admin.signin.title')}</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-bg-subtle px-4 py-12">
+      <AdminBrand />
+      <div className="w-full max-w-[400px] rounded-2xl border border-line bg-surface p-6 shadow-raised sm:p-8">
+        <h1 className="font-display text-2xl font-bold text-ink">{t('ar', 'admin.signin.title')}</h1>
         {sent ? (
-          <p data-testid="signin-sent" className="mt-4 text-sm">
-            {t('ar', 'admin.signin.sent')}
-          </p>
+          <div
+            data-testid="signin-sent"
+            className="mt-5 flex items-start gap-3 rounded-lg bg-success-soft p-4 text-[15px] leading-relaxed text-ink"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="mt-0.5 size-5 shrink-0 text-success"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
+            </svg>
+            <p>{t('ar', 'admin.signin.sent')}</p>
+          </div>
         ) : (
-          <form action={requestLink} className="mt-4 flex flex-col gap-3">
-            <p className="text-sm text-muted">{t('ar', 'admin.signin.hint')}</p>
-            {error ? (
-              <p role="alert" className="text-sm text-red-700">
-                {t('ar', 'admin.signin.error')}
-              </p>
-            ) : null}
+          <form action={requestLink} className="mt-2 flex flex-col gap-5">
+            <p className="text-[15px] leading-relaxed text-muted">{t('ar', 'admin.signin.hint')}</p>
+            {error ? <Alert tone="danger">{t('ar', 'admin.signin.error')}</Alert> : null}
             <input type="hidden" name="callbackUrl" value={callbackUrl ?? '/admin'} />
-            <label className="flex flex-col gap-1 text-sm">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
               {t('ar', 'admin.signin.email')}
-              <input
-                type="email"
-                name="email"
-                required
-                dir="ltr"
-                autoComplete="email"
-                className="rounded-lg border border-line px-3 py-2"
-              />
+              <input type="email" name="email" required dir="ltr" autoComplete="email" className={inputClass} />
             </label>
-            <button type="submit" className="rounded-lg bg-brand px-4 py-2 font-semibold text-white">
+            <button type="submit" className={cx(buttonClass('primary', 'md'), 'w-full')}>
               {t('ar', 'admin.signin.submit')}
             </button>
           </form>

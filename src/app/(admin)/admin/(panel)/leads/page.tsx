@@ -4,6 +4,8 @@ import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { requirePageAdmin } from '@/lib/auth';
 import { t } from '@/i18n/core';
+import { buttonClass, cx, inputBase } from '@/components/ui';
+import { PageHeader, table } from '@/components/admin/PageHeader';
 import { LEADS_PAGE_SIZE, LEAD_COLUMNS, listLeads } from '@/lib/admin/leads';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +19,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const filters = { sector: sp.sector || undefined, from: sp.from || undefined, to: sp.to || undefined };
   const [{ rows, total }, sectors] = await Promise.all([
     listLeads(filters, page),
-    db.select().from(taxonomyTerms).where(and(eq(taxonomyTerms.group, 'sector'))).orderBy(asc(taxonomyTerms.sort)),
+    db
+      .select()
+      .from(taxonomyTerms)
+      .where(and(eq(taxonomyTerms.group, 'sector')))
+      .orderBy(asc(taxonomyTerms.sort)),
   ]);
   const pages = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE));
   const qs = (p: number) => {
@@ -27,60 +33,76 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     return `?${q}`;
   };
   const exportQs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]).toString();
-  const input = 'rounded-lg border border-line bg-surface px-3 py-2 text-sm';
+  const field = cx(inputBase, 'min-w-40');
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t('ar', 'admin.leads.title')}</h1>
-        <a
-          href={`/api/admin/leads/export${exportQs ? `?${exportQs}` : ''}`}
-          data-testid="leads-export"
-          className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
-        >
-          {t('ar', 'admin.leads.export')}
-        </a>
-      </div>
-      <form className="flex flex-wrap items-end gap-2">
-        <select name="sector" defaultValue={sp.sector ?? ''} aria-label={t('ar', 'admin.leads.sector')} className={input}>
-          <option value="">{t('ar', 'admin.leads.allSectors')}</option>
-          {sectors.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.labelAr}
-            </option>
-          ))}
-        </select>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('ar', 'admin.leads.title')}
+        hint={`${t('ar', 'admin.leads.total')}: ${total}`}
+        actions={
+          <a
+            href={`/api/admin/leads/export${exportQs ? `?${exportQs}` : ''}`}
+            data-testid="leads-export"
+            className={buttonClass('primary', 'md')}
+          >
+            {t('ar', 'admin.leads.export')}
+          </a>
+        }
+      />
+      <form className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+          {t('ar', 'admin.leads.sector')}
+          <select name="sector" defaultValue={sp.sector ?? ''} className={field}>
+            <option value="">{t('ar', 'admin.leads.allSectors')}</option>
+            {sectors.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.labelAr}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
           {t('ar', 'admin.leads.from')}
-          <input type="date" name="from" defaultValue={sp.from ?? ''} className={input} />
+          <input type="date" name="from" defaultValue={sp.from ?? ''} className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-muted">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
           {t('ar', 'admin.leads.to')}
-          <input type="date" name="to" defaultValue={sp.to ?? ''} className={input} />
+          <input type="date" name="to" defaultValue={sp.to ?? ''} className={field} />
         </label>
-        <button type="submit" className="rounded-lg border border-line px-4 py-2 text-sm hover:border-brand">
+        <button type="submit" className={buttonClass('secondary', 'md')}>
           {t('ar', 'admin.leads.apply')}
         </button>
       </form>
       {rows.length === 0 ? (
-        <p className="text-muted">{t('ar', 'admin.leads.empty')}</p>
+        <p className="rounded-xl border border-dashed border-line-strong px-5 py-10 text-center text-muted">
+          {t('ar', 'admin.leads.empty')}
+        </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-          <table className="w-full text-start text-sm" data-testid="leads-table">
-            <thead className="bg-bg text-muted">
+        <div className={table.wrap}>
+          <table className={cx(table.table, 'min-w-[960px]')} data-testid="leads-table">
+            <thead className={table.head}>
               <tr>
                 {LEAD_COLUMNS.map(([key, msg]) => (
-                  <th key={key} className="px-3 py-2 text-start font-medium">
+                  <th key={key} className={table.th}>
                     {t('ar', msg)}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className={table.body}>
               {rows.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className={table.row}>
                   {LEAD_COLUMNS.map(([key]) => (
-                    <td key={key} className="px-3 py-2" dir={key === 'email' || key === 'phone' || key === 'date' ? 'ltr' : undefined}>
+                    <td
+                      key={key}
+                      className={cx(
+                        table.td,
+                        key === 'org' ? 'font-medium text-ink' : 'text-muted',
+                        key === 'date' && 'tabular',
+                      )}
+                      dir={key === 'email' || key === 'phone' || key === 'date' ? 'ltr' : undefined}
+                    >
                       {r[key]}
                     </td>
                   ))}
@@ -90,18 +112,21 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           </table>
         </div>
       )}
-      <nav className="flex items-center justify-between text-sm" aria-label={t('ar', 'admin.leads.page')}>
-        <span className="text-muted">
-          {t('ar', 'admin.leads.total')}: {total} - {t('ar', 'admin.leads.page')} {page}/{pages}
+      <nav
+        className="flex flex-wrap items-center justify-between gap-3 text-sm"
+        aria-label={t('ar', 'admin.leads.page')}
+      >
+        <span className="tabular text-muted">
+          {t('ar', 'admin.leads.page')} {page}/{pages}
         </span>
-        <span className="flex gap-3">
+        <span className="flex gap-2">
           {page > 1 && (
-            <Link href={qs(page - 1)} className="text-brand hover:underline">
+            <Link href={qs(page - 1)} className={buttonClass('secondary', 'sm')}>
               {t('ar', 'admin.leads.prev')}
             </Link>
           )}
           {page < pages && (
-            <Link href={qs(page + 1)} data-testid="leads-next" className="text-brand hover:underline">
+            <Link href={qs(page + 1)} data-testid="leads-next" className={buttonClass('secondary', 'sm')}>
               {t('ar', 'admin.leads.next')}
             </Link>
           )}

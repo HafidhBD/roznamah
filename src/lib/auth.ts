@@ -6,8 +6,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { db } from '@/db/client';
 import { accounts, sessions, users, verificationTokens } from '@/db/schema';
-import { t } from '@/i18n/core';
-import { sendEmail } from '@/lib/email';
+import { sendEmail, signInEmail } from '@/lib/email';
 import { mailDriver } from '@/lib/mail/env';
 
 export function adminEmails(): string[] {
@@ -42,9 +41,6 @@ export function appOrigin(): string {
 
 if (process.env.APP_URL || process.env.NODE_ENV !== 'production') process.env.AUTH_URL = appOrigin();
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
 async function sendVerificationRequest({ identifier, url: rawUrl }: { identifier: string; url: string }) {
   // Never trust the origin the request arrived with (Host / X-Forwarded-Host): keep path+query only.
   const parsed = new URL(rawUrl);
@@ -57,12 +53,7 @@ async function sendVerificationRequest({ identifier, url: rawUrl }: { identifier
     return;
   }
   // Same driver as every other mail (Microsoft Graph or Resend); throws in production when none is set.
-  await sendEmail({
-    to: [identifier],
-    subject: t('ar', 'admin.email.subject'),
-    html: `<div dir="rtl" style="font-family:sans-serif"><p>${t('ar', 'admin.email.body')}</p><p><a href="${escapeHtml(url)}">${t('ar', 'admin.email.cta')}</a></p></div>`,
-    text: `${t('ar', 'admin.email.body')}\n${url}`,
-  });
+  await sendEmail({ to: [identifier], ...signInEmail(url) });
 }
 
 export const { handlers, signIn, signOut } = NextAuth({
@@ -82,7 +73,8 @@ export const { handlers, signIn, signOut } = NextAuth({
   callbacks: {
     // Runs before any user/account row is created: non-admins never get one.
     // Non-admins get the same verify-request redirect as admins (no token, no mail) so membership is not revealed.
-    signIn: ({ user }) => (isAdmin(user.email) ? true : `${appOrigin()}/api/auth/verify-request?provider=resend&type=email`),
+    signIn: ({ user }) =>
+      isAdmin(user.email) ? true : `${appOrigin()}/api/auth/verify-request?provider=resend&type=email`,
   },
 });
 
@@ -138,7 +130,10 @@ function mutationGuard(req: Request): Response | null {
   if (req.method === 'GET' || req.method === 'HEAD') return null;
   const origin = req.headers.get('origin');
   if (origin && origin !== appOrigin()) return Response.json({ error: 'bad_origin' }, { status: 403 });
-  if (req.method !== 'DELETE' && !(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
+  if (
+    req.method !== 'DELETE' &&
+    !(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')
+  ) {
     return Response.json({ error: 'unsupported_media_type' }, { status: 415 });
   }
   return null;

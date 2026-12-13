@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge, Button, focusRing, cx } from '@/components/ui';
 import { formatHijri } from '@/lib/dates/hijri';
 import { t, type Lang } from '@/i18n/core';
 import { monthLabel, parseIso, shortDate, type CalendarItem } from './util';
@@ -20,15 +21,14 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-8" data-testid="list-view">
+    <div className="flex flex-col gap-10" data-testid="list-view">
       {[...groups.entries()].map(([key, rows]) => (
         <section key={key} data-testid="list-month" aria-labelledby={`lm-${key}`}>
-          <h3 id={`lm-${key}`} className="mb-3 flex items-center gap-3 text-lg font-semibold">
+          <h3 id={`lm-${key}`} className="mb-3 flex items-baseline gap-2 font-display text-lg font-semibold text-ink">
             <span>{monthLabel(lang, Number(key.slice(0, 4)), Number(key.slice(5)) - 1)}</span>
-            <span className="rounded-full bg-[#f1ecff] px-2.5 py-0.5 text-xs text-brand">{rows.length}</span>
-            <span aria-hidden className="h-px flex-1 bg-line" />
+            <span className="tabular font-sans text-sm font-normal text-muted">{rows.length}</span>
           </h3>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {rows.map((it) => {
               const range = it.occ.end !== it.occ.start;
               const estimated = it.occ.status === 'estimated';
@@ -36,51 +36,50 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                 <li
                   key={`${it.event.id}-${it.occ.start}`}
                   data-testid="list-item"
-                  className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-sm"
+                  className="flex items-center gap-3 p-3 ps-4"
                 >
                   <button
                     type="button"
                     onClick={() => onSelect(it.occ.start)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    className={cx('-m-1 flex min-w-0 flex-1 items-center gap-4 rounded-lg p-1 text-start', focusRing)}
                   >
-                    <span
-                      aria-hidden
-                      className="flex size-11 shrink-0 items-center justify-center rounded-xl text-xl"
-                      style={{ background: `${it.event.color}22` }}
-                    >
-                      {it.event.icon}
+                    <span className="tabular w-10 shrink-0 text-center">
+                      <span className="block font-display text-xl leading-none font-semibold text-ink">
+                        {Number(it.occ.start.slice(8))}
+                      </span>
                     </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate font-semibold">{it.event.title}</span>
-                      <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
-                        <span>
-                          {shortDate(lang, it.occ.start)}
-                          {range ? ` – ${shortDate(lang, it.occ.end)}` : ''}
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="size-2 shrink-0 rounded-full"
+                          style={{ background: it.event.color }}
+                        />
+                        <span className="min-w-0 font-semibold break-words text-ink">{it.event.title}</span>
+                      </span>
+                      <span className="flex flex-col gap-1 text-[13px] text-muted">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span>
+                            {shortDate(lang, it.occ.start)}
+                            {range ? ` – ${shortDate(lang, it.occ.end)}` : ''}
+                          </span>
+                          {estimated && <Badge tone="warning">{t(lang, 'plan.status.estimated')}</Badge>}
+                          {it.event.custom && <Badge tone="brand">{t(lang, 'calendar.legend.custom')}</Badge>}
                         </span>
-                        <span aria-hidden>·</span>
                         <span>{formatHijri(parseIso(it.occ.start), lang)}</span>
-                        {estimated && (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
-                            {t(lang, 'plan.status.estimated')}
-                          </span>
-                        )}
-                        {it.event.custom && (
-                          <span className="rounded-full bg-[#f1ecff] px-2 py-0.5 text-xs font-semibold text-brand">
-                            {t(lang, 'calendar.legend.custom')}
-                          </span>
-                        )}
                       </span>
                     </span>
                   </button>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     data-testid="list-remove"
                     disabled={isBusy(it.event.id)}
                     onClick={() => onRemove(it.event.id)}
-                    className="min-h-10 shrink-0 rounded-xl border border-line px-3 text-sm font-semibold text-muted transition hover:border-red-300 hover:text-red-700 disabled:opacity-60"
+                    className="shrink-0 text-muted hover:bg-danger-soft hover:text-danger"
                   >
                     {t(lang, 'calendar.remove')}
-                  </button>
+                  </Button>
                 </li>
               );
             })}

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { CalendarDocument, pageSizeMm } from '@/components/calendar-document/CalendarDocument';
 import { DEFAULT_FORMAT, monthName } from '@/components/calendar-document/doc';
+import { cx, focusRing } from '@/components/ui';
 import { t, type Lang } from '@/i18n/core';
 import type { CalendarSnapshot } from '@/lib/snapshot-core';
 
@@ -11,7 +12,14 @@ const PAGES = 13;
 
 const Chevron = ({ flip }: { flip?: boolean }) => (
   <svg viewBox="0 0 20 20" className={`size-5 ${flip ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180'}`} aria-hidden>
-    <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M12.5 4.5 7 10l5.5 5.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -34,7 +42,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
     const fit = () => {
       const byWidth = el.clientWidth / wPx;
       const wide = window.matchMedia('(min-width: 1024px)').matches;
-      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 190) / hPx) : Infinity;
+      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 290) / hPx) : Infinity;
       setScale(Math.min(byWidth, byHeight, 1.2));
     };
     fit();
@@ -61,8 +69,14 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
     }).format(new Date(Date.UTC(m.year, m.month0, 1, 12)));
   };
 
+  const navBtn = cx(
+    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
+    'hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40',
+    focusRing,
+  );
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -70,15 +84,20 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
           aria-label={t(lang, 'studio.preview.prev')}
           disabled={index === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:border-brand hover:text-brand disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink"
+          className={navBtn}
         >
           <Chevron />
         </button>
         <div className="text-center">
-          <p data-testid="preview-index" data-index={index} className="font-semibold" aria-live="polite">
+          <p
+            data-testid="preview-index"
+            data-index={index}
+            className="font-display font-semibold text-ink"
+            aria-live="polite"
+          >
             {label(index)}
           </p>
-          <p className="text-xs text-muted">
+          <p className="tabular text-xs text-muted">
             {index + 1} / {PAGES} · {t(lang, 'studio.preview.format')}
           </p>
         </div>
@@ -88,7 +107,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
           aria-label={t(lang, 'studio.preview.next')}
           disabled={index === PAGES - 1}
           onClick={() => setIndex((i) => Math.min(PAGES - 1, i + 1))}
-          className="flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:border-brand hover:text-brand disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink"
+          className={navBtn}
         >
           <Chevron flip />
         </button>
@@ -97,16 +116,22 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
       <div ref={box} className="w-full">
         <div
           data-testid="preview"
-          className="relative mx-auto overflow-hidden rounded-sm bg-white shadow-[0_1px_2px_rgb(27_22_48/0.08),0_12px_32px_-8px_rgb(27_22_48/0.22)] ring-1 ring-black/5"
+          className="relative mx-auto overflow-hidden rounded-[3px] bg-white shadow-paper ring-1 ring-black/5"
           style={{ width: wPx * scale, height: hPx * scale, visibility: scale ? 'visible' : 'hidden' }}
         >
-          <div className="absolute left-0 top-0" style={{ width: wPx, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
+          <div
+            className="absolute left-0 top-0"
+            style={{ width: wPx, transform: `scale(${scale})`, transformOrigin: '0 0' }}
+          >
             <CalendarDocument data={snapshot} format={format} mode="preview" pages={[index]} />
           </div>
         </div>
       </div>
 
-      <nav aria-label={t(lang, 'studio.preview.pages')} className="flex gap-1 overflow-x-auto pb-1">
+      <nav
+        aria-label={t(lang, 'studio.preview.pages')}
+        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-2rem),transparent)]"
+      >
         {Array.from({ length: PAGES }, (_, i) => (
           <button
             key={i}
@@ -114,9 +139,13 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
             data-testid={`preview-page-${i}`}
             aria-current={i === index ? 'page' : undefined}
             onClick={() => setIndex(i)}
-            className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
-              i === index ? 'bg-brand text-white' : 'bg-surface text-muted ring-1 ring-line hover:text-brand'
-            }`}
+            className={cx(
+              'min-h-8 shrink-0 rounded-lg border px-3 text-xs transition-colors duration-150',
+              focusRing,
+              i === index
+                ? 'border-brand bg-brand-soft font-semibold text-brand'
+                : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
+            )}
           >
             {short(i)}
           </button>

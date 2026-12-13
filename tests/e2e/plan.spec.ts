@@ -13,7 +13,6 @@ test.afterAll(async () => {
   await sql.end();
 });
 
-
 test('plan builder: recommend, add, persist, isolate', async ({ page, browser, baseURL }) => {
   await page.goto('/');
   await page.getByTestId('sector-government').click();
@@ -47,7 +46,7 @@ test('plan builder: recommend, add, persist, isolate', async ({ page, browser, b
   const other = await browser.newContext();
   const page2 = await other.newPage();
   await page2.goto(`${baseURL}/`);
-  await expect(page2.getByTestId('plan-count')).toHaveText('0');
+  await expect(page2.getByTestId('plan-bar')).toHaveCount(0);
   await remember(other);
   await other.close();
 });
@@ -65,7 +64,7 @@ test('a failed add or remove is shown to the visitor', async ({ page }) => {
   );
   await card.getByTestId('rec-toggle').click();
   await expect(page.getByTestId('plan-error')).toHaveText(/تعذّرت إضافة المناسبة/);
-  await expect(page.getByTestId('plan-count')).toHaveText('0');
+  await expect(page.getByTestId('plan-bar')).toHaveCount(0);
   await page.unroute('**/api/draft/events');
 
   await card.getByTestId('rec-toggle').click();

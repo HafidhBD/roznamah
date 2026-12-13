@@ -1,7 +1,8 @@
 'use client';
 
+import { Badge, buttonClass, cx } from '@/components/ui';
 import { formatHijri } from '@/lib/dates/hijri';
-import { t, type Lang } from '@/i18n/core';
+import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { Recommendation } from '@/lib/recommend';
 
 type Props = {
@@ -21,102 +22,106 @@ function formatGregorian(iso: string, lang: Lang) {
   );
 }
 
-function ScoreRing({ score, label }: { score: number; label: string }) {
-  const r = 20;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="relative size-14 shrink-0" role="img" aria-label={`${label}: ${score}`}>
-      <svg viewBox="0 0 48 48" className="size-full -rotate-90">
-        <circle cx="24" cy="24" r={r} fill="none" strokeWidth="4" className="stroke-line" />
-        <circle
-          cx="24"
-          cy="24"
-          r={r}
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          className="stroke-brand"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - score / 100)}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold" data-testid="rec-score">
-        {score}
-      </span>
-    </div>
-  );
-}
+const Check = () => (
+  <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
+    <path
+      d="m3.5 8.5 3 3 6-7"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+const Plus = () => (
+  <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
+    <path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
 
 export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) {
   const title = lang === 'en' ? rec.titleEn : rec.titleAr;
   return (
     <article
       data-testid="rec-card"
-      className={`flex flex-col gap-4 rounded-2xl border bg-surface p-5 shadow-sm transition ${
-        added ? 'border-brand ring-1 ring-brand' : 'border-line'
-      }`}
+      className={cx(
+        'flex flex-col gap-4 rounded-xl border p-5 transition-colors duration-150',
+        added ? 'border-transparent bg-brand-soft' : 'border-line bg-surface',
+      )}
     >
       <header className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-xl"
-          style={{ background: `${rec.color ?? '#6d3df5'}1f` }}
-        >
-          {rec.icon}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-semibold leading-snug">{title}</h3>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span data-testid="rec-kind" className="flex items-center gap-1.5 text-xs font-medium text-muted">
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: rec.color ?? 'var(--brand)' }}
+            />
+            {t(lang, `doc.kind.${rec.kind}` as MessageKey)}
+          </span>
+          <h3 className="font-display text-[17px] leading-snug font-semibold text-ink">{title}</h3>
         </div>
-        <ScoreRing score={rec.score} label={t(lang, 'plan.score')} />
+        <button
+          type="button"
+          data-testid="rec-toggle"
+          aria-pressed={added}
+          disabled={busy}
+          onClick={onToggle}
+          title={added ? t(lang, 'plan.remove') : undefined}
+          className={cx(buttonClass(added ? 'ghost' : 'secondary', 'sm'), 'shrink-0')}
+        >
+          {added ? <Check /> : <Plus />}
+          {t(lang, added ? 'plan.added' : 'plan.add')}
+        </button>
       </header>
 
-      <ul className="flex flex-col gap-2 text-sm">
+      <ul className="flex flex-col gap-2">
         {rec.occurrences.map((o) => {
           const range = o.end !== o.start;
           return (
-            <li key={o.start} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-semibold">
-                {formatGregorian(o.start, lang)}
-                {range ? ` – ${formatGregorian(o.end, lang)}` : ''}
+            <li key={o.start} className="flex flex-col gap-0.5">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-[15px] font-semibold text-ink">
+                  {formatGregorian(o.start, lang)}
+                  {range ? ` – ${formatGregorian(o.end, lang)}` : ''}
+                </span>
+                <Badge testId="rec-status" tone={o.status === 'confirmed' ? 'success' : 'warning'}>
+                  {t(lang, o.status === 'confirmed' ? 'plan.status.confirmed' : 'plan.status.estimated')}
+                </Badge>
               </span>
-              <span className="text-muted">
+              <span className="text-[13px] text-muted">
                 {t(lang, 'plan.hijri')}: {formatHijri(parse(o.start), lang)}
-              </span>
-              <span
-                data-testid="rec-status"
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  o.status === 'confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-                }`}
-              >
-                {t(lang, o.status === 'confirmed' ? 'plan.status.confirmed' : 'plan.status.estimated')}
               </span>
             </li>
           );
         })}
       </ul>
 
-      <ul data-testid="rec-reasons" className="flex flex-wrap gap-2">
+      <ul data-testid="rec-reasons" className="flex flex-wrap gap-1.5">
         {rec.reasons.map((r) => (
-          <li key={r.ar} className="rounded-full bg-[#f1ecff] px-3 py-1 text-xs text-brand">
+          <li key={r.ar} className="rounded-md bg-bg-subtle px-2 py-0.5 text-xs text-muted ring-1 ring-line">
             {lang === 'en' ? r.en : r.ar}
           </li>
         ))}
       </ul>
 
-      <button
-        type="button"
-        data-testid="rec-toggle"
-        aria-pressed={added}
-        disabled={busy}
-        onClick={onToggle}
-        className={`mt-auto min-h-11 rounded-xl border px-4 text-sm font-semibold transition disabled:opacity-60 ${
-          added
-            ? 'border-brand bg-[#f1ecff] text-brand hover:bg-white'
-            : 'border-brand bg-brand text-white hover:opacity-90'
-        }`}
-      >
-        {added ? `✓ ${t(lang, 'plan.added')} · ${t(lang, 'plan.remove')}` : `+ ${t(lang, 'plan.add')}`}
-      </button>
+      <div className="mt-auto flex items-center gap-3" data-testid="rec-fit">
+        <span className="text-xs text-muted">{t(lang, 'plan.score')}</span>
+        <span
+          className="h-1 flex-1 overflow-hidden rounded-full bg-line"
+          role="meter"
+          aria-label={t(lang, 'plan.score')}
+          aria-valuenow={rec.score}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <span className="block h-full rounded-full bg-brand" style={{ width: `${rec.score}%` }} />
+        </span>
+        <span data-testid="rec-score" className="tabular text-xs font-semibold text-ink">
+          {rec.score}
+        </span>
+      </div>
     </article>
   );
 }

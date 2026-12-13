@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Modal } from '@/components/calendar/Modal';
+import { Alert, Button, cx, inputClass } from '@/components/ui';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { PageFormat } from '@/lib/print-sizes';
 
@@ -36,11 +37,6 @@ function validate(v: { email: string; orgName: string; phone: string; sizes: Siz
   return errors;
 }
 
-const inputClass =
-  'min-h-11 w-full rounded-xl border bg-white px-3 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:ring-2';
-const inputState = (bad: boolean) =>
-  bad ? 'border-red-400 focus:border-red-500 focus:ring-red-200' : 'border-line focus:border-brand focus:ring-brand/20';
-
 function Field({
   id,
   label,
@@ -56,12 +52,12 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted">
+      <label htmlFor={id} className="text-[13px] font-medium text-ink">
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} data-testid={`${id}-error`} className="text-xs text-red-600">
+        <p id={`${id}-error`} data-testid={`${id}-error`} className="text-[13px] text-danger">
           {t(lang, error)}
         </p>
       )}
@@ -84,20 +80,22 @@ function FormatOption({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition ${
-        checked ? 'border-brand bg-brand/5 ring-1 ring-brand/30' : 'border-line bg-white hover:border-brand/50'
-      }`}
+      className={cx(
+        'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors duration-150',
+        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
+        checked ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-line-strong hover:bg-bg-subtle',
+      )}
     >
       <input
         type="checkbox"
         data-testid={testId}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
+        className="mt-0.5 size-4 shrink-0 accent-[var(--brand)] outline-none"
       />
       <span className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold text-ink">{title}</span>
-        <span className="text-xs text-muted">{desc}</span>
+        <span className="text-xs leading-relaxed text-muted">{desc}</span>
       </span>
     </label>
   );
@@ -150,7 +148,15 @@ function Turnstile({ siteKey, lang, onToken }: { siteKey: string; lang: Lang; on
   return <div ref={ref} data-testid="turnstile" className="min-h-[65px]" />;
 }
 
-export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSector, sectors, turnstileSiteKey, beforeSubmit, onClose }: Props) {
+export function DownloadDialog({
+  lang,
+  orgName: initialOrg,
+  sector: initialSector,
+  sectors,
+  turnstileSiteKey,
+  beforeSubmit,
+  onClose,
+}: Props) {
   const uid = useId();
   const [sizes, setSizes] = useState<Size[]>(['A4']);
   const [bleed, setBleed] = useState(false);
@@ -222,24 +228,30 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
     return (
       <Modal title={t(lang, 'dl.title')} closeLabel={t(lang, 'dl.close')} onClose={onClose} testId="download-dialog">
         <div data-testid="download-success" role="status" className="flex flex-col items-center gap-4 py-6 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/50">
+          <span className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
             <svg viewBox="0 0 24 24" className="size-8" aria-hidden>
-              <path d="M3 7.5 12 13l9-5.5M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+              <path
+                d="M3 7.5 12 13l9-5.5M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
             </svg>
           </span>
-          <h3 className="text-xl font-semibold">{t(lang, 'dl.success.title')}</h3>
-          <p dir="ltr" data-testid="download-success-email" className="rounded-full bg-[#f1eef8] px-4 py-1.5 font-mono text-sm text-ink">
+          <h3 className="font-display text-xl font-semibold text-ink">{t(lang, 'dl.success.title')}</h3>
+          <p
+            dir="ltr"
+            data-testid="download-success-email"
+            className="max-w-full rounded-lg bg-bg-subtle px-3 py-1.5 font-mono text-sm break-all text-ink ring-1 ring-line"
+          >
             {sentTo}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-muted">{t(lang, 'dl.success.body')}</p>
           <p className="text-xs text-muted">{t(lang, 'dl.success.spam')}</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-2 min-h-11 rounded-xl bg-brand px-8 text-sm font-semibold text-white hover:bg-brand/90"
-          >
+          <Button onClick={onClose} className="mt-2 px-8">
             {t(lang, 'dl.success.done')}
-          </button>
+          </Button>
         </div>
       </Modal>
     );
@@ -251,7 +263,7 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
         <p className="text-sm text-muted">{t(lang, 'dl.intro')}</p>
 
         <fieldset className="flex flex-col gap-2" aria-describedby={describedBy('formats')}>
-          <legend id={id('formats')} tabIndex={-1} className="mb-2 text-xs font-medium text-muted outline-none">
+          <legend id={id('formats')} tabIndex={-1} className="mb-2 text-[13px] font-medium text-ink outline-none">
             {t(lang, 'dl.formats')}
           </legend>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -274,7 +286,7 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
             desc={t(lang, 'dl.bleed.desc')}
           />
           {shown('formats') && (
-            <p id={`${id('formats')}-error`} data-testid="formats-error" className="text-xs text-red-600">
+            <p id={`${id('formats')}-error`} data-testid="formats-error" className="text-[13px] text-danger">
               {t(lang, 'dl.err.formats')}
             </p>
           )}
@@ -296,7 +308,7 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
               aria-invalid={Boolean(shown('email'))}
               aria-describedby={describedBy('email')}
               placeholder="name@company.sa"
-              className={`${inputClass} ${inputState(Boolean(shown('email')))} text-start`}
+              className={cx(inputClass, 'text-start')}
             />
           </Field>
           <Field id={id('orgName')} label={t(lang, 'dl.org')} error={shown('orgName')} lang={lang}>
@@ -311,7 +323,7 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
               onBlur={blur('orgName')}
               aria-invalid={Boolean(shown('orgName'))}
               aria-describedby={describedBy('orgName')}
-              className={`${inputClass} ${inputState(Boolean(shown('orgName')))}`}
+              className={inputClass}
             />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -321,7 +333,7 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
                 data-testid="dl-sector"
                 value={sector}
                 onChange={(e) => setSector(e.target.value)}
-                className={`${inputClass} ${inputState(false)}`}
+                className={inputClass}
               >
                 <option value="">{t(lang, 'dl.sector.none')}</option>
                 {sectors.map((s) => (
@@ -346,7 +358,7 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
                 aria-invalid={Boolean(shown('phone'))}
                 aria-describedby={describedBy('phone')}
                 placeholder="05XXXXXXXX"
-                className={`${inputClass} ${inputState(Boolean(shown('phone')))} text-start`}
+                className={cx(inputClass, 'text-start')}
               />
             </Field>
           </div>
@@ -355,24 +367,18 @@ export function DownloadDialog({ lang, orgName: initialOrg, sector: initialSecto
         {turnstileSiteKey && <Turnstile siteKey={turnstileSiteKey} lang={lang} onToken={setCaptcha} />}
 
         {serverError && (
-          <p role="alert" data-testid="download-error" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
+          <Alert tone="danger" testId="download-error">
             {t(lang, serverError)}
-          </p>
+          </Alert>
         )}
 
         <div className="flex flex-col gap-2">
-          <button
-            type="submit"
-            data-testid="download-submit"
-            disabled={busy}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-base font-semibold text-white shadow-sm transition hover:bg-brand/90 disabled:cursor-wait disabled:opacity-70"
-          >
-            {busy && <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+          <Button type="submit" data-testid="download-submit" loading={busy} className="min-h-12 text-base">
             {t(lang, busy ? 'dl.submitting' : 'dl.submit')}
-          </button>
+          </Button>
           <p data-testid="download-notice" className="text-center text-xs leading-relaxed text-muted">
             {t(lang, 'dl.notice.before')}
-            <Link href="/privacy" target="_blank" className="font-medium text-brand underline-offset-2 hover:underline">
+            <Link href="/privacy" target="_blank" className="font-medium text-accent-ink underline underline-offset-2">
               {t(lang, 'dl.notice.link')}
             </Link>
             {t(lang, 'dl.notice.after')}

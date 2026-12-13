@@ -2,6 +2,7 @@
 
 import { formatHijri, toHijri } from '@/lib/dates/hijri';
 import { monthGrid } from '@/lib/dates/month-grid';
+import { cx } from '@/components/ui';
 import { t, type Lang } from '@/i18n/core';
 import { covers, parseIso, weekdayLabel, type CalendarItem } from './util';
 
@@ -18,22 +19,21 @@ type Props = {
 
 const MAX_PILLS = 3;
 
+/** An occasion on a day: neutral ground, a dot in the occasion's own colour; estimated dates are dashed. */
 export function Pill({ item, className = '' }: { item: CalendarItem; className?: string }) {
   const estimated = item.occ.status === 'estimated';
-  const { color } = item.event;
   return (
     <span
       data-testid="pill"
       data-status={item.occ.status}
-      className={`flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-start text-[11px] font-semibold leading-tight text-ink ${className}`}
-      style={{
-        background: `${color}22`,
-        border: `1px ${estimated ? 'dashed' : 'solid'} ${estimated ? color : `${color}55`}`,
-        borderInlineStartWidth: 3,
-        borderInlineStartStyle: 'solid',
-        borderInlineStartColor: color,
-      }}
+      title={item.event.title}
+      className={cx(
+        'flex min-w-0 items-center gap-1.5 rounded-[5px] border bg-bg-subtle px-1.5 py-0.5 text-start text-[11px] leading-tight font-medium text-ink',
+        estimated ? 'border-dashed border-line-strong' : 'border-line',
+        className,
+      )}
     >
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: item.event.color }} />
       <span className="truncate">{item.event.title}</span>
     </span>
   );
@@ -45,13 +45,14 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
   const isWeekend = (dow: number) => dow === 5 || dow === 6;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" data-testid="month-grid">
-      <div role="row" aria-label={t(lang, 'calendar.weekdays')} className="grid grid-cols-7 border-b border-line bg-[#f6f3fd]">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface" data-testid="month-grid">
+      <div
+        role="row"
+        aria-label={t(lang, 'calendar.weekdays')}
+        className="grid grid-cols-7 border-b border-line bg-bg-subtle"
+      >
         {dows.map((dow) => (
-          <div
-            key={dow}
-            className={`py-2 text-center text-xs font-semibold ${isWeekend(dow) ? 'text-brand' : 'text-muted'}`}
-          >
+          <div key={dow} className="py-2.5 text-center text-xs font-medium text-muted">
             <span className="sm:hidden">{weekdayLabel(lang, dow, 'short')}</span>
             <span className="hidden sm:inline">{weekdayLabel(lang, dow, 'long')}</span>
           </div>
@@ -61,9 +62,15 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
         {weeks.map((week, wi) =>
           week.map((iso, ci) => {
             const dow = dows[ci];
-            const border = `${ci < 6 ? 'border-e' : ''} ${wi < weeks.length - 1 ? 'border-b' : ''} border-line`;
+            const border = cx(ci < 6 && 'border-e', wi < weeks.length - 1 && 'border-b', 'border-line');
             if (!iso) {
-              return <div key={`${wi}-${ci}`} aria-hidden className={`${border} min-h-[4.25rem] bg-[#faf9fd] sm:min-h-28`} />;
+              return (
+                <div
+                  key={`${wi}-${ci}`}
+                  aria-hidden
+                  className={cx(border, 'min-h-[4.25rem] bg-bg-subtle sm:min-h-28')}
+                />
+              );
             }
             const day = Number(iso.slice(8));
             const dayItems = items.filter((it) => covers(it.occ, iso));
@@ -78,20 +85,29 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                 data-count={dayItems.length}
                 aria-label={`${formatHijri(parseIso(iso), lang)} · ${iso}`}
                 aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
                 onClick={() => onSelect(iso)}
-                className={`${border} group relative flex min-h-[4.25rem] min-w-0 flex-col gap-1 p-1 text-start transition hover:bg-[#f1ecff] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand sm:min-h-28 sm:p-1.5 ${
-                  isWeekend(dow) ? 'bg-[#f8f6fd]' : 'bg-surface'
-                } ${isSelected ? 'bg-[#f1ecff]' : ''}`}
+                className={cx(
+                  border,
+                  'group relative flex min-h-[4.25rem] min-w-0 flex-col gap-1 p-1 text-start transition-colors duration-150 sm:min-h-28 sm:p-1.5',
+                  'focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand',
+                  isSelected
+                    ? 'bg-brand-soft'
+                    : isWeekend(dow)
+                      ? 'bg-bg-subtle hover:bg-brand-soft/60'
+                      : 'bg-surface hover:bg-brand-soft/60',
+                )}
               >
                 <span className="flex items-start justify-between gap-1">
                   <span
-                    className={`flex size-6 items-center justify-center rounded-full text-sm font-semibold sm:size-7 ${
-                      isToday ? 'bg-brand text-white' : 'text-ink'
-                    }`}
+                    className={cx(
+                      'tabular flex size-6 items-center justify-center rounded-full text-sm font-bold text-ink sm:size-7',
+                      isToday && 'ring-2 ring-accent',
+                    )}
                   >
                     {day}
                   </span>
-                  <span className="pt-1 text-[10px] leading-none text-muted sm:text-[11px]">{hijriDay}</span>
+                  <span className="tabular pt-1 text-[10px] leading-none text-muted sm:text-[11px]">{hijriDay}</span>
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   {dayItems.slice(0, MAX_PILLS).map((it) => (

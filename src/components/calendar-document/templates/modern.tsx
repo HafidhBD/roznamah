@@ -45,7 +45,6 @@ function Month({ ctx, month, index }: MonthProps) {
       <header className={`rzm-band ${ctx.logo ? 'has-logo' : ''}`}>
         <div className="rzm-band-bg" aria-hidden>
           <span className="rzm-orb rzm-orb-a" />
-          <span className="rzm-orb rzm-orb-b" />
         </div>
         <div className="rzm-band-title">
           <span className="rzm-month-no">{String(month.month0 + 1).padStart(2, '0')}</span>
@@ -57,7 +56,9 @@ function Month({ ctx, month, index }: MonthProps) {
                 {monthName(langs.second, month.year, month.month0)}
               </Second>
             )}
-            {design.showHijri && <span className="rzm-hijri-range">{hijriRange(langs.main, month.year, month.month0)}</span>}
+            {design.showHijri && (
+              <span className="rzm-hijri-range">{hijriRange(langs.main, month.year, month.month0)}</span>
+            )}
           </div>
         </div>
         <div className="rzm-band-org">
@@ -79,7 +80,7 @@ function Month({ ctx, month, index }: MonthProps) {
             </div>
           ))}
         </div>
-        <div className="rzm-grid">
+        <div className="rzm-grid" style={{ '--weeks': weeks.length } as CSSProperties}>
           {weeks.map((week) =>
             week.map(({ iso, inMonth }, ci) =>
               inMonth ? (
@@ -132,7 +133,13 @@ function MiniMonth({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
 
 function Cover({ ctx }: CoverProps) {
   const { design, langs, snap } = ctx;
-  const count = new Set(snap.months.flatMap((m) => Object.values(m.events).flat().map((e) => `${e.id}|${e.start}`))).size;
+  const count = new Set(
+    snap.months.flatMap((m) =>
+      Object.values(m.events)
+        .flat()
+        .map((e) => `${e.id}|${e.start}`),
+    ),
+  ).size;
   return (
     <>
       <section className="rzm-cover-hero">

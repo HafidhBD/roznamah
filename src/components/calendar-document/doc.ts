@@ -22,9 +22,9 @@ export function docLangs(language: Design['language']): DocLangs {
   return { main: 'ar', second: language === 'bi' ? 'en' : null, dir: 'rtl' };
 }
 
-export const monthName = (l: Lang, year: number, month0: number) => fmt(gLocale(l), { month: 'long' }, noon(year, month0));
-export const monthYear = (l: Lang, year: number, month0: number) =>
-  `${monthName(l, year, month0)} ${year}`;
+export const monthName = (l: Lang, year: number, month0: number) =>
+  fmt(gLocale(l), { month: 'long' }, noon(year, month0));
+export const monthYear = (l: Lang, year: number, month0: number) => `${monthName(l, year, month0)} ${year}`;
 
 export const weekdayName = (l: Lang, dow: number, style: 'long' | 'short' = 'long') =>
   fmt(gLocale(l), { weekday: style }, noon(2027, 0, 3 + dow)); // 2027-01-03 is a Sunday
@@ -63,9 +63,13 @@ export type GridDay = { iso: string; inMonth: boolean };
  * fill the leading and trailing cells (rendered faintly, without occasions).
  */
 export function gridDays(month: SnapshotMonth): GridDay[][] {
-  const lead = Math.max(0, month.weeks[0].findIndex((d) => d !== null));
+  const lead = Math.max(
+    0,
+    month.weeks[0].findIndex((d) => d !== null),
+  );
   const start = Date.UTC(month.year, month.month0, 1, 12) - lead * 86_400_000;
-  return Array.from({ length: 6 }, (_, w) =>
+  // Only the weeks that hold a day of the month (4 to 6), so a printed page never ends in empty rows.
+  return Array.from({ length: month.weeks.length }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
       const date = new Date(start + (w * 7 + d) * 86_400_000);
       return { iso: date.toISOString().slice(0, 10), inMonth: date.getUTCMonth() === month.month0 };
@@ -92,7 +96,8 @@ export function docTitle(design: Design, l: Lang, snap: CalendarSnapshot): strin
 export const orgName = (design: Design, l: Lang) =>
   (l === 'en' ? design.orgNameEn || design.orgNameAr : design.orgNameAr || design.orgNameEn).trim();
 
-export const eventTitle = (ev: SnapshotEvent, l: Lang) => (l === 'en' ? ev.titleEn || ev.titleAr : ev.titleAr || ev.titleEn);
+export const eventTitle = (ev: SnapshotEvent, l: Lang) =>
+  l === 'en' ? ev.titleEn || ev.titleAr : ev.titleAr || ev.titleEn;
 export const eventDescription = (ev: SnapshotEvent, l: Lang) =>
   (l === 'en' ? ev.descriptionEn || ev.descriptionAr : ev.descriptionAr || ev.descriptionEn).trim();
 
