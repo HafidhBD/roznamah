@@ -13,7 +13,15 @@ import { Resend } from 'resend';
 import { t, type Lang } from '@/i18n/core';
 import type { FormatRequest, LeadRow } from '@/db/schema';
 import { GraphMailClient } from '@/lib/mail/graph-mail';
-import { graphBaseUrls, graphCreds, graphSender, mailDriver, memoryRequested, missingGraphCreds, saveToSent } from '@/lib/mail/env';
+import {
+  graphBaseUrls,
+  graphCreds,
+  graphSender,
+  mailDriver,
+  memoryRequested,
+  missingGraphCreds,
+  saveToSent,
+} from '@/lib/mail/env';
 
 export type OutgoingEmail = { from: string; to: string[]; subject: string; html: string; text: string };
 export type SentEmail = OutgoingEmail & { at: string };
@@ -90,7 +98,9 @@ export async function sendEmail(msg: Omit<OutgoingEmail, 'from'>): Promise<void>
     return;
   }
   if (process.env.NODE_ENV === 'production') {
-    throw new Error('no email driver: set MS_TENANT_ID, MS_CLIENT_ID and MS_CLIENT_SECRET (Microsoft 365), or RESEND_API_KEY');
+    throw new Error(
+      'no email driver: set MS_TENANT_ID, MS_CLIENT_ID and MS_CLIENT_SECRET (Microsoft 365), or RESEND_API_KEY',
+    );
   }
   console.info(`[email] (no email driver) to=${email.to.join(',')} subject=${email.subject}\n${email.text}`);
 }
@@ -100,11 +110,87 @@ const escapeHtml = (s: string) =>
 const fill = (template: string, vars: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 
-/** Branded, table-based (email-client safe) HTML: logo, heading, big button, validity note. */
+/** Waves email palette (DESIGN.md tokens; email clients get literal values, not CSS variables). */
+const C = {
+  page: '#faf9fb',
+  card: '#ffffff',
+  line: '#e9e5ef',
+  ink: '#1a1523',
+  muted: '#5e5670',
+  brand: '#662d91',
+  link: '#1f6fa8',
+} as const;
+const BODY_FONT = "'IBM Plex Sans Arabic','Segoe UI',Tahoma,Geneva,sans-serif";
+const HEADING_FONT = `'Readex Pro',${BODY_FONT}`;
+
+type EmailLayout = {
+  lang: Lang;
+  title: string;
+  /** Hidden inbox preview line. */
+  preheader: string;
+  heading: string;
+  /** Paragraphs of plain text (escaped here). */
+  paragraphs: string[];
+  button?: { label: string; href: string };
+  /** Small print under the button, plain text. */
+  note?: string;
+  /** Show the raw link under the button for clients that block it. */
+  fallback?: { label: string; href: string };
+  /** Raw HTML rows inserted after the paragraphs (already escaped by the caller). */
+  extra?: string;
+};
+
+/**
+ * One table-based layout for every email (client safe: no flex, no CSS variables, a table-cell
+ * button Outlook renders). White card on a quiet page, the Waves logo, one purple action.
+ */
+function emailLayout(o: EmailLayout): string {
+  const e = escapeHtml;
+  const dir = o.lang === 'ar' ? 'rtl' : 'ltr';
+  const align = o.lang === 'ar' ? 'right' : 'left';
+  const site = appUrl();
+  const p = (text: string, pad = '16px 40px 0') =>
+    `<tr><td style="padding:${pad};font-size:16px;line-height:1.8;color:${C.muted};">${e(text)}</td></tr>`;
+  const button = o.button
+    ? `<tr><td style="padding:28px 40px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.brand}" style="border-radius:8px;background:${C.brand};">
+<a href="${e(o.button.href)}" style="display:inline-block;padding:14px 28px;font-family:${BODY_FONT};font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">${e(o.button.label)}</a>
+</td></tr></table></td></tr>`
+    : '';
+  const note = o.note
+    ? `<tr><td style="padding:16px 40px 0;font-size:14px;line-height:1.7;color:${C.muted};">${e(o.note)}</td></tr>`
+    : '';
+  const fallback = o.fallback
+    ? `<tr><td style="padding:24px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid ${C.line};padding-top:20px;font-size:13px;line-height:1.7;color:${C.muted};">${e(o.fallback.label)}<br><a href="${e(o.fallback.href)}" dir="ltr" style="color:${C.link};word-break:break-all;">${e(o.fallback.href)}</a></td></tr></table></td></tr>`
+    : '';
+  return `<!doctype html>
+<html lang="${o.lang}" dir="${dir}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${e(o.title)}</title></head>
+<body style="margin:0;padding:0;background:${C.page};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.page};">${e(o.preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="background:${C.page};">
+<tr><td align="center" style="padding:40px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${dir}" style="max-width:560px;font-family:${BODY_FONT};text-align:${align};">
+<tr><td style="background:${C.card};border:1px solid ${C.line};border-radius:16px;padding:0 0 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:32px 40px 0;"><img src="${e(site)}/brand/waves.png" alt="Waves" height="28" style="height:28px;width:auto;border:0;display:block;"></td></tr>
+<tr><td style="padding:32px 40px 0;"><h1 style="margin:0;font-family:${HEADING_FONT};font-size:24px;line-height:1.4;font-weight:700;color:${C.ink};">${e(o.heading)}</h1></td></tr>
+${o.paragraphs.map((t, i) => p(t, i === 0 ? '12px 40px 0' : undefined)).join('\n')}
+${o.extra ?? ''}${button}
+${note}
+${fallback}
+</table>
+</td></tr>
+<tr><td align="center" style="padding:24px 16px 0;font-size:12px;line-height:1.8;color:${C.muted};">${e(t(o.lang, 'email.download.footer'))}<br><a href="${e(site)}/privacy" style="color:${C.muted};text-decoration:underline;">${e(t(o.lang, 'footer.privacy'))}</a></td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+/** The download email: heading with the organisation, one button to the download page, validity note. */
 export function downloadEmail(lang: Lang, link: string, rawOrgName: string) {
   const orgName = stripControl(rawOrgName).trim();
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
-  const align = lang === 'ar' ? 'right' : 'left';
   const subject = fill(t(lang, 'email.download.subject'), { orgName });
   const heading = fill(t(lang, 'email.download.heading'), { orgName });
   const body = t(lang, 'email.download.body');
@@ -112,31 +198,34 @@ export function downloadEmail(lang: Lang, link: string, rawOrgName: string) {
   const validity = t(lang, 'email.download.validity');
   const fallback = t(lang, 'email.download.fallback');
   const footer = t(lang, 'email.download.footer');
-  const font = "'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif";
-  const e = escapeHtml;
-  const html = `<!doctype html>
-<html lang="${lang}" dir="${dir}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(subject)}</title></head>
-<body style="margin:0;padding:0;background:#f5f3fb;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3fb;padding:32px 12px;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="max-width:560px;background:#ffffff;border-radius:20px;border:1px solid #e7e2f3;font-family:${font};color:#1b1630;text-align:${align};">
-<tr><td style="padding:28px 32px 8px;"><img src="${e(appUrl())}/brand/waves.png" alt="Waves" height="36" style="height:36px;width:auto;border:0;display:block;"></td></tr>
-<tr><td style="padding:8px 32px 0;"><h1 style="margin:0;font-size:22px;line-height:1.5;font-weight:700;">${e(heading)}</h1></td></tr>
-<tr><td style="padding:12px 32px 0;font-size:15px;line-height:1.8;color:#4b4566;">${e(body)}</td></tr>
-<tr><td align="center" style="padding:28px 32px;">
-<a href="${e(link)}" style="display:inline-block;background:#662d91;color:#ffffff;text-decoration:none;font-size:17px;font-weight:700;padding:16px 40px;border-radius:14px;">${e(button)}</a>
-</td></tr>
-<tr><td style="padding:0 32px;font-size:13px;line-height:1.8;color:#6b6585;">${e(validity)}</td></tr>
-<tr><td style="padding:12px 32px 0;font-size:12px;line-height:1.7;color:#8a85a0;">${e(fallback)}<br><a href="${e(link)}" style="color:#662d91;word-break:break-all;" dir="ltr">${e(link)}</a></td></tr>
-<tr><td style="padding:24px 32px 28px;font-size:12px;color:#8a85a0;border-top:1px solid #efecf6;margin-top:16px;">${e(footer)}</td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
+  const html = emailLayout({
+    lang,
+    title: subject,
+    preheader: `${heading}. ${validity}`,
+    heading,
+    paragraphs: [body],
+    button: { label: button, href: link },
+    note: validity,
+    fallback: { label: fallback, href: link },
+  });
   const text = [heading, '', body, '', `${button}: ${link}`, '', validity, '', footer].join('\n');
   return { subject, html, text };
+}
+
+/** The admin magic-link email (Arabic: the panel is Arabic only). */
+export function signInEmail(url: string) {
+  const subject = t('ar', 'admin.email.subject');
+  const body = t('ar', 'admin.email.body');
+  const html = emailLayout({
+    lang: 'ar',
+    title: subject,
+    preheader: body,
+    heading: subject,
+    paragraphs: [body],
+    button: { label: t('ar', 'admin.email.cta'), href: url },
+    fallback: { label: t('ar', 'email.download.fallback'), href: url },
+  });
+  return { subject, html, text: `${body}\n${url}` };
 }
 
 export async function sendDownloadEmail(to: string, lang: Lang, link: string, orgName: string): Promise<void> {
@@ -168,9 +257,19 @@ export async function notifyNewLead(lead: NewLead): Promise<void> {
       to,
       subject: `Roznamah lead: ${lead.orgName}`,
       text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
-      html: `<table dir="auto" style="font-family:Arial,sans-serif;font-size:14px">${rows
-        .map(([k, v]) => `<tr><th align="left" style="padding:4px 12px 4px 0">${k}</th><td dir="auto">${escapeHtml(v)}</td></tr>`)
-        .join('')}</table>`,
+      html: emailLayout({
+        lang: 'en',
+        title: `Roznamah lead: ${lead.orgName}`,
+        preheader: `${lead.orgName} · ${formats}`,
+        heading: `New lead: ${lead.orgName}`,
+        paragraphs: [],
+        extra: `<tr><td style="padding:20px 40px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.6;">${rows
+          .map(
+            ([k, v]) =>
+              `<tr><th align="left" valign="top" style="padding:8px 16px 8px 0;border-top:1px solid ${C.line};font-weight:600;color:${C.muted};white-space:nowrap;">${k}</th><td dir="auto" style="padding:8px 0;border-top:1px solid ${C.line};color:${C.ink};">${escapeHtml(v)}</td></tr>`,
+          )
+          .join('')}</table></td></tr>`,
+      }),
     });
   } catch (err) {
     console.error('[email] lead notification failed', err);
