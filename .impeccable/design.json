@@ -1,0 +1,606 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T09:55:56+00:00",
+  "title": "Design System: Roznamah (رَزنامة)",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "Waves Purple",
+        "canonical": "#662d91",
+        "oklch": "oklch(42.6% 0.160 307.0)",
+        "tonalRamp": [
+          "#130122",
+          "#321349",
+          "#532b74",
+          "#7745a1",
+          "#9a67c6",
+          "#b990e1",
+          "#dab9fb",
+          "#f4eaff"
+        ]
+      },
+      "brand-strong": {
+        "role": "primary",
+        "displayName": "Deep Waves Purple",
+        "canonical": "#4f2172",
+        "oklch": "oklch(35.7% 0.135 306.8)",
+        "tonalRamp": [
+          "#12031f",
+          "#301744",
+          "#50306c",
+          "#744b98",
+          "#966dbc",
+          "#b694d8",
+          "#d7bcf4",
+          "#f4eaff"
+        ]
+      },
+      "brand-soft": {
+        "role": "primary",
+        "displayName": "Lavender Wash",
+        "canonical": "#f4eef9",
+        "oklch": "oklch(95.7% 0.016 310.1)",
+        "tonalRamp": [
+          "#0c0a0d",
+          "#262429",
+          "#444047",
+          "#645f68",
+          "#858089",
+          "#a7a3ab",
+          "#cbc7ce",
+          "#f0edf2"
+        ]
+      },
+      "on-brand": {
+        "role": "primary",
+        "displayName": "On-Brand White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "cssVar": "--brand-contrast (buttons apply it as text-white)"
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Waves Blue",
+        "canonical": "#3399d6",
+        "oklch": "oklch(65.3% 0.129 239.8)",
+        "tonalRamp": [
+          "#000d18",
+          "#02283e",
+          "#03476a",
+          "#0f6897",
+          "#2f8bc2",
+          "#68addd",
+          "#9ad1f8",
+          "#e0f1fe"
+        ]
+      },
+      "accent-ink": {
+        "role": "secondary",
+        "displayName": "Link Blue",
+        "canonical": "#1f6fa8",
+        "oklch": "oklch(52.3% 0.117 244.9)",
+        "tonalRamp": [
+          "#000c1a",
+          "#022742",
+          "#09456e",
+          "#1f669a",
+          "#4488be",
+          "#74abda",
+          "#a3cff5",
+          "#e1f1fe"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper White (surface)",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "bg-subtle": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#faf9fb",
+        "oklch": "oklch(98.3% 0.003 308.4)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#626162",
+          "#838284",
+          "#a5a4a6",
+          "#c9c9ca",
+          "#efeef0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Aubergine Ink",
+        "canonical": "#1a1523",
+        "oklch": "oklch(20.9% 0.028 300.4)",
+        "tonalRamp": [
+          "#0c0a10",
+          "#26232c",
+          "#44404c",
+          "#635e6e",
+          "#857f90",
+          "#a7a2b1",
+          "#cbc7d3",
+          "#f0edf6"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Dusk Muted",
+        "canonical": "#5e5670",
+        "oklch": "oklch(47.1% 0.042 298.9)",
+        "tonalRamp": [
+          "#0c0912",
+          "#272230",
+          "#443e51",
+          "#645d75",
+          "#857e97",
+          "#a7a1b7",
+          "#cbc6d8",
+          "#f0ecfa"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e9e5ef",
+        "oklch": "oklch(92.8% 0.014 304.1)",
+        "tonalRamp": [
+          "#0c0a0d",
+          "#262429",
+          "#434147",
+          "#635f67",
+          "#848089",
+          "#a6a3ab",
+          "#cac8ce",
+          "#efedf2"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#d9d2e3",
+        "oklch": "oklch(87.4% 0.024 304.5)",
+        "tonalRamp": [
+          "#0c0a0f",
+          "#27232b",
+          "#44404a",
+          "#645e6c",
+          "#857f8e",
+          "#a7a2af",
+          "#cbc7d1",
+          "#f0edf5"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Forest",
+        "canonical": "#1f7a4d",
+        "oklch": "oklch(51.5% 0.110 156.8)",
+        "tonalRamp": [
+          "#001005",
+          "#022e19",
+          "#0b4f2f",
+          "#227249",
+          "#489469",
+          "#78b590",
+          "#a6d7b8",
+          "#d4f9e1"
+        ]
+      },
+      "success-soft": {
+        "role": "status",
+        "displayName": "Mint",
+        "canonical": "#e9f6ef",
+        "oklch": "oklch(96.2% 0.017 162.8)",
+        "tonalRamp": [
+          "#080c0a",
+          "#212724",
+          "#3c4440",
+          "#5a645f",
+          "#7b8580",
+          "#9ea8a3",
+          "#c4cbc7",
+          "#eaf0ed"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Amber",
+        "canonical": "#8a5a00",
+        "oklch": "oklch(50.8% 0.108 73.3)",
+        "tonalRamp": [
+          "#130900",
+          "#352000",
+          "#5b3a03",
+          "#83570e",
+          "#a67838",
+          "#c59d6a",
+          "#e4c39a",
+          "#ffebd3"
+        ]
+      },
+      "warning-soft": {
+        "role": "status",
+        "displayName": "Cream",
+        "canonical": "#fdf3dc",
+        "oklch": "oklch(96.6% 0.032 87.3)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#29251a",
+          "#484133",
+          "#68604e",
+          "#8a826f",
+          "#aca494",
+          "#cec9bb",
+          "#f3eee4"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#b42318",
+        "oklch": "oklch(50.0% 0.182 29.5)",
+        "tonalRamp": [
+          "#1f0000",
+          "#4c0201",
+          "#7b130c",
+          "#ac2b1f",
+          "#d45142",
+          "#f08070",
+          "#ffb3a7",
+          "#fee9e5"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Blush",
+        "canonical": "#fdecea",
+        "oklch": "oklch(95.6% 0.019 25.6)",
+        "tonalRamp": [
+          "#0f0a09",
+          "#2a2322",
+          "#493f3e",
+          "#6b5e5c",
+          "#8d7f7d",
+          "#aea2a0",
+          "#d0c6c5",
+          "#f4eceb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero headline only; 40px mobile, 48px tablet, 56px desktop; balanced, max ~20ch."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles on calendar, studio, privacy; 30px below 768px."
+      },
+      "title-lg": {
+        "displayName": "Title Large",
+        "purpose": "Section headings (How it works, results, download status); 24px below 768px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Subsections, privacy section heads, month heading."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Plan-builder step titles, modal titles; 17px on recommendation cards."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "Long-form reading at a 680px measure; ink at 85% opacity."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Buttons, nav links, option-card titles, date lines."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Chips, field labels (500), alerts, segmented controls, page subtitles."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Field hints and errors, Hijri date lines."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badges, kind lines, mobile nav labels, weekday headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised",
+        "cssVar": "--shadow-raised",
+        "value": "0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06), 0 12px 28px -8px rgb(26 21 35 / 0.14)",
+        "purpose": "The page working surface and anything floating: plan builder, plan bar, modal, download status card, hero cover sheet, template thumbnails."
+      },
+      {
+        "name": "paper",
+        "cssVar": "--shadow-paper",
+        "value": "0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28)",
+        "purpose": "The tilted printed month sheet in the hero preview."
+      },
+      {
+        "name": "contact",
+        "value": "0 1px 2px rgb(26 21 35 / 0.12)",
+        "purpose": "Primary button and active segment; toggle knob at 0.25 alpha."
+      },
+      {
+        "name": "selected-ring",
+        "value": "inset 0 0 0 1px var(--brand)",
+        "purpose": "Selected option card: thickens the 1px brand border to 2px without resizing."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "150ms ease (Tailwind default) on color, border-color, background-color, box-shadow, inset-inline-start",
+        "purpose": "Every hover, selection and toggle transition."
+      },
+      {
+        "name": "smooth-scroll",
+        "value": "scroll-behavior: smooth; scroll-padding-top: 88px",
+        "purpose": "In-page anchors such as the hero CTA to #plan."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transitions and animations clamp to 0.01ms; scroll becomes auto",
+        "purpose": "Global prefers-reduced-motion guard."
+      },
+      {
+        "name": "busy",
+        "value": "spin (button loader), pulse (saving dot)",
+        "purpose": "Only loading indicators animate continuously."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "480px",
+        "purpose": "Sector cards two-up"
+      },
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Row layouts; 24px gutters; full calendar cells"
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Desktop nav replaces bottom bar; 2-3 column grids"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Two-column hero; studio split with sticky preview"
+      }
+    ],
+    "focusRing": {
+      "value": "outline: 2px solid var(--brand); outline-offset: 2px",
+      "purpose": "Every interactive element; offset -2px inside the month grid and the mobile nav."
+    },
+    "layout": {
+      "container": "1152px (max-w-6xl); studio 1280px (max-w-7xl)",
+      "gutter": "16px, 24px from 640px",
+      "header": "64px sticky; scroll-padding-top 88px",
+      "mobileNav": "fixed bottom bar, 64px + safe-area inset, below 768px"
+    },
+    "sourceOfTruth": "src/app/globals.css (:root custom properties mapped through @theme inline)"
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of an area; also used on links via buttonClass.",
+      "html": "<button class=\"ds-btn-primary\">ابدأ بناء التقويم</button>",
+      "css": ".ds-btn-primary{font-family:var(--font-ui);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgb(26 21 35/0.12);cursor:pointer;transition:background-color 150ms;} .ds-btn-primary:hover{background:var(--brand-strong);} .ds-btn-primary:focus-visible{outline:2px solid var(--brand);outline-offset:2px;} .ds-btn-primary:disabled{opacity:.55;cursor:not-allowed;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting actions: add to plan, show more, add all.",
+      "html": "<button class=\"ds-btn-secondary\">أضف</button>",
+      "css": ".ds-btn-secondary{font-family:var(--font-ui);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;transition:color 150ms,border-color 150ms;} .ds-btn-secondary:hover{border-color:var(--brand);color:var(--brand);} .ds-btn-secondary:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis purple text action; the added state of a recommendation toggle.",
+      "html": "<button class=\"ds-btn-ghost\">أُضيفت</button>",
+      "css": ".ds-btn-ghost{font-family:var(--font-ui);display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--brand);font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms;} .ds-btn-ghost:hover{background:var(--brand-soft);} .ds-btn-ghost:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label, 44px control, hint or error.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">بداية التقويم</span><input class=\"ds-input\" placeholder=\"يناير 2027\"><span class=\"ds-field-hint\">يمكن تغييره لاحقًا</span></label>",
+      "css": ".ds-field{font-family:var(--font-ui);display:flex;flex-direction:column;gap:6px;} .ds-field-label{font-size:14px;font-weight:500;color:var(--ink);} .ds-field-hint{font-size:13px;color:var(--ink-muted);} .ds-input{font-family:var(--font-ui);min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:16px;transition:border-color 150ms;} .ds-input::placeholder{color:var(--ink-muted);} .ds-input:hover{border-color:#c6bdd3;} .ds-input:focus{border-color:var(--brand);} .ds-input:focus-visible{outline:2px solid var(--brand);outline-offset:2px;} .ds-input[aria-invalid=true]{border-color:var(--danger);}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Multi-select pill; selected gets Lavender Wash, purple border and a check.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"false\">الصحة</button><button class=\"ds-chip\" aria-pressed=\"true\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"m3.5 8.5 3 3 6-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>التعليم</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px;} .ds-chip{font-family:var(--font-ui);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer;transition:background-color 150ms,border-color 150ms;} .ds-chip:hover{border-color:var(--line-strong);background:var(--bg-subtle);} .ds-chip[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600;} .ds-chip:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Option Card",
+      "kind": "custom",
+      "refersTo": "option-card",
+      "description": "Single-choice card for sector, font and template.",
+      "html": "<div class=\"ds-options\"><button class=\"ds-option\" aria-pressed=\"true\"><span class=\"ds-option-title\">حكومي</span></button><button class=\"ds-option\" aria-pressed=\"false\"><span class=\"ds-option-title\">خاص</span></button></div>",
+      "css": ".ds-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;} .ds-option{font-family:var(--font-ui);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:56px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:start;cursor:pointer;transition:border-color 150ms,background-color 150ms,box-shadow 150ms;} .ds-option:hover{border-color:var(--line-strong);background:var(--bg-subtle);} .ds-option[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand);} .ds-option-title{font-size:15px;font-weight:600;color:var(--ink);} .ds-option[aria-pressed=true] .ds-option-title{color:var(--brand);} .ds-option:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-item-active",
+      "description": "Radio group for calendar language and week start.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">عربي</button><button role=\"radio\" aria-checked=\"false\">English</button><button role=\"radio\" aria-checked=\"false\">ثنائي اللغة</button></div>",
+      "css": ".ds-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:8px;background:#f1edf5;} .ds-seg button{font-family:var(--font-ui);min-height:36px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink-muted);font-size:14px;font-weight:500;cursor:pointer;transition:color 150ms,background-color 150ms;} .ds-seg button:hover{color:var(--ink);} .ds-seg button[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(26 21 35/0.12);} .ds-seg button:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Sticky 64px header; active link gets a 2px purple underline on the bottom border.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-wordmark\">رَزنامة</a><nav class=\"ds-nav\"><a aria-current=\"page\">الرئيسية</a><a>التقويم</a><a>التصميم</a></nav></header>",
+      "css": ".ds-header{font-family:var(--font-ui);display:flex;align-items:stretch;gap:32px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:rgb(255 255 255/0.95);} .ds-wordmark{align-self:center;font-family:var(--font-heading);font-size:22px;font-weight:700;color:var(--brand);} .ds-nav{display:flex;gap:4px;} .ds-nav a{position:relative;display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--ink-muted);border-radius:6px;cursor:pointer;transition:color 150ms;} .ds-nav a:hover{color:var(--ink);} .ds-nav a[aria-current=page]{color:var(--ink);font-weight:600;} .ds-nav a[aria-current=page]::after{content:\"\";position:absolute;inset-inline:12px;bottom:-1px;height:2px;border-radius:9999px;background:var(--brand);} .ds-nav a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Raised Working Surface",
+      "kind": "card",
+      "refersTo": "card-raised",
+      "description": "The page main tool panel (plan builder) with numbered steps.",
+      "html": "<section class=\"ds-raised\"><div class=\"ds-step\"><span class=\"ds-step-n\">1</span><span class=\"ds-step-title\">قطاع مؤسستك</span><span class=\"ds-step-hint\">اختيار واحد</span></div></section>",
+      "css": ".ds-raised{font-family:var(--font-ui);padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-raised,0 1px 1px rgb(26 21 35/0.04),0 2px 4px -1px rgb(26 21 35/0.06),0 12px 28px -8px rgb(26 21 35/0.14));} .ds-step{display:flex;align-items:center;gap:12px;} .ds-step-n{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:var(--brand-soft);color:var(--brand);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;} .ds-step-title{font-family:var(--font-heading);font-size:18px;font-weight:600;color:var(--ink);} .ds-step-hint{font-size:14px;color:var(--ink-muted);}"
+    },
+    {
+      "name": "Recommendation Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat suggested-occasion card with status badge, reasons and fit meter.",
+      "html": "<article class=\"ds-rec\"><span class=\"ds-rec-kind\"><i></i>وطنية</span><h3>اليوم الوطني السعودي</h3><p class=\"ds-rec-date\">23 سبتمبر 2027 <span class=\"ds-badge-ok\">مؤكد</span></p><div class=\"ds-rec-fit\"><span>الملاءمة</span><b><i style=\"width:82%\"></i></b><em>82</em></div></article>",
+      "css": ".ds-rec{font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);} .ds-rec-kind{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink-muted);} .ds-rec-kind i{width:8px;height:8px;border-radius:9999px;background:var(--brand);} .ds-rec h3{margin:0;font-family:var(--font-heading);font-size:17px;font-weight:600;color:var(--ink);} .ds-rec-date{margin:0;display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--ink);} .ds-badge-ok{padding:2px 8px;border-radius:6px;background:var(--success-soft);color:var(--success);font-size:12px;font-weight:600;} .ds-rec-fit{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-muted);} .ds-rec-fit b{flex:1;height:4px;border-radius:9999px;background:var(--line);overflow:hidden;} .ds-rec-fit b i{display:block;height:100%;border-radius:9999px;background:var(--brand);} .ds-rec-fit em{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Proof on the Desk",
+    "overview": "The site is a quiet, exact workbench laid around one object: the visitor's own calendar, drawn by the same component that prints it. Everything else steps back. White ground, purple-tinted neutrals, one brand purple that marks the action and the current choice, and hairline 1px lines doing the structural work. The category standard played straight, at the craft level of Stripe, Canva and Linear: no themed arrangement, no gradient SaaS dressing.\n\nDensity is medium and calm. Pages are a single column of generous blocks (64 to 96px apart on home), each block either flat on the page or, when it is the page's working surface or floats above the flow, lifted with one layered shadow. Arabic is the first reading direction; the English mirror is built from the same logical properties, so nothing is designed twice.\n\nThe only expressive gesture is the paper: printed sheets appear as real pages with a 3px corner, a hairline ring, a deep paper shadow and, in the hero, a 3 degree tilt that mirrors with direction.",
+    "keyCharacteristics": [
+      "White ground, purple-tinted neutrals, a single brand purple for action and selection.",
+      "Readex Pro for headings, IBM Plex Sans Arabic for everything else.",
+      "1px lines over fills; nested radii of 16, 12, 8 and 6px.",
+      "One raised shadow for working and floating surfaces; one paper shadow for printed sheets.",
+      "RTL-first, mirrored by logical properties; Western tabular digits for counts and dates."
+    ],
+    "rules": [
+      {
+        "name": "The Mark, Not Text Rule",
+        "body": "Waves Blue is a fill or ring, never a text color. Any blue text is Link Blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Selection Rule",
+        "body": "A selected choice is Lavender Wash plus a Waves Purple border and text, never a solid purple fill. Solid purple is reserved for the primary action and an on toggle.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Neutral Rule",
+        "body": "Neutrals are violet-tinted (Aubergine Ink, Dusk Muted, Hairline, Mist). Pure grays appear only inside miniature print thumbnails, which depict paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Readex Pro is for headings, the wordmark, step numerals and the preview page label. Every button, label, chip and paragraph is Plex Sans Arabic.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Every count, score, date numeral and step number uses tabular figures in Western digits, so numbers align and never jitter as they update.",
+        "section": "typography"
+      },
+      {
+        "name": "The Balanced Heading Rule",
+        "body": "Site headings (h1 to h3) balance their lines, but the rule must not reach inside the calendar document (`.rz-doc`): the print route loads no site stylesheet, and previews must wrap exactly like the PDF.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mirror Rule",
+        "body": "Layout uses logical properties only (start/end, inline-start, ms/me, ps/pe). Anything with a physical direction, such as the hero sheet tilt, declares its RTL counterpart.",
+        "section": "layout"
+      },
+      {
+        "name": "The Lift Means Float Rule",
+        "body": "Only a page's main working surface or something above the flow is raised. An ordinary card stays flat with a Hairline border.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "A printed sheet is shown as paper: 3px corners, a black 5% hairline ring, white fill, Raised or Paper shadow. No other surface uses the 3px corner.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Prop, Not Override Rule",
+        "body": "The class joiner concatenates without merging, and Tailwind resolves conflicts by stylesheet order, not by class order. A `className` passed to a primitive cannot reliably override a conflicting utility the primitive already sets. When a primitive needs a different look, add a prop (a variant, size or flag) to it; use `className` only for non-conflicting layout utilities such as width, margin or alignment.",
+        "section": "components"
+      },
+      {
+        "name": "The Document Boundary Rule",
+        "body": "Site-wide element rules (heading wrap and anything like it) exclude `.rz-doc`. The calendar document carries the visitor's palette and type, renders on a print route with no site stylesheet, and its on-site previews must match the PDF line for line.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do use Waves Purple for the one primary action per area and for selected borders and text; use Lavender Wash for selected fills.",
+      "Do give every resting surface a 1px Hairline border and keep it flat; raise only the working surface or something floating, with the Raised shadow and 16px corners.",
+      "Do nest radii 16 / 12 / 8 / 6px from panel to tag.",
+      "Do use Readex Pro for headings and Plex Sans Arabic for every control and paragraph.",
+      "Do set counts, scores and dates in tabular Western digits.",
+      "Do build direction with logical properties and give any physical transform an RTL counterpart.",
+      "Do show the real calendar, rendered by the print component, wherever the product is being shown.",
+      "Do use the shared focus ring (2px Waves Purple, 2px offset; inset inside grids and bars) on every interactive element.",
+      "Do add a prop to a ui primitive when it needs a different look."
+    ],
+    "donts": [
+      "Don't set text in Waves Blue; use Link Blue for links.",
+      "Don't fill a selected chip or card with solid purple.",
+      "Don't use pure gray neutrals on site surfaces.",
+      "Don't put the Raised shadow on an ordinary in-flow card.",
+      "Don't pass a conflicting utility through `className` to override a primitive.",
+      "Don't let site-wide heading or element rules reach inside `.rz-doc`.",
+      "Don't apply the site palette to the calendar document; it wears the visitor's identity.",
+      "Don't use the 3px corner for anything but paper sheets."
+    ]
+  }
+}
