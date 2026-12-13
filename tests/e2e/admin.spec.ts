@@ -82,7 +82,19 @@ test('admin shell, overview and editing flag-day updates public recommendations'
 test('invalid event input is rejected with 400', async ({ page, baseURL }) => {
   await signInAs(page, adminToken, baseURL);
   const res = await page.request.post('/api/admin/events', {
-    data: { slug: 'bad', titleAr: 'x', titleEn: 'x', kind: 'national', recurrence: 'gregorian_fixed', gMonth: 13, gDay: 1, durationDays: 1, prepDays: 1, active: true, tags: [] },
+    data: {
+      slug: 'bad',
+      titleAr: 'x',
+      titleEn: 'x',
+      kind: 'national',
+      recurrence: 'gregorian_fixed',
+      gMonth: 13,
+      gDay: 1,
+      durationDays: 1,
+      prepDays: 1,
+      active: true,
+      tags: [],
+    },
   });
   expect(res.status()).toBe(400);
 });
@@ -99,7 +111,10 @@ test('occurrence override: confirm a Hijri date from the editor', async ({ page,
   await page.getByTestId('occ-save').click();
   await expect(page.getByTestId('occ-status-msg')).toHaveText('تم حفظ التاريخ');
   try {
-    await expect(page.getByTestId('occ-row-2028')).toContainText('2028-02-27 (مؤكد)');
+    // The effective date and its status (a badge) for 2028.
+    const row = page.getByTestId('occ-row-2028');
+    await expect(row.locator('td').nth(2)).toContainText('2028-02-27');
+    await expect(row.locator('td').nth(2)).toContainText('مؤكد');
   } finally {
     await page.getByTestId('occ-remove').click();
     await expect(page.getByTestId('occ-status-msg')).toHaveText('تم حفظ التاريخ');
@@ -144,6 +159,44 @@ test('taxonomy terms can be edited but not deleted', async ({ page, baseURL }) =
   await page.goto('/admin/taxonomy');
   await expect(page.getByTestId('term-sector-government')).toBeVisible();
   await expect(page.getByRole('button', { name: /حذف/ })).toHaveCount(0);
-  const [{ id }] = await sql<{ id: number }[]>`select id from taxonomy_terms where "group" = 'sector' and key = 'government'`;
+  const [{ id }] = await sql<
+    { id: number }[]
+  >`select id from taxonomy_terms where "group" = 'sector' and key = 'government'`;
   expect((await page.request.delete(`/api/admin/taxonomy/${id}`)).status()).toBe(405);
+});
+
+test.describe('admin look', () => {
+  test('the sidebar marks the current page', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.goto('/admin/events');
+    await expect(page.getByTestId('admin-nav-events')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('admin-nav-overview')).not.toHaveAttribute('aria-current', 'page');
+    await page.goto('/admin/events/new');
+    await expect(page.getByTestId('admin-nav-events')).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('page titles use the display face and statuses are badges', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.goto('/admin/events');
+    const family = await page.locator('main h1').evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(family).toMatch(/Readex/);
+    await expect(page.getByTestId('events-table').getByTestId('status-badge').first()).toBeVisible();
+  });
+
+  test('the sign-in page carries the brand', async ({ page }) => {
+    await page.goto('/admin/sign-in');
+    await expect(page.getByTestId('admin-brand')).toBeVisible();
+    const family = await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(family).toMatch(/Readex/);
+  });
+
+  test('no admin page scrolls sideways at 390px', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/admin', '/admin/taxonomy', '/admin/leads', '/admin/events/new']) {
+      await page.goto(path);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(over, path).toBeLessThanOrEqual(0);
+    }
+  });
 });

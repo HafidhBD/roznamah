@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { t, type MessageKey } from '@/i18n/core';
+import { Button, cx, inputClass } from '@/components/ui';
 
 export type EventFormValues = {
   slug: string;
@@ -59,12 +60,12 @@ export const EMPTY_EVENT: EventFormValues = {
 };
 
 const L = (key: MessageKey) => t('ar', key);
-const box = 'rounded-lg border border-line bg-surface px-3 py-2 text-sm w-full';
+const box = cx(inputClass, 'py-2');
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="text-muted">{label}</span>
+    <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+      <span>{label}</span>
       {children}
     </label>
   );
@@ -143,8 +144,12 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
   }
 
   return (
-    <form onSubmit={onSubmit} data-testid="event-form" className="flex max-w-3xl flex-col gap-4 rounded-xl border border-line bg-surface p-4">
-      <div className="grid gap-3 md:grid-cols-2">
+    <form
+      onSubmit={onSubmit}
+      data-testid="event-form"
+      className="flex max-w-4xl flex-col gap-6 rounded-xl border border-line bg-surface p-5 md:p-6"
+    >
+      <div className="grid gap-x-4 gap-y-5 md:grid-cols-2">
         <Field label={L('admin.form.slug')}>
           <input
             name="slug"
@@ -172,16 +177,44 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           </select>
         </Field>
         <Field label={L('admin.form.titleAr')}>
-          <input name="titleAr" defaultValue={initial.titleAr} required maxLength={200} data-testid="field-titleAr" className={box} />
+          <input
+            name="titleAr"
+            defaultValue={initial.titleAr}
+            required
+            maxLength={200}
+            data-testid="field-titleAr"
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.titleEn')}>
-          <input name="titleEn" defaultValue={initial.titleEn} required maxLength={200} dir="ltr" data-testid="field-titleEn" className={box} />
+          <input
+            name="titleEn"
+            defaultValue={initial.titleEn}
+            required
+            maxLength={200}
+            dir="ltr"
+            data-testid="field-titleEn"
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.descAr')}>
-          <textarea name="descriptionAr" defaultValue={initial.descriptionAr} rows={3} maxLength={2000} className={box} />
+          <textarea
+            name="descriptionAr"
+            defaultValue={initial.descriptionAr}
+            rows={3}
+            maxLength={2000}
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.descEn')}>
-          <textarea name="descriptionEn" defaultValue={initial.descriptionEn} rows={3} maxLength={2000} dir="ltr" className={box} />
+          <textarea
+            name="descriptionEn"
+            defaultValue={initial.descriptionEn}
+            rows={3}
+            maxLength={2000}
+            dir="ltr"
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.recurrence')}>
           <select name="recurrence" value={recurrence} onChange={(e) => setRecurrence(e.target.value)} className={box}>
@@ -196,7 +229,14 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           {recurrence === 'gregorian_fixed' && (
             <>
               <Field label={L('admin.form.gMonth')}>
-                <input name="gMonth" type="number" min={1} max={12} defaultValue={initial.gMonth ?? ''} className={box} />
+                <input
+                  name="gMonth"
+                  type="number"
+                  min={1}
+                  max={12}
+                  defaultValue={initial.gMonth ?? ''}
+                  className={box}
+                />
               </Field>
               <Field label={L('admin.form.gDay')}>
                 <input name="gDay" type="number" min={1} max={31} defaultValue={initial.gDay ?? ''} className={box} />
@@ -206,7 +246,14 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           {recurrence === 'hijri_fixed' && (
             <>
               <Field label={L('admin.form.hMonth')}>
-                <input name="hMonth" type="number" min={1} max={12} defaultValue={initial.hMonth ?? ''} className={box} />
+                <input
+                  name="hMonth"
+                  type="number"
+                  min={1}
+                  max={12}
+                  defaultValue={initial.hMonth ?? ''}
+                  className={box}
+                />
               </Field>
               <Field label={L('admin.form.hDay')}>
                 <input name="hDay" type="number" min={1} max={30} defaultValue={initial.hDay ?? ''} className={box} />
@@ -215,7 +262,14 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           )}
         </div>
         <Field label={L('admin.form.duration')}>
-          <input name="durationDays" type="number" min={1} max={60} defaultValue={initial.durationDays} className={box} />
+          <input
+            name="durationDays"
+            type="number"
+            min={1}
+            max={60}
+            defaultValue={initial.durationDays}
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.prep')}>
           <input name="prepDays" type="number" min={0} max={365} defaultValue={initial.prepDays} className={box} />
@@ -227,10 +281,23 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           <input name="color" defaultValue={initial.color ?? ''} pattern="#[0-9a-fA-F]{6}" dir="ltr" className={box} />
         </Field>
         <Field label={L('admin.form.contentAr')}>
-          <textarea name="contentIdeaAr" defaultValue={initial.contentIdeaAr ?? ''} rows={2} maxLength={1000} className={box} />
+          <textarea
+            name="contentIdeaAr"
+            defaultValue={initial.contentIdeaAr ?? ''}
+            rows={2}
+            maxLength={1000}
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.contentEn')}>
-          <textarea name="contentIdeaEn" defaultValue={initial.contentIdeaEn ?? ''} rows={2} maxLength={1000} dir="ltr" className={box} />
+          <textarea
+            name="contentIdeaEn"
+            defaultValue={initial.contentIdeaEn ?? ''}
+            rows={2}
+            maxLength={1000}
+            dir="ltr"
+            className={box}
+          />
         </Field>
         <Field label={L('admin.form.sourceName')}>
           <input name="sourceName" defaultValue={initial.sourceName ?? ''} maxLength={200} className={box} />
@@ -239,22 +306,38 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           <input name="sourceUrl" type="url" defaultValue={initial.sourceUrl ?? ''} dir="ltr" className={box} />
         </Field>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input name="active" type="checkbox" defaultChecked={initial.active} data-testid="field-active" />
+      <label className="flex items-center gap-2.5 text-[15px] text-ink">
+        <input
+          name="active"
+          type="checkbox"
+          defaultChecked={initial.active}
+          data-testid="field-active"
+          className="size-4 accent-brand"
+        />
         {L('admin.form.active')}
       </label>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 font-semibold">{L('admin.form.tags')}</legend>
+      <fieldset className="flex flex-col gap-4 border-t border-line pt-6">
+        <legend className="float-start mb-1 w-full font-display text-lg font-semibold text-ink">
+          {L('admin.form.tags')}
+        </legend>
         {GROUPS.map((g) => (
           <div key={g}>
-            <div className="mb-1 text-sm text-muted">{L(`admin.taxonomy.group.${g}` as MessageKey)}</div>
+            <div className="mb-2 text-sm font-medium text-muted">{L(`admin.taxonomy.group.${g}` as MessageKey)}</div>
             <div className="flex flex-wrap gap-2">
               {terms
                 .filter((term) => term.group === g)
                 .map((term) => (
-                  <label key={term.id} className="flex items-center gap-2 rounded-lg border border-line px-2 py-1 text-sm">
+                  <label
+                    key={term.id}
+                    className="flex items-center gap-2 rounded-lg border border-line bg-surface py-1 ps-3 pe-1 text-sm text-ink"
+                  >
                     <span className={term.active ? '' : 'text-muted line-through'}>{term.labelAr}</span>
-                    <select name={`tag-${term.id}`} defaultValue={weightOf(term.id)} aria-label={`${term.labelAr}: ${L('admin.form.weight')}`} className="rounded border border-line bg-surface">
+                    <select
+                      name={`tag-${term.id}`}
+                      defaultValue={weightOf(term.id)}
+                      aria-label={`${term.labelAr}: ${L('admin.form.weight')}`}
+                      className="rounded-md border border-line bg-bg-subtle px-1 py-0.5 text-sm"
+                    >
                       <option value={0}>-</option>
                       <option value={1}>1</option>
                       <option value={2}>2</option>
@@ -266,12 +349,16 @@ export function EventForm({ id, initial, terms }: { id?: string; initial: EventF
           </div>
         ))}
       </fieldset>
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={busy} data-testid="event-save" className="rounded-lg bg-brand px-5 py-2 font-semibold text-white disabled:opacity-60">
+      <div className="flex items-center gap-3 border-t border-line pt-6">
+        <Button type="submit" loading={busy} data-testid="event-save">
           {id ? L('admin.form.save') : L('admin.form.create')}
-        </button>
+        </Button>
         {status && (
-          <span role={status.kind === 'error' ? 'alert' : 'status'} data-testid="event-status" className={status.kind === 'error' ? 'text-red-700' : 'text-green-700'}>
+          <span
+            role={status.kind === 'error' ? 'alert' : 'status'}
+            data-testid="event-status"
+            className={cx('text-sm font-medium', status.kind === 'error' ? 'text-danger' : 'text-success')}
+          >
             {status.text}
           </span>
         )}

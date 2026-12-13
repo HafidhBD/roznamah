@@ -1,8 +1,10 @@
-import Link from 'next/link';
 import { requirePageAdmin, signOut } from '@/lib/auth';
 import { t, type MessageKey } from '@/i18n/core';
+import { buttonClass } from '@/components/ui';
+import { AdminBrand } from '@/components/admin/AdminBrand';
+import { AdminNav, type AdminNavItem } from '@/components/admin/AdminNav';
 
-const NAV: { href: string; key: MessageKey; id: string }[] = [
+const NAV: { href: string; key: MessageKey; id: AdminNavItem['id'] }[] = [
   { href: '/admin', key: 'admin.nav.overview', id: 'overview' },
   { href: '/admin/events', key: 'admin.nav.events', id: 'events' },
   { href: '/admin/taxonomy', key: 'admin.nav.taxonomy', id: 'taxonomy' },
@@ -11,39 +13,38 @@ const NAV: { href: string; key: MessageKey; id: string }[] = [
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const session = await requirePageAdmin();
+  const items = NAV.map((n) => ({ href: n.href, id: n.id, label: t('ar', n.key) }));
+  const signOutForm = (
+    <form
+      action={async () => {
+        'use server';
+        await signOut({ redirectTo: '/admin/sign-in' });
+      }}
+    >
+      <button type="submit" className={buttonClass('ghost', 'sm')}>
+        {t('ar', 'admin.signOut')}
+      </button>
+    </form>
+  );
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="border-b border-line bg-surface md:w-56 md:border-b-0 md:border-e">
-        <div className="px-4 py-3 text-lg font-semibold text-brand">{t('ar', 'admin.brand')}</div>
-        <nav aria-label={t('ar', 'admin.nav.label')} className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-4">
-          {NAV.map((n) => (
-            <Link
-              key={n.id}
-              href={n.href}
-              data-testid={`admin-nav-${n.id}`}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-ink hover:bg-bg hover:text-brand"
-            >
-              {t('ar', n.key)}
-            </Link>
-          ))}
-        </nav>
-        <form
-          action={async () => {
-            'use server';
-            await signOut({ redirectTo: '/admin/sign-in' });
-          }}
-          className="hidden px-4 pb-4 md:block"
-        >
-          <p className="mb-2 truncate text-xs text-muted" dir="ltr">
+      <aside className="border-b border-line bg-bg-subtle md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-e md:border-b-0">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 md:py-6">
+          <AdminBrand />
+          <div className="md:hidden">{signOutForm}</div>
+        </div>
+        <AdminNav items={items} label={t('ar', 'admin.nav.label')} />
+        <div className="mt-auto hidden flex-col gap-2 border-t border-line px-6 py-4 md:flex">
+          <p className="truncate text-xs text-muted" dir="ltr" title={session.user.email ?? undefined}>
             {session.user.email}
           </p>
-          <button type="submit" className="text-sm text-muted hover:text-brand">
-            {t('ar', 'admin.signOut')}
-          </button>
-        </form>
+          <div className="-ms-3">{signOutForm}</div>
+        </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-8 md:px-10 md:py-10">
+        <div className="mx-auto max-w-6xl">{children}</div>
+      </main>
     </div>
   );
 }
