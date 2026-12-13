@@ -29,7 +29,8 @@ Saudi content comes first. National and religious occasions use Umm al-Qura Hijr
 - Arabic-first (RTL) with full English. The visitor's UI language sets the calendar's default language.
 - Must work very well on mobile. There is a bottom navigation bar on small screens.
 - Flow: Home (plan builder) → Calendar (month/list, add custom occasions) → Studio (identity + live preview) → download dialog (email) → email with a signed link valid for 7 days → download page that polls while files render.
-- Outputs: wall calendar (A3/A4), desk calendar (A5 landscape), year-on-a-page (A3/A2), ICS, social images (1080×1080, 1080×1350, 1080×1920) and an Excel content plan.
+- Outputs **available today**: a wall-calendar PDF (A4 or A3, optionally with 3mm bleed and crop marks for the printer).
+- **Planned, not built yet:** desk calendar (A5 landscape), year-on-a-page (A3/A2), ICS, social images (1080×1080, 1080×1350, 1080×1920) and an Excel content plan. Never present these as available.
 
 ## Capabilities and Constraints
 
