@@ -4,7 +4,7 @@ import { db, sql } from '@/db/client';
 import { calendars, events } from '@/db/schema';
 import { DELETE as delEvent, POST as postEvent } from '@/app/api/draft/events/route';
 import { GET, PATCH } from '@/app/api/draft/route';
-import { resolveDraft } from '@/lib/draft';
+import { listNationalEventViews, resolveDraft } from '@/lib/draft';
 
 const tokens: string[] = [];
 afterAll(async () => {
@@ -183,5 +183,36 @@ describe('draft API', () => {
     expect((await (await GET(req('GET', '/api/draft', a.token))).json()).events).toHaveLength(1);
     expect((await delEvent(req('DELETE', `/api/draft/events?id=${rowId}`, a.token))).status).toBe(200);
     expect((await (await GET(req('GET', '/api/draft', a.token))).json()).events).toHaveLength(0);
+  });
+});
+
+describe('listNationalEventViews', () => {
+  const slugs = ['t-nat-on', 't-nat-off', 't-intl-on'].map((s) => `${s}-${Date.now()}`);
+  afterAll(async () => {
+    await db.delete(events).where(inArray(events.slug, slugs));
+  });
+
+  it('returns only active national events with occurrences in the span', async () => {
+    const base = { titleEn: 'x', recurrence: 'gregorian_fixed' as const, gMonth: 3, gDay: 5 };
+    const [on, off, intl] = await db
+      .insert(events)
+      .values([
+        { ...base, slug: slugs[0], titleAr: 'وطنية فعالة', kind: 'national', color: '#123456', active: true },
+        { ...base, slug: slugs[1], titleAr: 'وطنية معطلة', kind: 'national', color: '#654321', active: false },
+        { ...base, slug: slugs[2], titleAr: 'دولية', kind: 'international', color: '#abcdef', active: true },
+      ])
+      .returning({ id: events.id });
+
+    const views = await listNationalEventViews('2027-01-01', 'ar', '#6d3df5');
+    const ids = views.map((v) => v.eventId);
+    expect(ids).toContain(on.id);
+    expect(ids).not.toContain(off.id);
+    expect(ids).not.toContain(intl.id);
+    expect(views.every((v) => v.kind === 'national')).toBe(true);
+    const mine = views.find((v) => v.eventId === on.id)!;
+    expect(mine.color).toBe('#123456');
+    expect(mine.title).toBe('وطنية فعالة');
+    expect(mine.occurrences.length).toBeGreaterThan(0);
+    expect(mine.occurrences[0].start).toBe('2027-03-05');
   });
 });

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -124,6 +124,60 @@ export type CalendarEventView = {
   custom: boolean;
 };
 
+type EventRow = typeof events.$inferSelect;
+type OverrideRow = typeof eventOccurrences.$inferSelect;
+
+/** One catalogue event as the calendar sees it (shared by a draft's events and the national preview). */
+function eventView(
+  id: string,
+  ev: EventRow,
+  overrides: OverrideRow[],
+  startMonth: string,
+  lang: 'ar' | 'en',
+  primary: string,
+): CalendarEventView {
+  return {
+    id,
+    eventId: ev.id,
+    title: lang === 'en' ? ev.titleEn || ev.titleAr : ev.titleAr,
+    titleAr: ev.titleAr,
+    titleEn: ev.titleEn || ev.titleAr,
+    descriptionAr: ev.descriptionAr,
+    descriptionEn: ev.descriptionEn || ev.descriptionAr,
+    kind: ev.kind,
+    color: ev.color ?? primary,
+    icon: ev.icon ?? '★',
+    occurrences: resolveOccurrences(ev, overrides, startMonth, SPAN_MONTHS),
+    custom: false,
+  };
+}
+
+const byFirstOccurrence = (a: CalendarEventView, b: CalendarEventView) =>
+  (a.occurrences[0]?.start ?? '9999').localeCompare(b.occurrences[0]?.start ?? '9999');
+
+/**
+ * Every active national occasion over the 12 months from `startMonth`, for previews shown before a
+ * visitor has a draft (the home hero). Reads only; never creates a draft.
+ */
+export async function listNationalEventViews(
+  startMonth: string,
+  lang: 'ar' | 'en',
+  primary: string,
+): Promise<CalendarEventView[]> {
+  const rows = await db
+    .select()
+    .from(events)
+    .where(and(eq(events.kind, 'national'), eq(events.active, true)));
+  const ids = rows.map((r) => r.id);
+  const overrides = ids.length
+    ? await db.select().from(eventOccurrences).where(inArray(eventOccurrences.eventId, ids))
+    : [];
+  return rows
+    .map((ev) => eventView(ev.id, ev, overrides, startMonth, lang, primary))
+    .filter((v) => v.occurrences.length > 0)
+    .sort(byFirstOccurrence);
+}
+
 export async function listEventViews(
   calendar: CalendarRow,
   lang: 'ar' | 'en',
@@ -140,22 +194,7 @@ export async function listEventViews(
     : [];
   const primary = calendar.design.primary;
   const views: CalendarEventView[] = rows.map(({ ce, ev }) => {
-    if (ev) {
-      return {
-        id: ce.id,
-        eventId: ev.id,
-        title: lang === 'en' ? ev.titleEn || ev.titleAr : ev.titleAr,
-        titleAr: ev.titleAr,
-        titleEn: ev.titleEn || ev.titleAr,
-        descriptionAr: ev.descriptionAr,
-        descriptionEn: ev.descriptionEn || ev.descriptionAr,
-        kind: ev.kind,
-        color: ev.color ?? primary,
-        icon: ev.icon ?? '★',
-        occurrences: resolveOccurrences(ev, overrides, calendar.startMonth, SPAN_MONTHS),
-        custom: false,
-      };
-    }
+    if (ev) return eventView(ce.id, ev, overrides, calendar.startMonth, lang, primary);
     const date = ce.customDate ?? calendar.startMonth;
     const title =
       lang === 'en' ? ce.customTitleEn || ce.customTitleAr || '' : ce.customTitleAr || ce.customTitleEn || '';
@@ -176,9 +215,7 @@ export async function listEventViews(
       custom: true,
     };
   });
-  return views.sort((a, b) =>
-    (a.occurrences[0]?.start ?? '9999').localeCompare(b.occurrences[0]?.start ?? '9999'),
-  );
+  return views.sort(byFirstOccurrence);
 }
 
 export const inSpan = (calendar: CalendarRow, iso: string) =>
