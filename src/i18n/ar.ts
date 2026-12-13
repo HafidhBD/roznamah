@@ -371,6 +371,7 @@ export const ar = {
   'privacy.retention.body': 'روابط التحميل صالحة 7 أيام. الملفات المولّدة تُحذف بعد 30 يومًا، والمسودات غير المسجلة تُحذف بعد 90 يومًا بلا نشاط. بيانات التواصل تُحفظ حتى تطلب حذفها.',
   'privacy.delete.title': 'حذف بياناتك',
   'privacy.delete.body': 'لطلب حذف بياناتك راسلنا على',
+  'privacy.delete.unset': '[عنوان البريد لم يُضبط بعد]',
   'email.download.subject': 'تقويم {orgName} جاهز للتحميل',
   'email.download.heading': 'تقويم {orgName} جاهز',
   'email.download.body': 'شكرًا لاستخدامك رَزنامة. اضغط الزر لفتح صفحة التحميل، وستجد ملفات PDF الجاهزة للطباعة خلال دقائق.',

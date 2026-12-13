@@ -78,3 +78,10 @@ test('navigating jumps to the top instead of animating the scroll', async ({ pag
   });
   expect(ys).toEqual([0]);
 });
+
+test('privacy marks a missing contact address instead of linking a made-up one', async ({ page }) => {
+  // The dev and e2e env use a reserved example.com address, which counts as no address.
+  await page.goto('/privacy');
+  await expect(page.locator('a[href^="mailto:"][href*="example."]')).toHaveCount(0);
+  await expect(page.getByTestId('privacy-email-unset')).toBeVisible();
+});

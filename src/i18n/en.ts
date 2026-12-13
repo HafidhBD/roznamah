@@ -375,6 +375,7 @@ export const en: Messages = {
   'privacy.retention.body': 'Download links are valid for 7 days. Generated files are deleted after 30 days, and unregistered drafts after 90 days without activity. Contact details are kept until you ask us to delete them.',
   'privacy.delete.title': 'Deleting your data',
   'privacy.delete.body': 'To request deletion of your data, email us at',
+  'privacy.delete.unset': '[contact address not set yet]',
   'email.download.subject': 'Your {orgName} calendar is ready to download',
   'email.download.heading': 'Your {orgName} calendar is ready',
   'email.download.body': 'Thanks for using Roznamah. Press the button to open your download page; your print-ready PDF files will be there within minutes.',

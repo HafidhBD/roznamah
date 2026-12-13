@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLang, t, type MessageKey } from '@/i18n';
 import { Container } from '@/components/ui';
+import { privacyContact } from '@/lib/config-check';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: t(await getLang(), 'privacy.title') };
@@ -12,12 +13,10 @@ const SECTIONS: { title: MessageKey; body: MessageKey }[] = [
   { title: 'privacy.retention.title', body: 'privacy.retention.body' },
 ];
 
-/** Where deletion requests go (set PRIVACY_EMAIL in production). */
-const privacyEmail = () => process.env.PRIVACY_EMAIL || 'privacy@example.com';
-
 export default async function Page() {
   const lang = await getLang();
-  const email = privacyEmail();
+  // Where deletion requests go (set PRIVACY_EMAIL in production); never a made-up address.
+  const email = privacyContact();
   return (
     <Container>
       <article className="mx-auto flex max-w-[680px] flex-col gap-10 py-2" data-testid="privacy">
@@ -35,13 +34,19 @@ export default async function Page() {
           <h2 className="font-display text-xl font-semibold text-ink">{t(lang, 'privacy.delete.title')}</h2>
           <p className="text-[17px] leading-[1.8] text-ink/85">
             {t(lang, 'privacy.delete.body')}{' '}
-            <a
-              href={`mailto:${email}`}
-              dir="ltr"
-              className="rounded font-medium text-accent-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {email}
-            </a>
+            {email ? (
+              <a
+                href={`mailto:${email}`}
+                dir="ltr"
+                className="rounded font-medium text-accent-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {email}
+              </a>
+            ) : (
+              <span data-testid="privacy-email-unset" className="rounded bg-warning-soft px-1.5 py-0.5 text-warning">
+                {t(lang, 'privacy.delete.unset')}
+              </span>
+            )}
           </p>
         </section>
       </article>

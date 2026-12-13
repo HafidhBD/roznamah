@@ -165,3 +165,19 @@ test('with the plan bar showing, the footer controls stay reachable', async ({ b
     await ctx.close();
   }
 });
+
+test('with the plan bar showing, the footer tint reaches the end of the page', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await page.getByTestId('sector-private').click();
+  await page.getByTestId('recommend-btn').click();
+  await page.getByTestId('rec-card').first().getByTestId('rec-toggle').click();
+  await expect(page.getByTestId('plan-count')).toHaveText('1');
+  await remember(ctx);
+  const gap = await page.getByTestId('site-footer').evaluate((el) => {
+    return document.documentElement.scrollHeight - Math.round(el.getBoundingClientRect().bottom + scrollY);
+  });
+  expect(gap).toBeLessThanOrEqual(1);
+  await ctx.close();
+});

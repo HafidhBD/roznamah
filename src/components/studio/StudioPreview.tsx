@@ -128,7 +128,10 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
         </div>
       </div>
 
-      <nav aria-label={t(lang, 'studio.preview.pages')} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1">
+      <nav
+        aria-label={t(lang, 'studio.preview.pages')}
+        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-2rem),transparent)]"
+      >
         {Array.from({ length: PAGES }, (_, i) => (
           <button
             key={i}

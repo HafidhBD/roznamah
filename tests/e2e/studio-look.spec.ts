@@ -77,3 +77,12 @@ test('a long address in the download confirmation wraps at 360px', async ({ page
   });
   expect(fits).toBe(true);
 });
+
+test('the page-chip row fades at its end so it reads as a scroller', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  const mask = await page
+    .locator('main nav')
+    .evaluate((el) => getComputedStyle(el).getPropertyValue('mask-image'));
+  expect(mask).toMatch(/gradient/);
+});

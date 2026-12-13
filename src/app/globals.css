@@ -102,12 +102,13 @@ a {
   }
 }
 
-/* While the floating plan bar shows, leave room for it so the footer can scroll clear of it. */
-body:has([data-plan-bar]) {
-  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+/* While the floating plan bar shows, the footer grows by its height so the footer can scroll clear of it
+   and its tint still reaches the end of the page. */
+body:has([data-plan-bar]) [data-testid='site-footer'] {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 48rem) {
-  body:has([data-plan-bar]) {
+  body:has([data-plan-bar]) [data-testid='site-footer'] {
     padding-bottom: 5rem;
   }
 }
