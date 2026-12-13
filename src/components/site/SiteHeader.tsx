@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { buttonClass, Container, cx, focusRing } from '@/components/ui';
+import { buttonClass, cx, focusRing } from '@/components/ui';
 import { t, type Lang } from '@/i18n';
+import { ShellContainer } from './ShellContainer';
 import { toggleLang } from '@/app/lang-actions';
 import { NavLinks } from './NavLinks';
 import type { NavItem } from './nav';
@@ -27,7 +28,7 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
 export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
-      <Container className="flex h-16 items-stretch justify-between gap-4">
+      <ShellContainer className="flex h-16 items-stretch justify-between gap-4">
         <div className="flex items-stretch gap-8">
           <div className="flex items-baseline gap-2 self-center">
             <Link
@@ -49,7 +50,7 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
             </Link>
           </div>
         </div>
-      </Container>
+      </ShellContainer>
     </header>
   );
 }
