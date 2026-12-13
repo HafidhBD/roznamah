@@ -82,7 +82,7 @@ export default async function EventsPage({
         </p>
       ) : (
         <div className={table.wrap}>
-          <table className={table.table} data-testid="events-table">
+          <table className={cx(table.table, 'min-w-[720px]')} data-testid="events-table">
             <thead className={table.head}>
               <tr>
                 {(['colTitle', 'colKind', 'colRecurrence', 'colDate', 'colStatus'] as const).map((k) => (

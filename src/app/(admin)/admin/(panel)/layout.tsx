@@ -4,16 +4,21 @@ import { buttonClass } from '@/components/ui';
 import { AdminBrand } from '@/components/admin/AdminBrand';
 import { AdminNav, type AdminNavItem } from '@/components/admin/AdminNav';
 
-const NAV: { href: string; key: MessageKey; id: AdminNavItem['id'] }[] = [
+const NAV: { href: string; key: MessageKey; short?: MessageKey; id: AdminNavItem['id'] }[] = [
   { href: '/admin', key: 'admin.nav.overview', id: 'overview' },
   { href: '/admin/events', key: 'admin.nav.events', id: 'events' },
   { href: '/admin/taxonomy', key: 'admin.nav.taxonomy', id: 'taxonomy' },
-  { href: '/admin/leads', key: 'admin.nav.leads', id: 'leads' },
+  { href: '/admin/leads', key: 'admin.nav.leads', short: 'admin.nav.leadsShort', id: 'leads' },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const session = await requirePageAdmin();
-  const items = NAV.map((n) => ({ href: n.href, id: n.id, label: t('ar', n.key) }));
+  const items = NAV.map((n) => ({
+    href: n.href,
+    id: n.id,
+    label: t('ar', n.key),
+    short: n.short && t('ar', n.short),
+  }));
   const signOutForm = (
     <form
       action={async () => {

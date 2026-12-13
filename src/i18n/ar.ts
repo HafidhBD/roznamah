@@ -185,6 +185,7 @@ export const ar = {
   'admin.nav.events': 'المناسبات',
   'admin.nav.taxonomy': 'التصنيفات',
   'admin.nav.leads': 'العملاء المحتملون',
+  'admin.nav.leadsShort': 'العملاء',
   'admin.signOut': 'تسجيل الخروج',
   'admin.signin.title': 'دخول الإدارة',
   'admin.signin.hint': 'أدخل بريدك الإلكتروني وسنرسل لك رابط دخول لمرة واحدة.',

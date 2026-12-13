@@ -192,6 +192,7 @@ export const en: Messages = {
   'admin.nav.events': 'Occasions',
   'admin.nav.taxonomy': 'Taxonomy',
   'admin.nav.leads': 'Leads',
+  'admin.nav.leadsShort': 'Leads',
   'admin.signOut': 'Sign out',
   'admin.signin.title': 'Admin sign-in',
   'admin.signin.hint': 'Enter your email and we will send you a one-time sign-in link.',

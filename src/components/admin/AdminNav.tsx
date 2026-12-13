@@ -4,7 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cx, focusRing } from '@/components/ui';
 
-export type AdminNavItem = { href: string; id: 'overview' | 'events' | 'taxonomy' | 'leads'; label: string };
+export type AdminNavItem = {
+  href: string;
+  id: 'overview' | 'events' | 'taxonomy' | 'leads';
+  label: string;
+  /** Phone tab label, when the full one would wrap. */
+  short?: string;
+};
 
 const ICONS: Record<AdminNavItem['id'], string> = {
   overview: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',
@@ -31,8 +37,8 @@ export function AdminNav({ items, label }: { items: AdminNavItem[]; label: strin
             data-testid={`admin-nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-xs leading-tight transition-colors duration-150',
-              'md:flex-row md:gap-2.5 md:px-3 md:text-start md:text-[15px] md:whitespace-nowrap',
+              'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-xs leading-tight whitespace-nowrap transition-colors duration-150',
+              'md:flex-row md:gap-2.5 md:px-3 md:text-start md:text-[15px]',
               focusRing,
               on ? 'bg-brand-soft font-semibold text-brand' : 'text-muted hover:bg-surface hover:text-ink',
             )}
@@ -49,7 +55,14 @@ export function AdminNav({ items, label }: { items: AdminNavItem[]; label: strin
             >
               <path d={ICONS[n.id]} />
             </svg>
-            {n.label}
+            {n.short ? (
+              <>
+                <span className="md:hidden">{n.short}</span>
+                <span className="hidden md:inline">{n.label}</span>
+              </>
+            ) : (
+              n.label
+            )}
           </Link>
         );
       })}

@@ -135,6 +135,8 @@ test('leads: table, filters, pagination and Excel export', async ({ page, baseUR
   expect(headers).toHaveLength(7);
   await expect(page.getByTestId('leads-table').locator('tbody tr')).toHaveCount(25);
   await expect(page.getByTestId('leads-table').locator('tbody tr').first()).toContainText(`${ORG} 0`);
+  // Seven columns get the wide scroll width; the shared 720px default must not win.
+  expect(await page.getByTestId('leads-table').evaluate((el) => getComputedStyle(el).minWidth)).toBe('960px');
 
   await page.getByTestId('leads-next').click();
   await expect(page).toHaveURL(/page=2/);
@@ -223,6 +225,15 @@ test.describe('admin look', () => {
         expect(box.x, `${path} ${id}`).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width, `${path} ${id}`).toBeLessThanOrEqual(390);
       }
+      // The tab bar keeps one height whichever tab is current: no label wraps.
+      const heights = await Promise.all(
+        ['overview', 'events', 'taxonomy', 'leads'].map(
+          async (id) => (await page.getByTestId(`admin-nav-${id}`).boundingBox())!.height,
+        ),
+      );
+      const navHeight = (await page.getByRole('navigation').first().boundingBox())!.height;
+      expect(Math.max(...heights) - Math.min(...heights), path).toBeLessThan(1);
+      expect(navHeight, path).toBeLessThan(80);
     }
   });
 

@@ -168,6 +168,12 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "2px 8px"
+  badge-danger:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
   badge-neutral:
     backgroundColor: "{colors.bg-subtle}"
     textColor: "{colors.ink-muted}"
@@ -195,6 +201,29 @@ components:
     height: "64px"
   nav-link-active:
     textColor: "{colors.ink}"
+  admin-nav-item:
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.md}"
+    padding: "8px 12px"
+  admin-nav-item-active:
+    backgroundColor: "{colors.brand-soft}"
+    textColor: "{colors.brand}"
+  table-head:
+    backgroundColor: "{colors.bg-subtle}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.caption}"
+    padding: "10px 16px"
+  email-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.xl}"
+    padding: "32px 40px 40px"
+    width: "560px"
+  email-button:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
+    rounded: "{rounded.md}"
+    padding: "14px 28px"
   calendar-pill:
     backgroundColor: "{colors.bg-subtle}"
     textColor: "{colors.ink}"
@@ -214,12 +243,15 @@ Density is medium and calm. Pages are a single column of generous blocks (64 to 
 
 The only expressive gesture is the paper: printed sheets appear as real pages with a 3px corner, a hairline ring, a deep paper shadow and, in the hero, a 3 degree tilt that mirrors with direction.
 
+The same system dresses four surfaces. The public site, the transactional emails and the Arabic-only admin panel all wear the Waves palette and the Readex / Plex pairing; the admin is the same workbench turned inward (a Mist sidebar, flat hairline tables), and email is the same white card on Mist, rebuilt in tables. The printed calendar is the exception by design: it wears the customer's palette and answers to the page, not the screen.
+
 **Key Characteristics:**
 - White ground, purple-tinted neutrals, a single brand purple for action and selection.
 - Readex Pro for headings, IBM Plex Sans Arabic for everything else.
 - 1px lines over fills; nested radii of 16, 12, 8 and 6px.
 - One raised shadow for working and floating surfaces; one paper shadow for printed sheets.
 - RTL-first, mirrored by logical properties; Western tabular digits for counts and dates.
+- One system across site, email and admin; the printed calendar wears the customer's palette.
 
 ## Colors
 
@@ -254,6 +286,10 @@ A restrained purple-on-white palette: the brand purple and its soft tint carry a
 
 **The Tinted Neutral Rule.** Neutrals are violet-tinted (Aubergine Ink, Dusk Muted, Hairline, Mist). Pure grays appear only inside miniature print thumbnails, which depict paper.
 
+**The Literal Mail Rule.** Email clients do not read CSS custom properties, so emails carry one inline palette constant whose values are literal copies of the tokens: page Mist, card Paper White, Hairline, Aubergine Ink, Dusk Muted, Waves Purple and Link Blue. It is the only place token values are restated; when a token changes, the constant changes with it, and email uses nothing outside those seven.
+
+**The Customer Palette Rule.** The calendar document takes color only from three properties set on its root: the customer's primary (`--p`), secondary (`--s`) and a computed readable ink on the primary (`--p-ink`); occasion colors are passed per label the same way. Its tints are `color-mix` of those with white. The default calendar is Waves Purple with a warm gold secondary (#d8a54f).
+
 ## Typography
 
 **Display Font:** Readex Pro (600, 700), falling back to IBM Plex Sans Arabic
@@ -276,6 +312,8 @@ A restrained purple-on-white palette: the brand purple and its soft tint carry a
 
 Form controls set 16px text so mobile browsers do not zoom on focus.
 
+In the admin, page titles are Readex 28px bold, card and section heads Readex 18px semibold, and overview stat numerals Readex 32px bold in tabular figures; table cells are 14px. In email, the heading is Readex 24px bold at 1.4 and paragraphs are 16px at 1.8 in Dusk Muted; font stacks fall back through Segoe UI, Tahoma and Geneva because web fonts rarely load in mail.
+
 ### Named Rules
 **The Two Voices Rule.** Readex Pro is for headings, the wordmark, step numerals and the preview page label. Every button, label, chip and paragraph is Plex Sans Arabic.
 
@@ -290,6 +328,12 @@ A single centered column. The default container is 1152px wide; the studio uses 
 Main content sits 32px below the header (48px from 768px). Home stacks hero, plan builder and "How it works" with 64px between them (96px from 768px). Inside panels, the rhythm is 8, 12, 16 and 24px; card padding is 20px, the plan builder's padding is 20px on mobile and 32px from 768px, and its steps are separated by 28px of space and a hairline divider.
 
 Responsive behavior follows the Tailwind steps: 480px (sector cards go two-up), 640px (row layouts for forms and headers), 768px (desktop nav replaces the bottom bar; how-it-works goes three-up; recommendation cards two-up) and 1024px (hero goes two-column with the preview on the end side; studio splits into a settings column and a sticky preview frame). On mobile, a fixed bottom navigation bar takes 64px plus the safe-area inset, and the floating plan bar sits above it.
+
+**Admin.** From 768px a 240px sidebar sits sticky at full height on the start side, Mist with a Hairline end border: wordmark at top, section links, the signed-in address and sign-out at the foot. Below 768px the sidebar becomes a top band (Mist, Hairline bottom border) with the wordmark and sign-out in one row and the sections as a 4-up tab grid of icon over label. The main column pads 16px (40px from 768px), caps at 1152px and stacks blocks 24 to 32px apart.
+
+**Email.** A full-width Mist table centers a 560px-max white card with 40px page padding (16px at the sides), 40px inner inline padding and 32px between logo and heading. No flex, no grid, no CSS variables: tables and inline styles only.
+
+**Print.** Month grids lay out only the weeks the month needs (4 to 6): the template passes the count as `--weeks` and the grid repeats that many equal rows, so a page never ends in empty rows and each row gets the freed height.
 
 **The Mirror Rule.** Layout uses logical properties only (start/end, inline-start, ms/me, ps/pe). Anything with a physical direction, such as the hero sheet tilt, declares its RTL counterpart.
 
@@ -310,6 +354,8 @@ Mostly flat, lifted by exception. Resting cards, the studio settings column, the
 ## Shapes
 
 Gently rounded, nested by size. Outer panels and floating surfaces use 16px; cards inside them, option cards, the month grid and lists use 12px; controls (buttons, inputs, chips, alerts, the segmented track) use 8px; small tags, badges and segment items use 6px; calendar pills use 5px; paper sheets 3px. Circles are kept for status dots, occasion color dots, step-number discs, the today ring and toggles.
+
+Email repeats the nesting: the card takes 16px, the button 8px.
 
 Borders are always 1px. Dashed Hairline Strong borders mean "not settled yet": estimated occasions, empty states, the logo drop zone and the custom-occasion slot. A selected option card thickens its border to 2px with an inset 1px brand ring rather than changing its size.
 
@@ -344,6 +390,7 @@ Refined and restrained: every control is a hairline-bordered white shape that tu
 - **Style:** 44px tall, 8px corners, white, 1px Hairline Strong border, 16px ink text, muted placeholder; hover darkens the border one step.
 - **Focus:** border turns Waves Purple and the shared 2px focus outline appears.
 - **Error / Disabled:** invalid fields take a Brick border; the error line below is 13px Brick with role alert, replacing the 13px muted hint. Labels are 14px medium ink above the control with a 6px gap.
+- **Width:** the shared field look comes in two forms: the base (no width) for inline filter rows, where each control sets its own minimum width and the search box grows; and the full-width form for stacked form fields. Use the base form rather than overriding the full-width one.
 
 ### Segmented Control
 A faint violet track (8px corners, 4px padding) holding equal-width 36px segments; the active segment is a white 6px-cornered chip with the contact shadow and ink text, inactive segments are muted. Arrow keys move the selection and respect direction.
@@ -376,6 +423,29 @@ A 12px-cornered, Hairline-bordered seven-column grid with a Mist weekday row. Da
 ### Paper Preview
 Real calendar pages rendered by the print component and scaled with a fixed transform: the hero overlaps a raised cover and a paper-shadowed month page tilted 3 degrees (mirrored in RTL); the studio shows one page at a time in a Mist frame with square prev/next buttons and month tabs.
 
+### Admin Panel
+The workbench turned inward, Arabic and RTL only, on the same tokens and faces as the site.
+- **Navigation:** sidebar links are 15px muted with an 18px stroke icon; hover goes ink on white; the current section is Lavender Wash with semibold Waves Purple text and 8px corners. On phones the same links form a 4-up grid of icon over 12px label.
+- **Page header:** a Readex 28px title with an optional 15px muted line below; actions (a primary "new" button) sit on the end side, wrapping under the title when space runs out.
+- **Tables:** every list sits in one scroll frame: positioned, horizontally scrollable, 12px corners, Hairline border, white. Each table sets its own minimum width (720px for the events list, 960px for the seven-column leads list; the shared class carries none, so the two never compete) so phones scroll the frame instead of crushing columns. The head row is Mist with 13px medium muted labels that never wrap; body rows are divided by Hairline and hover to Mist; secondary columns are muted, dates tabular and left-to-right; row actions are small ghost buttons on the end side.
+- **Status:** state is always a Badge tone: success for active and confirmed, warning for estimated, danger for a missing date, brand for an override, neutral for inactive.
+- **Row editors:** inline-edited lists (taxonomy) show one muted 13px column header row from 768px; below it each field carries its own 12px muted label, and the header disappears.
+- **Overview:** four flat stat cards (two-up on phones) and flat work-list cards with a Hairline-divided head showing a tabular count. Empty lists are a dashed Hairline Strong 12px frame with centered muted text.
+- **Sign-in:** a 400px raised card (16px corners) centered on Mist under the wordmark; the one raised surface in the admin.
+
+### Email
+One table layout serves the download, sign-in and lead emails: the Waves logo (28px tall), a Readex heading, muted paragraphs, one purple action, an optional note, and the raw link under a Hairline rule for clients that block the button. Direction and text alignment follow the language.
+- **Button:** a bulletproof table-cell button: the cell carries the Waves Purple `bgcolor` attribute as well as the inline background, so Outlook paints it; the link inside is white 16px semibold with 14 by 28px padding and 8px corners.
+- **Preheader:** a hidden first line (display none, zero height, colored like the page) sets the inbox preview.
+- **Footer:** outside the card, centered 12px muted service line and an underlined muted privacy link.
+- Light color scheme is declared; no dark-mode variant.
+
+### Calendar Document (print)
+The visitor's calendar, rendered for A4 and previewed on site. Two templates share the primitives: modern (a primary band, filled occasion pills) and official (a double-ruled frame, a ruled table, marked occasion lines).
+- **Out-of-month days:** quiet, never decorated: the numeral drops to a pale violet-gray (#dcd8e4) at regular weight and carries no occasions; modern leaves the cell unfilled, official tints it 3% primary. No hatching, no extra rings.
+- **Cell line budget:** each template has a measured millimeter budget for the space under the day numbers (less when the descriptions list and notes area are on). The layout fits whole labels to it: as many occasions as fit at one title line (plus one second-language line when bilingual), then spare height buys a second title line, then a second second-language line. What does not fit becomes a never-clipped «+N» line. A label is never cut in half.
+- **Second language:** in bilingual mode the second-language title sits under the main title at 5.3pt, aligned with the main text, line-clamped to its budget and allowed to break anywhere rather than ellipsize.
+
 ### Component Conventions
 **The Prop, Not Override Rule.** The class joiner concatenates without merging, and Tailwind resolves conflicts by stylesheet order, not by class order. A `className` passed to a primitive cannot reliably override a conflicting utility the primitive already sets. When a primitive needs a different look, add a prop (a variant, size or flag) to it; use `className` only for non-conflicting layout utilities such as width, margin or alignment.
 
@@ -393,6 +463,9 @@ Real calendar pages rendered by the print component and scaled with a fixed tran
 - **Do** show the real calendar, rendered by the print component, wherever the product is being shown.
 - **Do** use the shared focus ring (2px Waves Purple, 2px offset; inset inside grids and bars) on every interactive element.
 - **Do** add a prop to a ui primitive when it needs a different look.
+- **Do** put every admin list in the shared scroll frame with a minimum table width, and show state with a Badge tone.
+- **Do** build email with tables, inline styles, the literal palette constant and a `bgcolor` table-cell button.
+- **Do** size print grids to the month's weeks and fit occasions to the cell line budget.
 
 ### Don't:
 - **Don't** set text in Waves Blue; use Link Blue for links.
@@ -403,3 +476,5 @@ Real calendar pages rendered by the print component and scaled with a fixed tran
 - **Don't** let site-wide heading or element rules reach inside `.rz-doc`.
 - **Don't** apply the site palette to the calendar document; it wears the visitor's identity.
 - **Don't** use the 3px corner for anything but paper sheets.
+- **Don't** use CSS variables, flex or grid in email, or colors outside the email palette constant.
+- **Don't** decorate out-of-month print days (hatching, rings, occasions) or print empty week rows.

@@ -67,7 +67,7 @@ export function OccurrenceEditor({
       className="flex max-w-4xl scroll-mt-6 flex-col gap-5 rounded-xl border border-line bg-surface p-5 md:p-6"
     >
       <h2 className="font-display text-lg font-semibold text-ink">{L('admin.occ.title')}</h2>
-      <div className="overflow-x-auto rounded-xl border border-line">
+      <div className="relative overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] text-start text-sm" data-testid="occurrence-table">
           <thead className="border-b border-line bg-bg-subtle text-[13px] text-muted">
             <tr>
