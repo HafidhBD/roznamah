@@ -292,6 +292,7 @@ export const en: Messages = {
   'admin.taxonomy.labelEn': 'English label',
   'admin.taxonomy.sort': 'Order',
   'admin.taxonomy.active': 'Active',
+  'admin.taxonomy.status': 'Status',
   'admin.taxonomy.save': 'Save',
   'admin.taxonomy.saved': 'Saved',
   'admin.leads.title': 'Leads',

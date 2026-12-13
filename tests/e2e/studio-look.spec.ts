@@ -99,8 +99,11 @@ test('a month page prints only the weeks it needs', async ({ page }) => {
     const cells = [...grid.children].filter((c) => !c.classList.contains('rzo-th'));
     const weeks = [];
     for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-    return weeks.map((w) => w.some((c) => !c.classList.contains('is-outside')));
+    const tracks = getComputedStyle(grid).gridTemplateRows.split(' ').length - (grid.matches('.rzo-table') ? 1 : 0);
+    return { tracks, weeks: weeks.map((w) => w.some((c) => !c.classList.contains('is-outside'))) };
   });
-  expect(rows.length).toBeLessThanOrEqual(6);
-  expect(rows.every(Boolean)).toBe(true);
+  expect(rows.weeks.length).toBeLessThanOrEqual(6);
+  expect(rows.weeks.every(Boolean)).toBe(true);
+  // The grid draws exactly one row per week: no blank trailing row.
+  expect(rows.tracks).toBe(rows.weeks.length);
 });

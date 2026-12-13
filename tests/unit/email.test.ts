@@ -164,6 +164,7 @@ describe('lead notification email', () => {
     const { html } = outbox[outbox.length - 1];
     expect(html).toContain('/brand/waves.png');
     expect(html).toContain('Org &lt;x&gt;');
+    expect(html).not.toContain('<x>');
     expect(html).not.toMatch(/Arial/);
   });
 });

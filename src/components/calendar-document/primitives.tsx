@@ -63,7 +63,15 @@ export type Template = { labelAr: string; labelEn: string; Cover: FC<CoverProps>
  * Secondary-language text (bilingual mode), in its own direction; CSS keeps it aligned with the
  * main text (so an English line under Arabic still sits on the right).
  */
-export function Second({ lang, children, className = '' }: { lang: Lang | null; children: ReactNode; className?: string }) {
+export function Second({
+  lang,
+  children,
+  className = '',
+}: {
+  lang: Lang | null;
+  children: ReactNode;
+  className?: string;
+}) {
   if (!lang || !children) return null;
   return (
     <span lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={`rz-second ${className}`}>
@@ -84,11 +92,7 @@ export function DayNumbers({ ctx, iso }: { ctx: DocContext; iso: string }) {
   return (
     <div className="rz-daynums">
       <span className="rz-gday">{Number(iso.slice(8, 10))}</span>
-      {h && (
-        <span className="hijri">
-          {h.month ? `${h.day} ${h.month}` : h.day}
-        </span>
-      )}
+      {h && <span className="hijri">{h.month ? `${h.day} ${h.month}` : h.day}</span>}
     </div>
   );
 }
@@ -109,9 +113,9 @@ const SECOND_LINE_MM = 2.4; // 5.3pt × 1.28
 const GAP_MM = 0.6;
 const MORE_MM = 2.6;
 
-export type CellLayout = { shown: number; clamps: number[]; more: number };
+export type CellLayout = { shown: number; clamps: number[]; seconds: number[]; more: number };
 
-/** How many occasions a cell shows, and how many title lines each may use. */
+/** How many occasions a cell shows, and how many title / second-language lines each may use. */
 export function cellLayout(count: number, bilingual: boolean, variant: 'pill' | 'line', budget: number): CellLayout {
   const pad = variant === 'pill' ? 1 : 0.2;
   const cost = pad + TITLE_LINE_MM + (bilingual ? SECOND_LINE_MM : 0) + GAP_MM;
@@ -126,7 +130,14 @@ export function cellLayout(count: number, bilingual: boolean, variant: 'pill' | 
     }
     return 1;
   });
-  return { shown, clamps, more };
+  const seconds = Array.from({ length: shown }, () => {
+    if (bilingual && spare >= SECOND_LINE_MM) {
+      spare -= SECOND_LINE_MM;
+      return 2;
+    }
+    return 1;
+  });
+  return { shown, clamps, seconds, more };
 }
 
 /** An occasion inside a day cell: a filled pill (modern) or a marked line (official). */
@@ -135,12 +146,15 @@ export function EventLabel({
   ev,
   variant,
   lines,
+  secondLines = 1,
 }: {
   ctx: DocContext;
   ev: SnapshotEvent;
   variant: 'pill' | 'line';
   /** Title lines this label may use (1 or 2). */
   lines: number;
+  /** Second-language lines this label may use (1 or 2). */
+  secondLines?: number;
 }) {
   const color = ctx.colorOf(ev);
   const estimated = ev.status === 'estimated';
@@ -148,14 +162,11 @@ export function EventLabel({
     '--ev': color,
     '--ev-ink': readableOn(color),
     '--clamp': lines,
+    '--clamp2': secondLines,
   } as CSSProperties;
   const second = ctx.langs.second ? eventTitle(ev, ctx.langs.second) : null;
   return (
-    <div
-      className={`rz-ev rz-ev-${variant} ${estimated ? 'is-estimated' : ''}`}
-      style={style}
-      data-status={ev.status}
-    >
+    <div className={`rz-ev rz-ev-${variant} ${estimated ? 'is-estimated' : ''}`} style={style} data-status={ev.status}>
       {variant === 'line' && <span className="rz-ev-mark" aria-hidden />}
       <span className="rz-ev-text">
         <span className="rz-ev-title">{eventTitle(ev, ctx.langs.main)}</span>
@@ -171,14 +182,34 @@ export function EventLabel({
 }
 
 /** A day's occasions: whole labels that fit the cell, then a never-clipped «+N» line. */
-export function CellEvents({ ctx, events, variant }: { ctx: DocContext; events: SnapshotEvent[]; variant: 'pill' | 'line' }) {
+export function CellEvents({
+  ctx,
+  events,
+  variant,
+}: {
+  ctx: DocContext;
+  events: SnapshotEvent[];
+  variant: 'pill' | 'line';
+}) {
   if (!events.length) return null;
-  const { shown, clamps, more } = cellLayout(events.length, !!ctx.langs.second, variant, cellBudgetMm(ctx.design));
+  const { shown, clamps, seconds, more } = cellLayout(
+    events.length,
+    !!ctx.langs.second,
+    variant,
+    cellBudgetMm(ctx.design),
+  );
   return (
     <>
       <div className="rz-cell-events">
         {events.slice(0, shown).map((ev, i) => (
-          <EventLabel key={`${ev.id}-${ev.start}`} ctx={ctx} ev={ev} variant={variant} lines={clamps[i]} />
+          <EventLabel
+            key={`${ev.id}-${ev.start}`}
+            ctx={ctx}
+            ev={ev}
+            variant={variant}
+            lines={clamps[i]}
+            secondLines={seconds[i]}
+          />
         ))}
       </div>
       {more > 0 && (
@@ -193,7 +224,15 @@ export function CellEvents({ ctx, events, variant }: { ctx: DocContext; events: 
 const MAX_NOTES = 8;
 
 /** The month's occasions with a short description (design.showDescriptions). */
-export function OccasionNotes({ ctx, month, variant }: { ctx: DocContext; month: SnapshotMonth; variant: 'modern' | 'official' }) {
+export function OccasionNotes({
+  ctx,
+  month,
+  variant,
+}: {
+  ctx: DocContext;
+  month: SnapshotMonth;
+  variant: 'modern' | 'official';
+}) {
   const items = monthOccasions(month);
   if (!ctx.design.showDescriptions || !items.length) return null;
   const shown = items.slice(0, MAX_NOTES);

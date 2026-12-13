@@ -193,10 +193,57 @@ test.describe('admin look', () => {
   test('no admin page scrolls sideways at 390px', async ({ page, baseURL }) => {
     await signInAs(page, adminToken, baseURL);
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const path of ['/admin', '/admin/taxonomy', '/admin/leads', '/admin/events/new']) {
+    for (const path of ['/admin', '/admin/taxonomy', '/admin/leads', '/admin/events', '/admin/events/new']) {
       await page.goto(path);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(over, path).toBeLessThanOrEqual(0);
     }
+  });
+
+  test('the events filters share one row on desktop', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/admin/events');
+    const form = page.getByRole('search');
+    const tops = await Promise.all(
+      ['input[name="q"]', 'select[name="kind"]', 'select[name="active"]', 'button[type="submit"]'].map(
+        async (sel) => (await form.locator(sel).boundingBox())!.y,
+      ),
+    );
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(8);
+  });
+
+  test('every admin section is reachable on a phone', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/admin', '/admin/leads']) {
+      await page.goto(path);
+      for (const id of ['overview', 'events', 'taxonomy', 'leads']) {
+        const box = (await page.getByTestId(`admin-nav-${id}`).boundingBox())!;
+        expect(box.x, `${path} ${id}`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${path} ${id}`).toBeLessThanOrEqual(390);
+      }
+    }
+  });
+
+  test('work list titles keep a readable width on a phone', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/admin');
+    const titles = page.getByTestId('work-title');
+    expect(await titles.count()).toBeGreaterThan(0);
+    const width = (await titles.first().boundingBox())!.width;
+    expect(width).toBeGreaterThan(250);
+  });
+
+  test('taxonomy fields say what they are', async ({ page, baseURL }) => {
+    await signInAs(page, adminToken, baseURL);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/admin/taxonomy');
+    await expect(page.getByTestId('taxonomy-head').first()).toBeVisible();
+    await expect(page.getByTestId('taxonomy-head').first()).toContainText('الترتيب');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByTestId('taxonomy-head').first()).toBeHidden();
+    await expect(page.getByTestId('term-sector-government').getByText('الترتيب')).toBeVisible();
   });
 });

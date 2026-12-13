@@ -3,7 +3,7 @@ import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { requirePageAdmin } from '@/lib/auth';
 import { t, type MessageKey } from '@/i18n/core';
-import { TaxonomyRow } from '@/components/admin/TaxonomyRow';
+import { TaxonomyHead, TaxonomyRow } from '@/components/admin/TaxonomyRow';
 import { PageHeader } from '@/components/admin/PageHeader';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +21,7 @@ export default async function TaxonomyPage() {
           <h2 className="px-5 py-4 font-display text-lg font-semibold text-ink">
             {t('ar', `admin.taxonomy.group.${g}` as MessageKey)}
           </h2>
+          <TaxonomyHead />
           {terms
             .filter((x) => x.group === g)
             .map((x) => (

@@ -43,7 +43,12 @@ function WorkList({
               data-testid={e.itemTestId}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3"
             >
-              <span className="min-w-0 flex-1 font-medium break-words text-ink">{e.title}</span>
+              <span
+                data-testid="work-title"
+                className="min-w-0 basis-full font-medium break-words text-ink sm:basis-0 sm:flex-1"
+              >
+                {e.title}
+              </span>
               <Badge tone={e.tone}>{e.badge}</Badge>
               <span dir="ltr" className="tabular text-sm text-muted">
                 {e.when}

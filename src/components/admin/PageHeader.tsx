@@ -15,7 +15,7 @@ export function PageHeader({ title, hint, actions }: { title: ReactNode; hint?: 
 
 /** Shared table look for admin lists. */
 export const table = {
-  wrap: 'overflow-x-auto rounded-xl border border-line bg-surface',
+  wrap: 'relative overflow-x-auto rounded-xl border border-line bg-surface',
   table: 'w-full min-w-[720px] text-start text-sm',
   head: 'border-b border-line bg-bg-subtle text-[13px] text-muted',
   th: 'px-4 py-2.5 text-start font-medium whitespace-nowrap',

@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import { cx, focusRing } from './cx';
 
-/** Shared look for <input>, <select> and <textarea>. */
-export const inputClass = cx(
-  'min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150',
+/** Shared look for <input>, <select> and <textarea>, without a width (for inline filter rows). */
+export const inputBase = cx(
+  'min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150',
   'placeholder:text-muted hover:border-[#c6bdd3] focus:border-brand',
   'aria-[invalid=true]:border-danger',
   focusRing,
 );
+
+/** Shared look for full-width form fields. */
+export const inputClass = cx(inputBase, 'w-full');
 
 type Props = {
   id: string;

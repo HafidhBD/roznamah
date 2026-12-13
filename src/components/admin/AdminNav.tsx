@@ -17,11 +17,11 @@ const ICONS: Record<AdminNavItem['id'], string> = {
 const active = (pathname: string, href: string) =>
   href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`);
 
-/** Admin sidebar links: icon + label; the current section is Lavender Wash with purple text. */
+/** Admin sidebar links: icon + label; the current section is Lavender Wash with purple text. On phones, a 4-up tab grid. */
 export function AdminNav({ items, label }: { items: AdminNavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible md:pb-0">
+    <nav aria-label={label} className="grid grid-cols-4 gap-1 px-3 pb-3 md:flex md:flex-col md:pb-0">
       {items.map((n) => {
         const on = active(pathname, n.href);
         return (
@@ -31,7 +31,8 @@ export function AdminNav({ items, label }: { items: AdminNavItem[]; label: strin
             data-testid={`admin-nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] whitespace-nowrap transition-colors duration-150',
+              'flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-xs leading-tight transition-colors duration-150',
+              'md:flex-row md:gap-2.5 md:px-3 md:text-start md:text-[15px] md:whitespace-nowrap',
               focusRing,
               on ? 'bg-brand-soft font-semibold text-brand' : 'text-muted hover:bg-surface hover:text-ink',
             )}

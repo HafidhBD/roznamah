@@ -4,7 +4,7 @@ import { db } from '@/db/client';
 import { events } from '@/db/schema';
 import { requirePageAdmin } from '@/lib/auth';
 import { t, type MessageKey } from '@/i18n/core';
-import { Badge, buttonClass, cx, inputClass } from '@/components/ui';
+import { Badge, buttonClass, cx, inputBase } from '@/components/ui';
 import { PageHeader, table } from '@/components/admin/PageHeader';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +39,7 @@ export default async function EventsPage({
       : e.recurrence === 'hijri_fixed'
         ? `${e.hDay}/${e.hMonth}`
         : '';
-  const sel = cx(inputClass, 'w-auto min-w-40');
+  const sel = cx(inputBase, 'min-w-40');
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,7 +57,7 @@ export default async function EventsPage({
           defaultValue={q ?? ''}
           placeholder={t('ar', 'admin.events.search')}
           aria-label={t('ar', 'admin.events.search')}
-          className={cx(inputClass, 'min-w-48 flex-1')}
+          className={cx(inputBase, 'min-w-48 flex-1')}
         />
         <select name="kind" defaultValue={kind ?? ''} aria-label={t('ar', 'admin.events.kind')} className={sel}>
           <option value="">{t('ar', 'admin.events.allKinds')}</option>

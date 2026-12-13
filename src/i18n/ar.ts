@@ -285,6 +285,7 @@ export const ar = {
   'admin.taxonomy.labelEn': 'التسمية بالإنجليزية',
   'admin.taxonomy.sort': 'الترتيب',
   'admin.taxonomy.active': 'مفعّل',
+  'admin.taxonomy.status': 'الحالة',
   'admin.taxonomy.save': 'حفظ',
   'admin.taxonomy.saved': 'تم الحفظ',
   'admin.leads.title': 'العملاء المحتملون',

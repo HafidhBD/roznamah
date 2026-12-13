@@ -4,7 +4,7 @@ import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { requirePageAdmin } from '@/lib/auth';
 import { t } from '@/i18n/core';
-import { buttonClass, cx, inputClass } from '@/components/ui';
+import { buttonClass, cx, inputBase } from '@/components/ui';
 import { PageHeader, table } from '@/components/admin/PageHeader';
 import { LEADS_PAGE_SIZE, LEAD_COLUMNS, listLeads } from '@/lib/admin/leads';
 
@@ -33,7 +33,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     return `?${q}`;
   };
   const exportQs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]).toString();
-  const field = cx(inputClass, 'w-auto min-w-40');
+  const field = cx(inputBase, 'min-w-40');
 
   return (
     <div className="flex flex-col gap-6">
