@@ -5,6 +5,8 @@ import { cx, focusRing } from '@/components/ui';
 
 type Props = {
   title: string;
+  /** A short line under the title. */
+  subtitle?: string;
   closeLabel: string;
   onClose: () => void;
   testId: string;
@@ -12,7 +14,7 @@ type Props = {
 };
 
 /** Bottom sheet on phones, centered card from `sm` up. Escape and the backdrop close it. */
-export function Modal({ title, closeLabel, onClose, testId, children }: Props) {
+export function Modal({ title, subtitle, closeLabel, onClose, testId, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   const onCloseRef = useRef(onClose);
@@ -66,7 +68,14 @@ export function Modal({ title, closeLabel, onClose, testId, children }: Props) {
         className="relative flex max-h-[88vh] w-full flex-col rounded-t-2xl border border-line bg-surface shadow-raised outline-none sm:max-w-lg sm:rounded-2xl"
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <h2 className="font-display text-lg leading-snug font-semibold text-ink">{title}</h2>
+          <div className="flex flex-col gap-1">
+            <h2 className="font-display text-lg leading-snug font-semibold text-ink">{title}</h2>
+            {subtitle && (
+              <p data-testid="dialog-subtitle" className="text-[15px] font-medium text-brand">
+                {subtitle}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}

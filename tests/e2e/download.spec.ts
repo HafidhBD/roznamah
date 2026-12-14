@@ -34,7 +34,9 @@ test.afterAll(async () => {
 });
 
 async function buildDraft(page: Page) {
-  expect((await page.request.patch('/api/draft', { data: { startMonth: '2027-01', design: { orgNameAr: ORG } } })).ok()).toBeTruthy();
+  expect(
+    (await page.request.patch('/api/draft', { data: { startMonth: '2027-01', design: { orgNameAr: ORG } } })).ok(),
+  ).toBeTruthy();
   const recs = await page.request.post('/api/recommendations', {
     data: { selections: { sector: 'private', fields: [], audiences: [], uses: [] }, startMonth: '2027-01-01' },
   });
@@ -50,9 +52,13 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   await buildDraft(page);
   await page.goto('/studio');
 
+  await expect(page.getByTestId('download')).toHaveText('حمّل تقويمك');
   await page.getByTestId('download').click();
   const dialog = page.getByTestId('download-dialog');
   await expect(dialog).toBeVisible();
+  // Finishing the calendar is where Waves hands over its gift.
+  await expect(dialog.locator('h2')).toHaveText('الحي يحيّيك، وويفز تهديك');
+  await expect(dialog.getByTestId('dialog-subtitle')).toHaveText('تقويم 2027 بتوقيعك');
   await expect(dialog).toHaveAttribute('role', 'dialog');
   await expect(dialog).toHaveAttribute('aria-modal', 'true');
 
@@ -61,7 +67,9 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   await expect(page.getByTestId('format-A3')).not.toBeChecked();
   await expect(page.getByTestId('format-bleed')).not.toBeChecked();
   await expect(page.getByTestId('dl-org')).toHaveValue(ORG);
-  await expect(page.getByTestId('download-notice')).toHaveText('بإرسالك توافق على سياسة الخصوصية، وقد تتواصل معك ويفز بخصوص خدماتها');
+  await expect(page.getByTestId('download-notice')).toHaveText(
+    'بإرسالك توافق على سياسة الخصوصية، وقد تتواصل معك ويفز بخصوص خدماتها',
+  );
   await expect(page.getByTestId('download-notice').getByRole('link')).toHaveAttribute('href', '/privacy');
   await expect(dialog.locator('input[type="checkbox"]')).toHaveCount(3); // no consent checkbox
 
@@ -96,7 +104,9 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
     data: { email: EMAIL, orgName: ORG, sector: 'private', formats: [{ kind: 'wall', size: 'A4', bleed: false }] },
   });
   expect(again.ok()).toBeTruthy();
-  expect((await (await page.request.get(`/api/test/outbox?to=${encodeURIComponent(EMAIL)}`)).json()).messages).toHaveLength(1);
+  expect(
+    (await (await page.request.get(`/api/test/outbox?to=${encodeURIComponent(EMAIL)}`)).json()).messages,
+  ).toHaveLength(1);
 
   // the link opens the download page; within 60 s the worker has rendered the file
   await page.goto(new URL(link).pathname);

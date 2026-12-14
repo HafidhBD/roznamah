@@ -8,7 +8,6 @@ import { ownLogoPath } from '@/lib/snapshot';
 import { assembleSnapshot } from '@/lib/snapshot-core';
 import { HeroPreview } from '@/components/home/HeroPreview';
 import { HowItWorks } from '@/components/home/HowItWorks';
-import { HomeGift } from '@/components/home/HomeGift';
 import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
@@ -135,7 +134,6 @@ export default async function Page() {
         />
       </div>
       <HowItWorks lang={lang} />
-      <HomeGift lang={lang} year={Number(defaultMonth.slice(0, 4))} />
     </Container>
   );
 }

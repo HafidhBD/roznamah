@@ -15,6 +15,8 @@ type Props = {
   sector: string | null;
   sectors: SectorOption[];
   turnstileSiteKey: string | null;
+  /** The year(s) the calendar covers, for the gift line under the title. */
+  yearLabel: string;
   /** Saves pending studio edits so the download freezes the latest design. */
   beforeSubmit: () => Promise<boolean>;
   onClose: () => void;
@@ -154,6 +156,7 @@ export function DownloadDialog({
   sector: initialSector,
   sectors,
   turnstileSiteKey,
+  yearLabel,
   beforeSubmit,
   onClose,
 }: Props) {
@@ -226,7 +229,13 @@ export function DownloadDialog({
 
   if (sentTo) {
     return (
-      <Modal title={t(lang, 'dl.title')} closeLabel={t(lang, 'dl.close')} onClose={onClose} testId="download-dialog">
+      <Modal
+        title={t(lang, 'dl.title')}
+        subtitle={t(lang, 'dl.subtitle').replace('{year}', yearLabel)}
+        closeLabel={t(lang, 'dl.close')}
+        onClose={onClose}
+        testId="download-dialog"
+      >
         <div data-testid="download-success" role="status" className="flex flex-col items-center gap-4 py-6 text-center">
           <span className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
             <svg viewBox="0 0 24 24" className="size-8" aria-hidden>
@@ -258,7 +267,13 @@ export function DownloadDialog({
   }
 
   return (
-    <Modal title={t(lang, 'dl.title')} closeLabel={t(lang, 'dl.close')} onClose={onClose} testId="download-dialog">
+    <Modal
+      title={t(lang, 'dl.title')}
+      subtitle={t(lang, 'dl.subtitle').replace('{year}', yearLabel)}
+      closeLabel={t(lang, 'dl.close')}
+      onClose={onClose}
+      testId="download-dialog"
+    >
       <form noValidate onSubmit={submit} className="flex flex-col gap-5" data-testid="download-form">
         <p className="text-sm text-muted">{t(lang, 'dl.intro')}</p>
 

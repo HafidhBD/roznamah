@@ -126,22 +126,18 @@ test('the hero speaks as a gift from Waves, in both languages', async ({ browser
   await ctx.close();
 });
 
-test('the page closes with the gift and a way to download it', async ({ page }) => {
+test('the gift greeting waits for the finished calendar, not the home page', async ({ page }) => {
   await page.goto('/');
-  const gift = page.getByTestId('home-gift');
-  await expect(gift).toContainText('وعند الانتهاء من إعداد التقويم');
-  await expect(gift.locator('h2')).toHaveText('الحي يحيّيك، وويفز تهديك');
-  await expect(gift).toContainText(`تقويم ${new Date().getUTCFullYear() + 1} بتوقيعك`);
-  const cta = gift.getByTestId('gift-cta');
-  await expect(cta).toHaveText('حمّل تقويمك');
-  await expect(cta).toHaveAttribute('href', '/studio');
+  await expect(page.getByTestId('hero-preview')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('الحي يحيّيك');
+  await expect(page.locator('body')).not.toContainText('وعند الانتهاء');
 });
 
 test('the home page ends without a dead band above the footer', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto('/');
-  const end = await page.getByTestId('home-gift').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+  const end = await page.getByTestId('how-it-works').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
   const footer = await page.getByTestId('site-footer').evaluate((el) => el.getBoundingClientRect().top + scrollY);
   expect(footer - end).toBeLessThanOrEqual(112);
   await ctx.close();
