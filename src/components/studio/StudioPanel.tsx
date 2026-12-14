@@ -10,6 +10,7 @@ import { t, type Lang, type MessageKey } from '@/i18n/core';
 import { FONT_KEYS, HEX_COLOR, TEMPLATE_KEYS, type Design, type TemplateKey } from '@/lib/design';
 import type { CalendarEventView } from '@/lib/draft';
 import { assembleSnapshot } from '@/lib/snapshot-core';
+import { calendarYearLabel } from '@/lib/year-label';
 import { DownloadDialog, type SectorOption } from './DownloadDialog';
 import { StudioPreview } from './StudioPreview';
 
@@ -352,6 +353,7 @@ export function StudioPanel({
           sector={initialSector}
           sectors={sectors}
           turnstileSiteKey={turnstileSiteKey}
+          yearLabel={calendarYearLabel(startMonth)}
           beforeSubmit={saver.settle}
           onClose={() => setDownloadOpen(false)}
         />

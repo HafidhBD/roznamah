@@ -108,27 +108,29 @@ test('the plan bar stays hidden until the plan holds an occasion', async ({ brow
   await ctx.close();
 });
 
-test('the English headline keeps "12-month" on one line', async ({ browser }) => {
-  for (const width of [1440, 390]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await page.getByTestId('lang-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    const lines = await page
-      .locator('main h1')
-      .first()
-      .evaluate((h1) => {
-        const node = [...h1.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && /12/.test(n.textContent ?? ''))!;
-        const m = /12\S*month/.exec(node.textContent!)!;
-        const range = document.createRange();
-        range.setStart(node, m.index);
-        range.setEnd(node, m.index + m[0].length);
-        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
-      });
-    expect(lines, `width ${width}`).toBe(1);
-    await ctx.close();
-  }
+test('the hero speaks as a gift from Waves, in both languages', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.getByTestId('hero-eyebrow')).toHaveText('إهداء من ويفز');
+  await expect(page.locator('main h1').first()).toHaveText('عامك بتوقيعك');
+  await expect(page.getByTestId('hero-lead')).toHaveText('على الغلاف اسمك، وبين الصفحات ألوانك ومناسباتك.');
+  await expect(page.getByTestId('hero-body')).toHaveText(
+    'حدّد مجال أعمالك، لنقترح عليك أبرز المناسبات والأيام العالمية التي تهمّك.',
+  );
+  await expect(page.getByTestId('hero-cta')).toHaveText('خطّط تقويمك');
+  await page.getByTestId('lang-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByTestId('hero-eyebrow')).toHaveText('A gift from Waves');
+  await expect(page.locator('main h1').first()).toHaveText('Your year, signed by you');
+  await ctx.close();
+});
+
+test('the gift greeting waits for the finished calendar, not the home page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('hero-preview')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('الحي يحيّيك');
+  await expect(page.locator('body')).not.toContainText('وعند الانتهاء');
 });
 
 test('the home page ends without a dead band above the footer', async ({ browser }) => {
