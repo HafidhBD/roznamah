@@ -8,6 +8,7 @@ import { ownLogoPath } from '@/lib/snapshot';
 import { assembleSnapshot } from '@/lib/snapshot-core';
 import { HeroPreview } from '@/components/home/HeroPreview';
 import { HowItWorks } from '@/components/home/HowItWorks';
+import { HomeGift } from '@/components/home/HomeGift';
 import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
@@ -87,12 +88,20 @@ export default async function Page() {
     <Container className="flex flex-col gap-16 md:gap-24">
       <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
         <div className="flex flex-col items-start gap-6">
+          <p data-testid="hero-eyebrow" className="-mb-2 text-[15px] font-semibold text-brand md:text-base">
+            {t(lang, 'plan.hero.eyebrow')}
+          </p>
           <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
             {t(lang, 'plan.hero.title')}
           </h1>
-          <p className="max-w-xl text-[17px] leading-relaxed text-muted md:text-[19px]">
-            {t(lang, 'plan.hero.subtitle')}
-          </p>
+          <div className="flex max-w-xl flex-col gap-3">
+            <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
+              {t(lang, 'plan.hero.subtitle')}
+            </p>
+            <p data-testid="hero-body" className="text-[15px] leading-relaxed text-muted md:text-[17px]">
+              {t(lang, 'plan.hero.body')}
+            </p>
+          </div>
           <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
             {stats.map((s, i) => (
               <span key={s.label} className="flex items-baseline gap-1.5">
@@ -126,6 +135,7 @@ export default async function Page() {
         />
       </div>
       <HowItWorks lang={lang} />
+      <HomeGift lang={lang} year={Number(defaultMonth.slice(0, 4))} />
     </Container>
   );
 }
