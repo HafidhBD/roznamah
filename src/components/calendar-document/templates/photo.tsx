@@ -18,6 +18,7 @@ import {
   weekdayName,
   yearRange,
 } from '../doc';
+import { MonthOutline } from '../MonthOutline';
 import { monthTheme, type MonthTheme } from '../photo-themes';
 import { OrgLogo, Second, type CoverProps, type DocContext, type MonthProps, type Template } from '../primitives';
 import { WavesStamp } from '../WavesStamp';
@@ -248,18 +249,18 @@ function Occasions({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
   );
 }
 
-/** The two month names: Arabic in Naskh, English in a Didone, as in the printed photo calendar. */
+/** The two month names in Thmanyah Serif Display Light, as in the reference calendar. */
 function MonthNames({ ctx, year, month0 }: { ctx: DocContext; year: number; month0: number }) {
   const showAr = ctx.langs.main === 'ar';
   return (
     <div className="rzp-names">
       {showAr && (
         <h2 className="rzp-month-ar" lang="ar" dir="rtl">
-          {monthName('ar', year, month0)}
+          <MonthOutline lang="ar" month0={month0} name={monthName('ar', year, month0)} />
         </h2>
       )}
       <p className="rzp-month-en" lang="en" dir="ltr">
-        {monthName('en', year, month0)}
+        <MonthOutline lang="en" month0={month0} name={monthName('en', year, month0)} />
       </p>
     </div>
   );

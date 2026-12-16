@@ -1063,13 +1063,11 @@
   margin-top: 8mm;
 }
 .rzp-month-ar {
-  font-family: var(--naskh);
   font-size: 30pt;
   font-weight: 600;
   line-height: 1.3;
 }
 .rzp-month-en {
-  font-family: var(--didone);
   font-size: 42pt;
   font-weight: 400;
   line-height: 1.2;
@@ -1275,18 +1273,18 @@
   min-height: 0;
 }
 .rzp-page[data-kind='month'] .rzp-names {
-  top: 50.5mm;
+  top: 47mm;
   margin: 0;
 }
 .rzp-page[data-kind='month'] .rzp-month-ar {
-  font-size: 38pt;
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: 40pt;
+  font-weight: 300;
+  line-height: 1;
 }
 .rzp-page[data-kind='month'] .rzp-month-en {
-  margin-top: -1mm;
-  font-size: 46pt;
-  line-height: 1.12;
+  margin-top: 0.6mm;
+  font-size: 43pt;
+  line-height: 1;
 }
 .rzp-page[data-kind='month'] .rzp-hijri {
   top: 90.5mm;
@@ -1373,4 +1371,8 @@
 .rzp-page[data-kind='month'] .rzp-contact-icon {
   width: 3.8mm;
   height: 3.8mm;
+}
+.rzp-names svg[data-outline] {
+  display: block;
+  margin-inline: auto;
 }

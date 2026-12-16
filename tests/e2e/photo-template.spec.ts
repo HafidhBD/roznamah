@@ -230,3 +230,29 @@ test('as in the reference, the week runs left to right under English day names, 
   const [c0, c6] = await Promise.all([cells.nth(0).boundingBox(), cells.nth(6).boundingBox()]);
   expect(c0!.x).toBeLessThan(c6!.x);
 });
+
+test('month names are set in the licensed display face as outlines; no font file reaches the browser', async ({
+  page,
+}) => {
+  const fontFiles: string[] = [];
+  page.on('request', (r) => {
+    if (/thmanyah|\.otf(\?|$)/i.test(r.url())) fontFiles.push(r.url());
+  });
+  await seed(page, []);
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const month = preview(page).locator('[data-page="month"]');
+  for (const [sel, name] of [
+    ['.rzp-month-ar', 'سبتمبر'],
+    ['.rzp-month-en', 'September'],
+  ]) {
+    const el = month.locator(sel);
+    await expect(el).toHaveText(name);
+    const art = el.locator('svg[data-outline]');
+    await expect(art).toHaveCount(1);
+    await expect(art).toHaveAccessibleName(name);
+    expect(await art.locator('path').count()).toBeGreaterThan(3);
+    expect((await art.boundingBox())!.height).toBeGreaterThan(10);
+  }
+  expect(fontFiles).toEqual([]);
+});
