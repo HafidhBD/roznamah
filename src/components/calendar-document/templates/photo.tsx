@@ -27,11 +27,22 @@ import { WavesStamp } from '../WavesStamp';
  * frosted, so the panel only adds a light tint; without a photo, a gradient stands in and the panel
  * frosts a copy of it.
  */
-function Backdrop({ theme, onPhoto, children }: { theme: MonthTheme; onPhoto: ReactNode; children: ReactNode }) {
+function Backdrop({
+  kind,
+  theme,
+  onPhoto,
+  children,
+}: {
+  kind: 'cover' | 'month';
+  theme: MonthTheme;
+  onPhoto: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div
       className={`rzp-page ${theme.photo ? 'has-photo' : ''}`}
       data-theme={theme.n}
+      data-kind={kind}
       style={
         {
           '--tint': theme.tint,
@@ -111,14 +122,14 @@ const ICONS: Record<string, ReactNode> = {
 const asHandle = (v: string) => (v.startsWith('@') || v.includes('/') ? v : `@${v}`);
 const asSite = (v: string) => v.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
-/** The customer's optional contact line; nothing at all when every field is empty. */
+/** The customer's optional contact line, handles first and the site last as in the reference; nothing when empty. */
 function Contacts({ ctx }: { ctx: DocContext }) {
   const { design } = ctx;
   const items = [
-    { key: 'website', value: design.website.trim() && asSite(design.website.trim()) },
     { key: 'x', value: design.xHandle.trim() && asHandle(design.xHandle.trim()) },
     { key: 'instagram', value: design.instagram.trim() && asHandle(design.instagram.trim()) },
     { key: 'linkedin', value: design.linkedin.trim() },
+    { key: 'website', value: design.website.trim() && asSite(design.website.trim()) },
   ].filter((i) => i.value);
   if (!items.length) return null;
   return (
@@ -160,11 +171,35 @@ function dateLabel(l: Lang, ev: SnapshotEvent): string {
 /** «اليوم الوطني.» — each title closed with one full stop, as in a printed list. */
 const sentence = (title: string) => `${title.trim().replace(/[.。]+$/, '')}.`;
 
-/**
- * The month's occasions under the grid, one line per date («26 يناير: A. B.»), capped by the room
- * the grid leaves (fewer weeks, more lines; a second language takes a line per date) with a «+N».
+/*
+ * Room for the occasion list, as in the reference: it starts at 208.5 mm and ends above the contact
+ * line. Each entry is estimated in lines (a title column holds ~26 Arabic characters at 11 pt; a
+ * title takes at most two lines, a second-language line one), and entries are added while they fit.
  */
-function Occasions({ ctx, month, weeks }: { ctx: DocContext; month: SnapshotMonth; weeks: number }) {
+const LIST_MM = 65;
+const LINE_MM = 5.8;
+const LINE2_MM = 4.5;
+const GAP_MM = 2.8;
+const MORE_MM = 6;
+const CHARS_PER_LINE = 26;
+
+/** Entries that fit the list, given each entry's text and whether it carries a second-language line. */
+export function fitOccasions(entries: { text: string; second: boolean }[]): number {
+  const cost = (e: { text: string; second: boolean }) =>
+    Math.min(2, Math.max(1, Math.ceil(e.text.length / CHARS_PER_LINE))) * LINE_MM + (e.second ? LINE2_MM : 0) + GAP_MM;
+  const total = entries.reduce((sum, e) => sum + cost(e), 0);
+  if (total <= LIST_MM + GAP_MM) return entries.length;
+  let used = MORE_MM;
+  let n = 0;
+  while (n < entries.length && used + cost(entries[n]) <= LIST_MM + GAP_MM) used += cost(entries[n++]);
+  return n;
+}
+
+/**
+ * The month's occasions in the lower part of the panel, one entry per date («26 يناير:» then the
+ * titles, wrapped lines hanging under the titles), with a «+N» when the list is full.
+ */
+function Occasions({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
   const items = monthOccasions(month);
   if (!ctx.design.showDescriptions || !items.length) return null;
   const { main, second } = ctx.langs;
@@ -173,27 +208,37 @@ function Occasions({ ctx, month, weeks }: { ctx: DocContext; month: SnapshotMont
     const key = dateLabel(main, ev);
     groups.set(key, [...(groups.get(key) ?? []), ev]);
   }
-  const all = [...groups.entries()];
-  const cap = (second ? 13 : 16) - weeks;
-  const shown = all.length > cap ? all.slice(0, cap - 1) : all;
-  const hidden = all.slice(shown.length).reduce((n, [, evs]) => n + evs.length, 0);
+  const entries = [...groups.entries()].map(([label, evs]) => {
+    const titles = evs.map((ev) => sentence(eventTitle(ev, main))).join(' ');
+    const titles2 = second
+      ? evs
+          .map((ev) => eventTitle(ev, second))
+          .filter(Boolean)
+          .map(sentence)
+          .join(' ')
+      : '';
+    return { label, titles, titles2, count: evs.length };
+  });
+  const shown = entries.slice(
+    0,
+    fitOccasions(entries.map((e) => ({ text: e.titles, second: !!e.titles2 && e.titles2 !== e.titles }))),
+  );
+  const hidden = entries.slice(shown.length).reduce((n, e) => n + e.count, 0);
   return (
     <ol className="rzp-occasions">
-      {shown.map(([label, evs]) => {
-        const titles2 = second ? evs.map((ev) => eventTitle(ev, second)).filter(Boolean) : [];
-        return (
-          <li key={label} className="rzp-occasion">
-            <span className="rzp-occasion-text">
-              {label}: {evs.map((ev) => sentence(eventTitle(ev, main))).join(' ')}
-            </span>
-            {titles2.length > 0 && (
+      {shown.map((e) => (
+        <li key={e.label} className="rzp-occasion">
+          <span className="rzp-occasion-date">{e.label}:</span>{' '}
+          <span className="rzp-occasion-body">
+            <span className="rzp-occasion-text">{e.titles}</span>
+            {e.titles2 && e.titles2 !== e.titles && (
               <Second lang={second} className="rzp-occasion2">
-                {titles2.map(sentence).join(' ')}
+                {e.titles2}
               </Second>
             )}
-          </li>
-        );
-      })}
+          </span>
+        </li>
+      ))}
       {hidden > 0 && (
         <li className="rzp-occasions-more">
           +{hidden} {ctx.t('doc.more')}
@@ -226,21 +271,22 @@ function Month({ ctx, month }: MonthProps) {
   const dows = weekDows(design.weekStart);
   const weeks = gridDays(month);
   return (
-    <Backdrop theme={theme} onPhoto={<PhotoSide ctx={ctx} year={month.year} />}>
+    <Backdrop kind="month" theme={theme} onPhoto={<PhotoSide ctx={ctx} year={month.year} />}>
       <Brand ctx={ctx} />
       <MonthNames ctx={ctx} year={month.year} month0={month.month0} />
       {design.showHijri && langs.main === 'ar' && (
         <p className="rzp-hijri">{hijriRange(langs.main, month.year, month.month0)}</p>
       )}
-      <div className="rzp-dows">
+      {/* As in the reference: the week reads left to right under English day names. */}
+      <div className="rzp-dows" dir="ltr">
         {dows.map((dow) => (
           <span key={dow} className="rzp-dow">
-            {weekdayName(langs.main, dow, 'short')}
-            <Second lang={langs.second}>{langs.second && weekdayName(langs.second, dow, 'short')}</Second>
+            {weekdayName('en', dow, 'short')}
+            <Second lang={langs.second ? 'ar' : null}>{langs.second && weekdayName('ar', dow, 'short')}</Second>
           </span>
         ))}
       </div>
-      <div className="rzp-grid" style={{ '--weeks': weeks.length } as CSSProperties}>
+      <div className="rzp-grid" dir="ltr" style={{ '--weeks': weeks.length } as CSSProperties}>
         {weeks.flat().map(({ iso, inMonth }) => {
           const day = Number(iso.slice(8));
           if (!inMonth)
@@ -270,7 +316,7 @@ function Month({ ctx, month }: MonthProps) {
           );
         })}
       </div>
-      <Occasions ctx={ctx} month={month} weeks={weeks.length} />
+      <Occasions ctx={ctx} month={month} />
       <Contacts ctx={ctx} />
     </Backdrop>
   );
@@ -311,7 +357,7 @@ function Cover({ ctx }: CoverProps) {
   const { design, langs, snap } = ctx;
   const first = snap.months[0];
   return (
-    <Backdrop theme={monthTheme(first.month0)} onPhoto={<PhotoSide ctx={ctx} year={first.year} />}>
+    <Backdrop kind="cover" theme={monthTheme(first.month0)} onPhoto={<PhotoSide ctx={ctx} year={first.year} />}>
       <Brand ctx={ctx} />
       <div className="rzp-cover-text">
         {ctx.logo && ctx.org && <p className="rzp-cover-org">{ctx.org}</p>}

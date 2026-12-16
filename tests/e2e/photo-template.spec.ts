@@ -181,3 +181,52 @@ test('every month shows its own installed photo, and the cover shows the first m
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
 });
+
+test('month geometry follows the reference: grid from 118 mm, occasions from ~209 mm in large type', async ({
+  page,
+}) => {
+  await seed(page, [NATIONAL]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const g = await preview(page)
+    .locator('[data-page="month"]')
+    .evaluate((sheet) => {
+      const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
+      const mm = (px: number) => (px / art.width) * 210; // the artboard is 210 mm wide
+      const top = (sel: string) => mm(sheet.querySelector(sel)!.getBoundingClientRect().top - art.top);
+      const center = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return mm(r.top + r.height / 2 - art.top);
+      };
+      const pt = (sel: string) => (parseFloat(getComputedStyle(sheet.querySelector(sel)!).fontSize) * 72) / 96;
+      return {
+        firstRow: center(sheet.querySelector('.rzp-grid')!.children[0]),
+        listTop: top('.rzp-occasions'),
+        dayPt: pt('.rzp-day'),
+        listPt: pt('.rzp-occasion'),
+      };
+    });
+  expect(g.firstRow).toBeGreaterThan(115);
+  expect(g.firstRow).toBeLessThan(121);
+  expect(g.listTop).toBeGreaterThan(205);
+  expect(g.listTop).toBeLessThan(212);
+  expect(g.dayPt).toBeGreaterThanOrEqual(10.5);
+  expect(g.listPt).toBeGreaterThanOrEqual(10.5);
+});
+
+test('as in the reference, the week runs left to right under English day names, even in Arabic', async ({ page }) => {
+  await seed(page, []);
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const month = preview(page).locator('[data-page="month"]');
+  const dows = month.locator('.rzp-dow');
+  await expect(dows).toHaveCount(7);
+  const first = (await dows.first().textContent())!.trim();
+  expect(first).toMatch(/^[A-Z][a-z]{2}$/);
+  const [a, b] = await Promise.all([dows.nth(0).boundingBox(), dows.nth(6).boundingBox()]);
+  expect(a!.x).toBeLessThan(b!.x);
+  const cells = month.locator('.rzp-grid > *');
+  const [c0, c6] = await Promise.all([cells.nth(0).boundingBox(), cells.nth(6).boundingBox()]);
+  expect(c0!.x).toBeLessThan(c6!.x);
+});

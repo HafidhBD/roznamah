@@ -961,19 +961,22 @@
   position: absolute;
   inset: 0 105mm 0 0;
 }
+/* The stacked year, centred on the photo half as in the reference (Montserrat-like geometric bold). */
 .rzp-year {
   position: absolute;
-  top: 15mm;
-  left: 14mm;
+  top: 14.5mm;
+  left: 0;
+  right: 0;
   display: flex;
   flex-direction: column;
-  font-family: var(--font);
-  font-size: 60pt;
+  align-items: center;
+  font-family: var(--geometric);
+  font-size: 55pt;
   font-weight: 700;
-  line-height: 0.86;
-  letter-spacing: -0.01em;
+  line-height: 0.92;
+  letter-spacing: 0;
   font-variant-numeric: lining-nums;
-  text-shadow: 0 0.4mm 3mm rgb(0 0 0 / 0.16);
+  text-shadow: 0 0.4mm 3mm rgb(0 0 0 / 0.14);
 }
 .rzp-stamp {
   position: absolute;
@@ -1257,4 +1260,117 @@
 }
 .rzp-mini-day.is-national {
   background: var(--mark);
+}
+
+/* ---- photo month page: fixed positions measured from the reference (A4 artboard, mm) ---- */
+.rzp-page[data-kind='month'] .rzp-panel-body > * {
+  position: absolute;
+  left: 11mm;
+  right: 11mm;
+  width: auto;
+}
+.rzp-page[data-kind='month'] .rzp-brand {
+  top: 24mm;
+  height: 16mm;
+  min-height: 0;
+}
+.rzp-page[data-kind='month'] .rzp-names {
+  top: 50.5mm;
+  margin: 0;
+}
+.rzp-page[data-kind='month'] .rzp-month-ar {
+  font-size: 38pt;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.rzp-page[data-kind='month'] .rzp-month-en {
+  margin-top: -1mm;
+  font-size: 46pt;
+  line-height: 1.12;
+}
+.rzp-page[data-kind='month'] .rzp-hijri {
+  top: 90.5mm;
+  margin: 0;
+  font-family: var(--photo-text);
+}
+.rzp-page[data-kind='month'] .rzp-dows {
+  top: 100mm;
+  left: 11.25mm;
+  right: 11.25mm;
+  margin: 0;
+  font-family: var(--photo-text);
+  font-size: 8pt;
+  font-weight: 400;
+  opacity: 0.92;
+}
+/* Rows of 18 mm from 109 mm; a sixth week tightens them so the grid still ends by 199 mm. */
+.rzp-page[data-kind='month'] .rzp-grid {
+  top: 109mm;
+  left: 11.25mm;
+  right: 11.25mm;
+  margin: 0;
+  grid-template-rows: repeat(var(--weeks), min(18mm, calc(90mm / var(--weeks))));
+}
+.rzp-page[data-kind='month'] .rzp-day {
+  font-family: var(--photo-text);
+  font-size: 11pt;
+  font-weight: 400;
+}
+.rzp-page[data-kind='month'] .rzp-num {
+  width: 6.2mm;
+  height: 6.2mm;
+  border-radius: 0;
+}
+.rzp-page[data-kind='month'] .rzp-day.has-occasion .rzp-num {
+  background: rgb(255 255 255 / 0.2);
+}
+.rzp-page[data-kind='month'] .rzp-day.is-national .rzp-num {
+  background: var(--mark);
+}
+.rzp-page[data-kind='month'] .rzp-occasions {
+  top: 208.5mm;
+  left: 19mm;
+  right: 19mm;
+  gap: 2.8mm;
+  margin: 0;
+  padding: 0;
+  font-family: var(--photo-text);
+  font-size: 11pt;
+  line-height: 1.5;
+}
+.rzp-occasion {
+  display: flex;
+  gap: 1.4mm;
+  align-items: baseline;
+}
+.rzp-occasion-date {
+  flex: none;
+  white-space: nowrap;
+}
+.rzp-occasion-body {
+  min-width: 0;
+}
+.rzp-page[data-kind='month'] .rzp-occasion2 {
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+.rzp-page[data-kind='month'] .rzp-occasions-more {
+  padding: 0;
+  font-size: 9pt;
+}
+.rzp-page[data-kind='month'] .rzp-contacts {
+  top: auto;
+  bottom: 14.5mm;
+  margin: 0;
+  padding: 0;
+  left: 9mm;
+  right: 9mm;
+  gap: 1.6mm 3mm;
+  font-family: var(--geometric);
+  font-size: 7.6pt;
+  font-weight: 500;
+}
+.rzp-page[data-kind='month'] .rzp-contact-icon {
+  width: 3.8mm;
+  height: 3.8mm;
 }

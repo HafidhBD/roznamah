@@ -17,8 +17,10 @@ import '@fontsource/readex-pro/700.css';
 import '@fontsource/noto-kufi-arabic/400.css';
 import '@fontsource/noto-kufi-arabic/500.css';
 import '@fontsource/noto-kufi-arabic/700.css';
-import '@fontsource/bodoni-moda/400.css';
-import '@fontsource/noto-naskh-arabic/600.css';
+import '@fontsource/gilda-display/400.css';
+import '@fontsource/noto-naskh-arabic/500.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/700.css';
 import type { FontKey } from '@/lib/design';
 
 const FALLBACK = "'IBM Plex Sans Arabic', 'Noto Kufi Arabic', sans-serif";
@@ -34,6 +36,13 @@ export const FONT_FAMILY: Record<FontKey, string> = {
 /** The formal heading face of the official template, whatever body font is chosen. */
 export const KUFI = FONT_FAMILY.kufi;
 
-/** The photo template's display faces for the month names (Arabic Naskh, English Didone). */
+/*
+ * The photo template's faces. The reference design uses Thmanyah Serif Display (month names) and
+ * Bahij TheSansArabic (dates and occasions); neither may be served from our own server under its
+ * current licence, so the closest free faces stand in. Once licensed files are bundled, declare
+ * them here (never by local name alone: preview and print must use the same files).
+ */
 export const NASKH = "'Noto Naskh Arabic', serif";
-export const DIDONE = "'Bodoni Moda', 'Times New Roman', serif";
+export const DIDONE = "'Gilda Display', 'Times New Roman', serif";
+export const PHOTO_TEXT = "'IBM Plex Sans Arabic', sans-serif";
+export const GEOMETRIC = "'Montserrat', 'IBM Plex Sans Arabic', sans-serif";
