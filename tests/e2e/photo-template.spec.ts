@@ -168,3 +168,16 @@ for (const language of ['ar', 'bi'] as const) {
     }
   });
 }
+
+test('every month shows its own installed photo, and the cover shows the first month’s', async ({ page }) => {
+  await seed(page, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  for (const index of [0, 1, 6, 12]) {
+    await goToPage(page, index);
+    const img = preview(page).locator('[data-page] img.rzp-photo');
+    const n = index === 0 ? 1 : index;
+    await expect(img).toHaveAttribute('src', `/calendar/photos/${String(n).padStart(2, '0')}.webp`);
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+});

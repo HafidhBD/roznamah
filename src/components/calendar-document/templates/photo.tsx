@@ -22,26 +22,35 @@ import { monthTheme, type MonthTheme } from '../photo-themes';
 import { OrgLogo, Second, type CoverProps, type DocContext, type MonthProps, type Template } from '../primitives';
 import { WavesStamp } from '../WavesStamp';
 
-/** The month photo (or its gradient stand-in) under the whole page, and its frosted copy in the panel. */
+/**
+ * The month photo under the whole page. Installed photos come with their right half already
+ * frosted, so the panel only adds a light tint; without a photo, a gradient stands in and the panel
+ * frosts a copy of it.
+ */
 function Backdrop({ theme, onPhoto, children }: { theme: MonthTheme; onPhoto: ReactNode; children: ReactNode }) {
-  const photo = (className: string) =>
-    theme.photo ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className={className} src={theme.photo} alt="" />
-    ) : (
-      <div className={`${className} is-fallback`} />
-    );
   return (
     <div
-      className="rzp-page"
+      className={`rzp-page ${theme.photo ? 'has-photo' : ''}`}
       data-theme={theme.n}
-      style={{ '--tint': theme.tint, '--sky': theme.sky } as CSSProperties}
+      style={
+        {
+          '--tint': theme.tint,
+          '--sky': theme.sky,
+          '--shade-top': `${theme.shade[0]}%`,
+          '--shade-bottom': `${theme.shade[1]}%`,
+        } as CSSProperties
+      }
     >
-      {photo('rzp-photo')}
+      {theme.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="rzp-photo" src={theme.photo} alt="" />
+      ) : (
+        <div className="rzp-photo is-fallback" />
+      )}
       <div className="rzp-side">{onPhoto}</div>
       <div className="rzp-panel">
         <div className="rzp-frost" aria-hidden>
-          {photo('rzp-frost-img')}
+          {!theme.photo && <div className="rzp-frost-img is-fallback" />}
         </div>
         <div className="rzp-panel-body">{children}</div>
       </div>

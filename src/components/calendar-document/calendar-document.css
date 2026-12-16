@@ -1015,6 +1015,13 @@
     color-mix(in srgb, var(--tint) 58%, transparent)
   );
 }
+.rzp-page.has-photo .rzp-frost::after {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--tint) var(--shade-top), transparent),
+    color-mix(in srgb, var(--tint) var(--shade-bottom), transparent)
+  );
+}
 .rzp-panel-body {
   position: absolute;
   top: var(--bleed);
