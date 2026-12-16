@@ -256,3 +256,38 @@ test('month names are set in the licensed display face as outlines; no font file
   }
   expect(fontFiles).toEqual([]);
 });
+
+test('months from the reference carry their partner logo at the foot of the photo, clear of the stamp', async ({
+  page,
+}) => {
+  await seed(page, []);
+  await page.goto('/studio');
+  await goToPage(page, 1); // January: Sports Boulevard
+  const month = preview(page).locator('[data-page="month"]');
+  const logo = month.locator('img.rzp-partner');
+  await expect(logo).toHaveAttribute('src', '/calendar/logos/01.webp');
+  await expect(logo).toHaveAttribute('alt', 'المسار الرياضي');
+  await expect
+    .poll(() => logo.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  const geo = await month.evaluate((sheet) => {
+    const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
+    const mm = (px: number) => (px / art.width) * 210;
+    const l = sheet.querySelector('.rzp-partner')!.getBoundingClientRect();
+    const s = sheet.querySelector('.rzp-stamp')!.getBoundingClientRect();
+    return {
+      centre: mm(l.left + l.width / 2 - art.left),
+      bottom: mm(art.bottom - l.bottom),
+      overlap: !(l.bottom <= s.top || s.bottom <= l.top || l.right <= s.left || s.right <= l.left),
+    };
+  });
+  expect(Math.abs(geo.centre - 52.5)).toBeLessThan(1.5); // centred on the photo half
+  expect(geo.bottom).toBeGreaterThan(12);
+  expect(geo.bottom).toBeLessThan(18);
+  expect(geo.overlap).toBe(false);
+
+  await goToPage(page, 3); // March has none in the reference
+  await expect(preview(page).locator('[data-page="month"] .rzp-partner')).toHaveCount(0);
+  await goToPage(page, 0); // nor does the cover
+  await expect(preview(page).locator('[data-page="cover"] .rzp-partner')).toHaveCount(0);
+});

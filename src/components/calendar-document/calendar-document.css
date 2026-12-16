@@ -986,6 +986,19 @@
   border-radius: 1.6mm;
   background: rgb(255 255 255 / 0.9);
 }
+/* The partner logo sits centred at the foot of the photo, as in the reference; the stamp steps down beneath it. */
+.rzp-partner {
+  position: absolute;
+  left: 50%;
+  bottom: 14.5mm;
+  height: auto;
+  max-height: 42mm;
+  object-fit: contain;
+  transform: translateX(-50%);
+}
+.rzp-page[data-logo] .rzp-stamp {
+  bottom: 5mm;
+}
 .rzp-panel {
   position: absolute;
   top: calc(-1 * var(--bleed));

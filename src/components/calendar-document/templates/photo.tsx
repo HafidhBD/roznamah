@@ -42,6 +42,7 @@ function Backdrop({
   return (
     <div
       className={`rzp-page ${theme.photo ? 'has-photo' : ''}`}
+      data-logo={kind === 'month' && theme.logo ? '' : undefined}
       data-theme={theme.n}
       data-kind={kind}
       style={
@@ -147,11 +148,15 @@ function Contacts({ ctx }: { ctx: DocContext }) {
   );
 }
 
-/** The sharp half: the stacked year at the top, the Waves stamp at the foot. */
-function PhotoSide({ ctx, year }: { ctx: DocContext; year: number }) {
+/** The sharp half: the stacked year at the top, the month's partner logo (if any) and the Waves stamp at the foot. */
+function PhotoSide({ ctx, year, logo = null }: { ctx: DocContext; year: number; logo?: MonthTheme['logo'] }) {
   return (
     <>
       <StackedYear year={year} />
+      {logo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="rzp-partner" src={logo.src} alt={logo.name} style={{ width: `${logo.width}mm` }} />
+      )}
       <div className="rzp-stamp">
         <WavesStamp lang={ctx.langs.main} />
       </div>
@@ -272,7 +277,7 @@ function Month({ ctx, month }: MonthProps) {
   const dows = weekDows(design.weekStart);
   const weeks = gridDays(month);
   return (
-    <Backdrop kind="month" theme={theme} onPhoto={<PhotoSide ctx={ctx} year={month.year} />}>
+    <Backdrop kind="month" theme={theme} onPhoto={<PhotoSide ctx={ctx} year={month.year} logo={theme.logo} />}>
       <Brand ctx={ctx} />
       <MonthNames ctx={ctx} year={month.year} month0={month.month0} />
       {design.showHijri && langs.main === 'ar' && (
