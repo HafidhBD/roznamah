@@ -9,7 +9,7 @@ import { CoverPage } from './CoverPage';
 import { CropMarks } from './CropMarks';
 import { MonthPage } from './MonthPage';
 import { ARTBOARD, DEFAULT_FORMAT, PAGE_MM, readableOn, type PageFormat } from './doc';
-import { FONT_FAMILY, KUFI } from './fonts';
+import { DIDONE, FONT_FAMILY, KUFI, NASKH } from './fonts';
 import { makeContext } from './primitives';
 import './calendar-document.css';
 
@@ -65,6 +65,8 @@ export function CalendarDocument({ data, format = DEFAULT_FORMAT, mode, pages }:
     '--s-ink': readableOn(design.secondary),
     '--font': FONT_FAMILY[design.font] ?? FONT_FAMILY.plex,
     '--kufi': KUFI,
+    '--naskh': NASKH,
+    '--didone': DIDONE,
   } as CSSProperties;
   return (
     <div

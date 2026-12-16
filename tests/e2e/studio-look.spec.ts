@@ -95,7 +95,7 @@ test('a month page prints only the weeks it needs', async ({ page }) => {
     await expect(month).toBeVisible({ timeout: 1000 });
   }).toPass();
   const rows = await month.evaluate((el) => {
-    const grid = el.querySelector('.rzm-grid, .rzo-table')!;
+    const grid = el.querySelector('.rzp-grid, .rzm-grid, .rzo-table')!;
     const cells = [...grid.children].filter((c) => !c.classList.contains('rzo-th'));
     const weeks = [];
     for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));

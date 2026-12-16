@@ -17,6 +17,8 @@ import '@fontsource/readex-pro/700.css';
 import '@fontsource/noto-kufi-arabic/400.css';
 import '@fontsource/noto-kufi-arabic/500.css';
 import '@fontsource/noto-kufi-arabic/700.css';
+import '@fontsource/bodoni-moda/400.css';
+import '@fontsource/noto-naskh-arabic/600.css';
 import type { FontKey } from '@/lib/design';
 
 const FALLBACK = "'IBM Plex Sans Arabic', 'Noto Kufi Arabic', sans-serif";
@@ -31,3 +33,7 @@ export const FONT_FAMILY: Record<FontKey, string> = {
 
 /** The formal heading face of the official template, whatever body font is chosen. */
 export const KUFI = FONT_FAMILY.kufi;
+
+/** The photo template's display faces for the month names (Arabic Naskh, English Didone). */
+export const NASKH = "'Noto Naskh Arabic', serif";
+export const DIDONE = "'Bodoni Moda', 'Times New Roman', serif";
