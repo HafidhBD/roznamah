@@ -237,6 +237,8 @@ test.describe('dense pages', () => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto('/studio');
     await goToPage(page, 6);
+    // Day cells with labels belong to the modern and official templates (photo lists occasions instead).
+    await page.getByTestId('template-modern').click();
     await expect(preview(page).locator('[data-date="2027-06-10"] .rz-more')).toBeVisible();
     for (const template of ['modern', 'official'] as const) {
       await page.getByTestId(`template-${template}`).click();

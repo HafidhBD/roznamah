@@ -49,7 +49,7 @@ test.beforeAll(async () => {
   sql = postgres(process.env.DATABASE_URL!);
   [{ id: leadId }] = await sql<{ id: string }[]>`
     insert into leads (email, org_name) values ('pdf-e2e@example.com', ${ORG}) returning id`;
-  for (const [name, design] of Object.entries({ official: { template: 'official' }, modern: { template: 'modern' } } as const)) {
+  for (const [name, design] of Object.entries({ official: { template: 'official' }, modern: { template: 'modern' }, photo: { template: 'photo' } } as const)) {
     const [{ id }] = await sql<{ id: string }[]>`
       insert into downloads (token, lead_id, snapshot, expires_at)
       values (${`pdf-e2e-${name}-${Date.now()}`}, ${leadId}, ${sql.json(snapshot(design))}, now() + interval '1 day')
@@ -114,6 +114,16 @@ test.describe('wall PDF', () => {
     expect(size.width).toBeCloseTo(595.3, 0);
     expect(Math.abs(size.width - 595.3)).toBeLessThanOrEqual(1);
     expect(Math.abs(size.height - 841.9)).toBeLessThanOrEqual(1);
+    expectArabicText(out);
+  });
+
+  test('photo template, A4 with bleed: 13 pages of 216×303 mm; Arabic and mixed text extract', async ({}, testInfo) => {
+    const out = testInfo.outputPath('photo-a4-bleed.pdf');
+    const res = await renderPdf(downloadIds.photo, { kind: 'wall', size: 'A4', bleed: true }, out);
+    expect(res.pages).toBe(13);
+    const size = await firstPageSize(out);
+    expect(Math.abs(size.width - 216 * PT_PER_MM)).toBeLessThanOrEqual(1);
+    expect(Math.abs(size.height - 303 * PT_PER_MM)).toBeLessThanOrEqual(1);
     expectArabicText(out);
   });
 

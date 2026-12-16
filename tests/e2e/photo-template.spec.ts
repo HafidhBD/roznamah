@@ -1,0 +1,293 @@
+/**
+ * The photo template (the default): a full-bleed month photo with a frosted panel holding the
+ * month names, the date grid and the month's occasions, after the 2027 photo calendar.
+ */
+import path from 'node:path';
+import { rmSync } from 'node:fs';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import postgres from 'postgres';
+
+const tokens: string[] = [];
+async function remember(ctx: BrowserContext) {
+  for (const c of await ctx.cookies()) if (c.name === 'rz_draft') tokens.push(c.value);
+}
+test.afterAll(async () => {
+  if (!tokens.length || !process.env.DATABASE_URL) return;
+  const sql = postgres(process.env.DATABASE_URL);
+  const rows = await sql<{ id: string }[]>`delete from calendars where draft_token = any(${tokens}) returning id`;
+  const uploads = path.resolve(process.env.UPLOAD_DIR || './var/uploads');
+  for (const { id } of rows) rmSync(path.join(uploads, id), { recursive: true, force: true });
+  await sql.end();
+});
+
+const START = '2027-01-01';
+const NATIONAL = 'اليوم الوطني';
+
+async function seed(page: Page, titles: string[]) {
+  expect((await page.request.patch('/api/draft', { data: { startMonth: START } })).ok()).toBeTruthy();
+  if (titles.length) {
+    const recs = await page.request.post('/api/recommendations', {
+      data: { selections: { sector: null, fields: [], audiences: [], uses: [] }, startMonth: START },
+    });
+    const { items } = (await recs.json()) as { items: { eventId: string; titleAr: string }[] };
+    const eventIds = titles.map((t) => items.find((i) => i.titleAr === t)!.eventId);
+    expect((await page.request.post('/api/draft/events', { data: { eventIds } })).ok()).toBeTruthy();
+  }
+  await remember(page.context());
+}
+
+const preview = (page: Page) => page.getByTestId('preview');
+async function goToPage(page: Page, index: number) {
+  const indicator = page.getByTestId('preview-index');
+  for (let i = 0; i < 14; i++) {
+    const current = Number(await indicator.getAttribute('data-index'));
+    if (current === index) return;
+    await page.getByTestId(current < index ? 'preview-next' : 'preview-prev').click();
+  }
+  throw new Error(`could not reach page ${index}`);
+}
+
+test('the photo template is the default, first of the three cards', async ({ page }) => {
+  await page.goto('/studio');
+  await expect(preview(page).locator('[data-template]')).toHaveAttribute('data-template', 'photo');
+  const cards = page.locator('[data-testid^="template-"]');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toHaveAttribute('data-testid', 'template-photo');
+  await expect(page.getByTestId('template-photo')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a photo month page: photo, frosted panel, both month names, stacked year, one row per week', async ({ page }) => {
+  await seed(page, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  await goToPage(page, 2); // February 2027
+  const month = preview(page).locator('[data-page="month"]');
+  await expect(month.locator('.rzp-photo')).toHaveCount(1);
+  await expect(month.locator('.rzp-panel')).toBeVisible();
+  await expect(month.locator('.rzp-month-ar')).toHaveText('فبراير');
+  await expect(month.locator('.rzp-month-en')).toHaveText('February');
+  await expect(month.locator('.rzp-year')).toHaveText(/^20\s*27$/);
+  await expect(month.locator('.rzp-dow')).toHaveCount(7);
+  // Each month has its own theme.
+  const feb = await month.locator('.rzp-page').getAttribute('data-theme');
+  await goToPage(page, 3);
+  const mar = await preview(page).locator('[data-page="month"] .rzp-page').getAttribute('data-theme');
+  expect(feb).toBe('2');
+  expect(mar).toBe('3');
+  const rows = await preview(page)
+    .locator('[data-page="month"] .rzp-grid')
+    .evaluate((grid) => {
+      const cells = [...grid.children];
+      const weeks = [];
+      for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+      return {
+        tracks: getComputedStyle(grid).gridTemplateRows.split(' ').length,
+        weeks: weeks.map((w) => w.some((c) => !c.classList.contains('is-outside'))),
+      };
+    });
+  expect(rows.weeks.every(Boolean)).toBe(true);
+  expect(rows.tracks).toBe(rows.weeks.length);
+});
+
+test('occasions: marked in the grid, listed under it, national days in their own colour', async ({ page }) => {
+  await seed(page, [NATIONAL]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const month = preview(page).locator('[data-page="month"]');
+  const day = month.locator('[data-date="2027-09-23"]');
+  await expect(day).toHaveClass(/has-occasion/);
+  await expect(day).toHaveClass(/is-national/);
+  await expect(month.locator('[data-date="2027-09-22"]')).not.toHaveClass(/has-occasion/);
+  await expect(month.locator('.rzp-occasion')).toHaveCount(1);
+  await expect(month.locator('.rzp-occasion').first()).toContainText(`23 سبتمبر: ${NATIONAL}`);
+});
+
+test('contact fields print at the foot of every page, and only when filled', async ({ page }) => {
+  await seed(page, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  await expect(preview(page).locator('[data-contacts]')).toHaveCount(0);
+  await page.getByTestId('contact-website').fill('example.com');
+  await page.getByTestId('contact-instagram').fill('@example');
+  const contacts = preview(page).locator('[data-contacts]');
+  await expect(contacts).toContainText('example.com');
+  await expect(contacts).toContainText('@example');
+  await expect(contacts.locator('[data-contact]')).toHaveCount(2);
+  await goToPage(page, 5);
+  await expect(preview(page).locator('[data-contacts] [data-contact]')).toHaveCount(2);
+  await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+  await page.reload();
+  await expect(page.getByTestId('contact-website')).toHaveValue('example.com');
+});
+
+test('the photo cover: stacked year, title and the twelve months at a glance', async ({ page }) => {
+  await seed(page, []);
+  await page.goto('/studio');
+  const cover = preview(page).locator('[data-page="cover"]');
+  await expect(cover.locator('.rzp-photo')).toHaveCount(1);
+  await expect(cover.locator('.rzp-year')).toHaveText(/^20\s*27$/);
+  await expect(cover.locator('.rzp-mini')).toHaveCount(12);
+  await expect(cover.locator('[data-waves-stamp]')).toBeVisible();
+});
+
+for (const language of ['ar', 'bi'] as const) {
+  test(`dense ${language} months keep the occasion list and contacts inside the panel`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await seed(page, []);
+    const design = { language, website: 'example.com', linkedin: 'linkedin.com/company/example' };
+    expect((await page.request.patch('/api/draft', { data: { design } })).ok()).toBeTruthy();
+    // January 2027 needs six week rows, June five; fourteen two-line occasions in each.
+    for (const month of ['01', '06']) {
+      for (let i = 1; i <= 14; i++) {
+        const custom = {
+          titleAr: `مناسبة طويلة العنوان جدًا للاختبار رقم ${i} تقام في منتصف الشهر مع ورش عمل وجلسات حوارية`,
+          titleEn: `A rather long occasion title for testing number ${i}, with workshops and panel talks`,
+          date: `2027-${month}-${String(i * 2).padStart(2, '0')}`,
+        };
+        expect((await page.request.post('/api/draft/events', { data: { custom } })).ok()).toBeTruthy();
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/studio');
+    for (const index of [1, 6]) {
+      await goToPage(page, index);
+      const month = preview(page).locator('[data-page="month"]');
+      await expect(month.locator('.rzp-occasions-more')).toBeVisible();
+      const fits = await month.evaluate((el) => {
+        const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
+        const contacts = el.querySelector('[data-contacts]')!.getBoundingClientRect();
+        const body = el.querySelector<HTMLElement>('.rzp-panel-body')!;
+        const box = body.getBoundingClientRect();
+        const scale = box.height / body.offsetHeight; // the preview scales the page to fit
+        // The contact line stays inside the panel's padding box: nothing is pushed toward the trim.
+        const inner = box.bottom - parseFloat(getComputedStyle(body).paddingBottom) * scale;
+        return list.bottom <= contacts.top && contacts.bottom <= inner + 0.5;
+      });
+      expect(fits, `page ${index}`).toBe(true);
+    }
+  });
+}
+
+test('every month shows its own installed photo, and the cover shows the first month’s', async ({ page }) => {
+  await seed(page, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  for (const index of [0, 1, 6, 12]) {
+    await goToPage(page, index);
+    const img = preview(page).locator('[data-page] img.rzp-photo');
+    const n = index === 0 ? 1 : index;
+    await expect(img).toHaveAttribute('src', `/calendar/photos/${String(n).padStart(2, '0')}.webp`);
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+});
+
+test('month geometry follows the reference: grid from 118 mm, occasions from ~209 mm in large type', async ({
+  page,
+}) => {
+  await seed(page, [NATIONAL]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const g = await preview(page)
+    .locator('[data-page="month"]')
+    .evaluate((sheet) => {
+      const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
+      const mm = (px: number) => (px / art.width) * 210; // the artboard is 210 mm wide
+      const top = (sel: string) => mm(sheet.querySelector(sel)!.getBoundingClientRect().top - art.top);
+      const center = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return mm(r.top + r.height / 2 - art.top);
+      };
+      const pt = (sel: string) => (parseFloat(getComputedStyle(sheet.querySelector(sel)!).fontSize) * 72) / 96;
+      return {
+        firstRow: center(sheet.querySelector('.rzp-grid')!.children[0]),
+        listTop: top('.rzp-occasions'),
+        dayPt: pt('.rzp-day'),
+        listPt: pt('.rzp-occasion'),
+      };
+    });
+  expect(g.firstRow).toBeGreaterThan(115);
+  expect(g.firstRow).toBeLessThan(121);
+  expect(g.listTop).toBeGreaterThan(205);
+  expect(g.listTop).toBeLessThan(212);
+  expect(g.dayPt).toBeGreaterThanOrEqual(10.5);
+  expect(g.listPt).toBeGreaterThanOrEqual(10.5);
+});
+
+test('as in the reference, the week runs left to right under English day names, even in Arabic', async ({ page }) => {
+  await seed(page, []);
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const month = preview(page).locator('[data-page="month"]');
+  const dows = month.locator('.rzp-dow');
+  await expect(dows).toHaveCount(7);
+  const first = (await dows.first().textContent())!.trim();
+  expect(first).toMatch(/^[A-Z][a-z]{2}$/);
+  const [a, b] = await Promise.all([dows.nth(0).boundingBox(), dows.nth(6).boundingBox()]);
+  expect(a!.x).toBeLessThan(b!.x);
+  const cells = month.locator('.rzp-grid > *');
+  const [c0, c6] = await Promise.all([cells.nth(0).boundingBox(), cells.nth(6).boundingBox()]);
+  expect(c0!.x).toBeLessThan(c6!.x);
+});
+
+test('month names are set in the licensed display face as outlines; no font file reaches the browser', async ({
+  page,
+}) => {
+  const fontFiles: string[] = [];
+  page.on('request', (r) => {
+    if (/thmanyah|\.otf(\?|$)/i.test(r.url())) fontFiles.push(r.url());
+  });
+  await seed(page, []);
+  await page.goto('/studio');
+  await goToPage(page, 9);
+  const month = preview(page).locator('[data-page="month"]');
+  for (const [sel, name] of [
+    ['.rzp-month-ar', 'سبتمبر'],
+    ['.rzp-month-en', 'September'],
+  ]) {
+    const el = month.locator(sel);
+    await expect(el).toHaveText(name);
+    const art = el.locator('svg[data-outline]');
+    await expect(art).toHaveCount(1);
+    await expect(art).toHaveAccessibleName(name);
+    expect(await art.locator('path').count()).toBeGreaterThan(3);
+    expect((await art.boundingBox())!.height).toBeGreaterThan(10);
+  }
+  expect(fontFiles).toEqual([]);
+});
+
+test('months from the reference carry their partner logo at the foot of the photo, clear of the stamp', async ({
+  page,
+}) => {
+  await seed(page, []);
+  await page.goto('/studio');
+  await goToPage(page, 1); // January: Sports Boulevard
+  const month = preview(page).locator('[data-page="month"]');
+  const logo = month.locator('img.rzp-partner');
+  await expect(logo).toHaveAttribute('src', '/calendar/logos/01.webp');
+  await expect(logo).toHaveAttribute('alt', 'المسار الرياضي');
+  await expect
+    .poll(() => logo.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  const geo = await month.evaluate((sheet) => {
+    const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
+    const mm = (px: number) => (px / art.width) * 210;
+    const l = sheet.querySelector('.rzp-partner')!.getBoundingClientRect();
+    const s = sheet.querySelector('.rzp-stamp')!.getBoundingClientRect();
+    return {
+      centre: mm(l.left + l.width / 2 - art.left),
+      bottom: mm(art.bottom - l.bottom),
+      overlap: !(l.bottom <= s.top || s.bottom <= l.top || l.right <= s.left || s.right <= l.left),
+    };
+  });
+  expect(Math.abs(geo.centre - 52.5)).toBeLessThan(1.5); // centred on the photo half
+  expect(geo.bottom).toBeGreaterThan(12);
+  expect(geo.bottom).toBeLessThan(18);
+  expect(geo.overlap).toBe(false);
+
+  await goToPage(page, 3); // March has none in the reference
+  await expect(preview(page).locator('[data-page="month"] .rzp-partner')).toHaveCount(0);
+  await goToPage(page, 0); // nor does the cover
+  await expect(preview(page).locator('[data-page="cover"] .rzp-partner')).toHaveCount(0);
+});

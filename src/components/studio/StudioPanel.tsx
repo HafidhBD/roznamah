@@ -168,6 +168,55 @@ function TemplateThumb({
   primary: string;
   secondary: string;
 }) {
+  if (template === 'photo') {
+    return (
+      <svg
+        viewBox="0 0 60 84"
+        className="h-24 w-auto rounded-[3px] bg-white shadow-raised ring-1 ring-black/5"
+        aria-hidden
+      >
+        <defs>
+          <linearGradient id="rz-thumb-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#c9d6e4" />
+            <stop offset=".55" stopColor="#9aa9a0" />
+            <stop offset="1" stopColor="#6b5a4e" />
+          </linearGradient>
+        </defs>
+        <rect width="60" height="84" fill="url(#rz-thumb-sky)" />
+        <path d="M0 62 Q14 52 30 58 L30 84 L0 84Z" fill="#5e5146" opacity=".55" />
+        <rect x="30" width="30" height="84" fill="#6b5a4e" opacity=".55" />
+        <rect x="4" y="5" width="9" height="5" rx=".6" fill="#fff" />
+        <rect x="4" y="11" width="9" height="5" rx=".6" fill="#fff" />
+        <rect x="39" y="6" width="12" height="3" rx=".8" fill={primary} />
+        <rect x="38" y="14" width="14" height="3" rx=".8" fill="#fff" />
+        <rect x="35" y="19" width="20" height="4" rx=".8" fill="#fff" opacity=".9" />
+        {Array.from({ length: 35 }, (_, i) => (
+          <rect
+            key={i}
+            x={33.4 + (i % 7) * 3.6}
+            y={28 + Math.floor(i / 7) * 4}
+            width="1.8"
+            height="1.8"
+            rx=".3"
+            fill={i === 23 ? secondary : '#fff'}
+            opacity={i === 23 ? 1 : i === 9 ? 0.55 : 0.85}
+          />
+        ))}
+        {Array.from({ length: 4 }, (_, i) => (
+          <rect
+            key={`l${i}`}
+            x={35 + (i % 2) * 3}
+            y={51 + i * 4}
+            width={i % 2 ? 17 : 20}
+            height="1.4"
+            rx=".7"
+            fill="#fff"
+            opacity=".75"
+          />
+        ))}
+      </svg>
+    );
+  }
   if (template === 'modern') {
     return (
       <svg
@@ -233,6 +282,7 @@ function TemplateThumb({
 }
 
 const TEMPLATE_TEXT: Record<TemplateKey, { name: MessageKey; desc: MessageKey }> = {
+  photo: { name: 'studio.template.photo', desc: 'studio.template.photo.desc' },
   modern: { name: 'studio.template.modern', desc: 'studio.template.modern.desc' },
   official: { name: 'studio.template.official', desc: 'studio.template.official.desc' },
 };
@@ -549,7 +599,7 @@ export function StudioPanel({
           </Section>
 
           <Section title={t(lang, 'studio.section.template')}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               {TEMPLATE_KEYS.map((key) => (
                 <OptionCard
                   key={key}
@@ -586,6 +636,30 @@ export function StudioPanel({
                 className={inputClass}
               />
             </Field>
+          </Section>
+
+          <Section title={t(lang, 'studio.section.contacts')}>
+            <p className="-mt-2 text-xs leading-relaxed text-muted">{t(lang, 'studio.contacts.hint')}</p>
+            {(
+              [
+                ['website', 'website', 'example.com'],
+                ['xHandle', 'x', '@'],
+                ['instagram', 'instagram', '@'],
+                ['linkedin', 'linkedin', 'linkedin.com/company/…'],
+              ] as const
+            ).map(([field, key, placeholder]) => (
+              <Field key={field} label={t(lang, `studio.contact.${key}`)}>
+                <input
+                  data-testid={`contact-${key}`}
+                  maxLength={80}
+                  dir="ltr"
+                  value={design[field]}
+                  placeholder={placeholder}
+                  onChange={(e) => update({ [field]: e.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
           </Section>
 
           <Section title={t(lang, 'studio.section.options')}>
@@ -634,12 +708,14 @@ export function StudioPanel({
                 onChange={(colorByKind) => update({ colorByKind })}
                 testId="toggle-color-by-kind"
               />
-              <Toggle
-                label={t(lang, 'studio.notesArea')}
-                checked={design.notesArea}
-                onChange={(notesArea) => update({ notesArea })}
-                testId="toggle-notes"
-              />
+              {design.template !== 'photo' && (
+                <Toggle
+                  label={t(lang, 'studio.notesArea')}
+                  checked={design.notesArea}
+                  onChange={(notesArea) => update({ notesArea })}
+                  testId="toggle-notes"
+                />
+              )}
             </div>
             <p className="rounded-lg bg-bg-subtle px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-line">
               {t(lang, 'studio.stampNote')}
