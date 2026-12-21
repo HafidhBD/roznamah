@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T10:50:51+00:00",
+  "generatedAt": "2026-12-21T10:00:00+00:00",
   "title": "Design System: Roznamah (رَزنامة)",
   "extensions": {
     "colorMeta": {
@@ -308,6 +308,30 @@
           "#d0c6c5",
           "#f4eceb"
         ]
+      },
+      "lav": {
+        "role": "neutral",
+        "displayName": "Planner Lavender",
+        "canonical": "#f4eef9",
+        "cssVar": "--lav (under .yp)"
+      },
+      "lav-strong": {
+        "role": "neutral",
+        "displayName": "Lavender Strong",
+        "canonical": "#e9dcf3",
+        "cssVar": "--lav-strong (under .yp)"
+      },
+      "today": {
+        "role": "secondary",
+        "displayName": "Today Blue (Waves Blue, fill only)",
+        "canonical": "#3399d6",
+        "cssVar": "--today (under .yp)"
+      },
+      "line-yp": {
+        "role": "neutral",
+        "displayName": "Planner Hairline",
+        "canonical": "#e7e2ee",
+        "cssVar": "--line (overridden under .yp)"
       }
     },
     "typographyMeta": {
@@ -350,7 +374,18 @@
       "label": {
         "displayName": "Label",
         "purpose": "Badges, kind lines, mobile nav labels, weekday headers."
-      }
+      },
+      "siteDisplay": {
+        "family": "Rubik",
+        "weights": [
+          500,
+          600,
+          700
+        ],
+        "source": "@fontsource/rubik",
+        "scope": ".yp (site only; admin keeps Readex Pro)"
+      },
+      "dualDate": "Gregorian numeral (Rubik, tabular) with the Umm al-Qura day beneath in smaller muted tabular figures"
     },
     "shadows": [
       {
@@ -376,28 +411,13 @@
         "purpose": "Selected option card: thickens the 1px brand border to 2px without resizing."
       }
     ],
-    "motion": [
-      {
-        "name": "state-change",
-        "value": "150ms ease (Tailwind default) on color, border-color, background-color, box-shadow, inset-inline-start",
-        "purpose": "Every hover, selection and toggle transition."
-      },
-      {
-        "name": "smooth-scroll",
-        "value": "scroll-behavior: smooth; scroll-padding-top: 88px",
-        "purpose": "In-page anchors such as the hero CTA to #plan."
-      },
-      {
-        "name": "reduced-motion",
-        "value": "transitions and animations clamp to 0.01ms; scroll becomes auto",
-        "purpose": "Global prefers-reduced-motion guard."
-      },
-      {
-        "name": "busy",
-        "value": "spin (button loader), pulse (saving dot)",
-        "purpose": "Only loading indicators animate continuously."
-      }
-    ],
+    "motion": {
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "ink": "yp-ink 300ms, stagger 20ms",
+      "rise": "yp-rise 360ms, 8px",
+      "monthSlide": "yp-slide-next/prev 280ms, 16px in reading direction",
+      "reducedMotion": "none"
+    },
     "breakpoints": [
       {
         "name": "xs",
@@ -453,6 +473,15 @@
       "moreLineMm": 2.6,
       "cellBudgetMm": "modern 16.3 / official 19.8, +7.4 without descriptions, +3.8 without notes area, -1.5 safety",
       "outsideDay": "numeral #dcd8e4 at 400; modern unfilled, official color-mix(--p 3%, #fff)"
+    },
+    "scope": {
+      "class": ".yp",
+      "radiusVars": {
+        "--r-control": "999px (admin fallback 0.5rem)",
+        "--r-input": "12px (admin 0.5rem)",
+        "--r-card": "16px (admin 0.75rem)",
+        "--r-alert": "14px (admin 0.5rem)"
+      }
     }
   },
   "components": [
@@ -562,8 +591,8 @@
     }
   ],
   "narrative": {
-    "northStar": "The Proof on the Desk",
-    "overview": "The site is a quiet, exact workbench laid around one object: the visitor's own calendar, drawn by the same component that prints it. Everything else steps back. White ground, purple-tinted neutrals, one brand purple that marks the action and the current choice, and hairline 1px lines doing the structural work. The category standard played straight, at the craft level of Stripe, Canva and Linear: no themed arrangement, no gradient SaaS dressing.\n\nDensity is medium and calm. Pages are a single column of generous blocks (64 to 96px apart on home), each block either flat on the page or, when it is the page's working surface or floats above the flow, lifted with one layered shadow. Arabic is the first reading direction; the English mirror is built from the same logical properties, so nothing is designed twice.\n\nThe only expressive gesture is the paper: printed sheets appear as real pages with a 3px corner, a hairline ring, a deep paper shadow and, in the hero, a 3 degree tilt that mirrors with direction.\n\nThe same system dresses four surfaces. The public site, the transactional emails and the Arabic-only admin panel all wear the Waves palette and the Readex / Plex pairing; the admin is the same workbench turned inward (a Mist sidebar, flat hairline tables), and email is the same white card on Mist, rebuilt in tables. The printed calendar is the exception by design: it wears the customer's palette and answers to the page, not the screen.",
+    "northStar": "The Year on One Wall",
+    "overview": "The site is a twelve-month wall planner: the whole year at a glance is the interface. The home's first viewport shows the coming year with its national and religious occasions already marked; a 12-segment Year Ribbon leads the plan results and the calendar; suggestions are grouped month by month. Soft-edged and full-palette from the Waves logo's rounded curves: white ground, large lavender planes (#f4eef9), Waves Purple marks and actions, Waves Blue for today, occasions as dots in their own colours (hollow when the Hijri date is estimated). Rubik display, IBM Plex Sans Arabic body; every date is a Gregorian numeral with its Hijri day beneath. Pills for controls, 16px panels, 1px lines, shadows only on floating bars, dialogs and paper. Scoped under .yp so the admin keeps the shared root tokens.",
     "keyCharacteristics": [
       "White ground, purple-tinted neutrals, a single brand purple for action and selection.",
       "Readex Pro for headings, IBM Plex Sans Arabic for everything else.",
