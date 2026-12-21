@@ -11,7 +11,7 @@ import { HowItWorks } from '@/components/home/HowItWorks';
 import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
-import { buttonClass, Container } from '@/components/ui';
+import { buttonClass, Container, cx } from '@/components/ui';
 import { ColorBar, Sheet, Slug } from '@/components/site/press';
 
 /** Waves brand colours, for the hero before the visitor has a design. */
@@ -88,8 +88,8 @@ export default async function Page() {
   return (
     <Container className="flex flex-col gap-16 md:gap-24">
       <section aria-labelledby="hero-title" className="flex flex-col gap-6 pt-3 sm:gap-8 sm:pt-4">
-        <Sheet lay className="flex flex-col px-5 pt-7 pb-6 sm:px-10 sm:pt-8 sm:pb-7 lg:px-14">
-          <div className="grid gap-4 border-b border-line pb-6 sm:pb-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-14">
+        <Sheet lay className="flex flex-col px-5 pt-6 pb-5 sm:px-10 sm:pt-8 sm:pb-6 lg:px-14">
+          <div className="grid gap-3 border-b border-line pb-5 sm:gap-4 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-14">
             <h1
               id="hero-title"
               className="font-display text-[40px] leading-[1.2] font-bold text-ink sm:text-5xl lg:text-[60px] lg:leading-[1.12]"
@@ -100,17 +100,17 @@ export default async function Page() {
               <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
                 {t(lang, 'plan.hero.subtitle')}
               </p>
-              <p data-testid="hero-body" className="text-[15px] leading-[1.8] text-muted md:text-base">
+              <p data-testid="hero-body" className="text-[15px] leading-[1.8] text-muted max-sm:hidden md:text-base">
                 {t(lang, 'plan.hero.body')}
               </p>
             </div>
           </div>
 
-          <div className="py-7 sm:py-8">
+          <div className="py-6 sm:py-7">
             <HeroPreview snapshot={snapshot} lang={lang} />
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between sm:pt-7">
+          <div className="flex flex-col-reverse gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
             <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
               {stats.map((s, i) => (
                 <span key={s.label} className="flex items-baseline gap-1.5">
@@ -124,7 +124,7 @@ export default async function Page() {
                 </span>
               ))}
             </p>
-            <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'lg')}>
+            <Link href="#plan" data-testid="hero-cta" className={cx(buttonClass('primary', 'lg'), 'max-sm:w-full')}>
               {t(lang, 'plan.hero.cta')}
               <svg viewBox="0 0 20 20" aria-hidden className="size-4">
                 <path
@@ -158,6 +158,7 @@ export default async function Page() {
           taxonomy={taxonomy}
           months={monthOptions(lang, startMonth)}
           design={design}
+          sample={previewViews}
           logoUrl={logoUrl}
           initial={{
             selections: draft?.selections ?? emptySelections,

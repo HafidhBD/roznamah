@@ -30,13 +30,15 @@ type Props = {
   /** The visitor's design (or the Waves palette on a first visit) and logo, for the live proof. */
   design: Design;
   logoUrl: string | null;
+  /** National occasions the proof shows until the visitor's plan holds an occasion of its own. */
+  sample: CalendarEventView[];
 };
 
 const SAVE_DELAY_MS = 500;
 const PAGE_SIZE = 12;
 const toggleIn = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
-export function PlanBuilder({ lang, taxonomy, months, initial, design, logoUrl }: Props) {
+export function PlanBuilder({ lang, taxonomy, months, initial, design, logoUrl, sample }: Props) {
   const [sel, setSel] = useState(initial.selections);
   const [startMonth, setStartMonth] = useState(initial.startMonth);
   const [recs, setRecs] = useState<Recommendation[] | null>(null);
@@ -47,8 +49,8 @@ export function PlanBuilder({ lang, taxonomy, months, initial, design, logoUrl }
 
   // The live proof: the same snapshot the print route renders, assembled here from the current draft.
   const snapshot = useMemo(
-    () => assembleSnapshot(design, startMonth, draft.events, logoUrl),
-    [design, startMonth, draft.events, logoUrl],
+    () => assembleSnapshot(design, startMonth, draft.events.length ? draft.events : sample, logoUrl),
+    [design, startMonth, draft.events, sample, logoUrl],
   );
   const firstBusy = Math.max(
     0,
@@ -188,7 +190,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial, design, logoUrl }
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:gap-14">
       <div className="flex min-w-0 flex-col">
-        <section className="flex flex-col rounded-lg border border-line bg-white p-5 md:p-8">
+        <section className="rz-lay flex flex-col rounded-[3px] bg-white p-5 shadow-paper md:p-8">
           <div className="flex flex-col divide-y divide-line">
             {step(
               1,

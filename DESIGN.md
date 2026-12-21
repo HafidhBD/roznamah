@@ -264,7 +264,7 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Press Proof" (بروفة الطباعة).** The public site is a printer's light table. The ground is a cool violet-grey table (#EFEDF3, never cream); on it lie white sheets of paper with 3px corners and the Paper shadow. The visitor's own calendar, drawn by the same component that prints it, is imposed on those sheets, framed by crop marks just outside their corners and captioned by a slug line of real spec facts. Controls are not paper: they are flat white panels with a 1px hairline and 8px corners, so the eye always knows which surface is the output and which is the tool.
+**Creative North Star: "The Press Proof" (بروفة الطباعة).** The public site is a printer's light table. The ground is a cool violet-grey table (#EFEDF3, never cream); on it lie white sheets of paper with 3px corners and the Paper shadow. The visitor's own calendar, drawn by the same component that prints it, is imposed on those sheets, framed by crop marks just outside their corners and captioned by a slug line of real spec facts. Working surfaces that stand for a job on the press (the plan-builder form, the "how it works" ticket) are also white paper with the Paper shadow but carry no crop marks; settings panels, lists and rows are flat white panels with a hairline and 8px corners.
 
 The signature is the **live proof**. On the home page from 1024px the plan builder runs in two columns: the steps and suggestions in the main column, and a sticky proof of one month page at the end side, rendered from the visitor's design and current draft. Adding an occasion turns the proof to that occasion's month and lands a registration mark on its day (600 ms). On phones the floating plan bar carries a small proof thumbnail of the same page.
 
@@ -361,22 +361,25 @@ Chips and option cards are white with Hairline, selected in Lavender Wash with a
 Header on the Light Table with a hairline below: the Kufi wordmark «رَزنامة» in purple, a hairline divider, «من ويفز», nav links with a 2px purple underline on the current page, the language toggle and the «ابدأ» action. Phones get a white bottom bar with stroke icons. The footer is a Table Edge colophon: Waves logo, service line, colour bar, privacy link, language toggle.
 
 ### Home hero (press sheet)
-One wide sheet: its head margin carries the Kufi H1 on the start side and the lead and body on the end side; its body imposes the real cover and the first busy month page side by side, untilted, with a dashed fold between them and a folio caption under each (phones impose the month alone); its foot margin carries the live counts and the CTA. The slug under the sheet reads «إهداء من ويفز · A4 · 210×297 مم · نزف 3 مم · علامات قص» with the colour bar at the end.
+One wide sheet: its head margin carries the Kufi H1 on the start side and the lead and body on the end side; its body imposes the real cover and the first busy month page side by side, untilted, with a dashed fold between them and a folio caption under each (phones impose the month alone at 0.24 scale and hide the body line); its foot margin carries the live counts and the CTA (on phones the CTA comes first, full width, so it clears the bottom bar in a 390×844 first viewport). Imposed pages are 0.38 scale on desktop (about 300px wide each). The slug under the sheet reads «إهداء من ويفز · A4 · 210×297 مم · نزف 3 مم · علامات قص» with the colour bar at the end.
 
 ### Plan builder and live proof (signature)
-The steps sit in one flat white panel, divided by hairlines, each titled by a 28px outlined number box and a Kufi title. Suggestions are one list in a white panel: each row shows the kind, the Kufi title, dates with a confirmed/estimated badge and the Hijri date, the reasons, and on the end side the add toggle above the fit meter; an added row turns Lavender Wash. The live proof is a 0.36-scale month page inside crop marks, with prev/next page buttons, a slug ("month · N this month · A4") and a one-line hint. The floating plan bar (white, 8px, Raised) shows the count and the calendar link, plus a 0.05-scale proof thumbnail below 1024px.
+The steps sit on one white sheet (Paper shadow, 3px, no crop marks), divided by hairlines, each titled by a 28px outlined number box and a Kufi title. Suggestions are one list in a white panel: each row shows the kind, the Kufi title, dates with a confirmed/estimated badge and the Hijri date, the reasons, and on the end side the add toggle above the fit score, set as a plain Kufi number (no bar); an added row turns Lavender Wash. The live proof is a 0.36-scale month page inside crop marks; before the visitor adds anything it shows the national occasions the hero previews, then switches to their draft. It has with prev/next page buttons, a slug ("month · N this month · A4") and a one-line hint. The floating plan bar (white, 8px, Raised) shows the count and the calendar link, plus a 0.05-scale proof thumbnail below 1024px.
+
+### How it works (job ticket)
+One white sheet with a Site Mist head strip carrying the Kufi title and the colour bar. Three stations (choose, refine, download) each marked by a purple registration target on a dashed run line (across on desktop, down the start edge on phones). No numbered boxes.
 
 ### Calendar
-The month strip and the month title sit on the table; the month grid is a sheet with crop marks and a slug (month · count · "n / 12"). Out-of-month and weekend cells are Site Mist; selected days Lavender Wash; today a Waves Blue ring; estimated pills dashed. The empty state is a blank proof sheet with a drawn empty month and one primary action. The day panel and custom form are dialogs.
+The month strip and the month title sit on the table; the month grid is a sheet with crop marks and a slug (month · count · "n / 12"). Out-of-month and weekend cells are Site Mist; selected days Lavender Wash; today a Waves Blue ring; estimated pills dashed. The empty state is a blank proof sheet with a drawn empty month and one primary action. The day panel and custom form are dialogs; the day panel shows its suggestions heading only while loading, on error, or when there are suggestions.
 
 ### Dialogs and the download docket
-A dialog is a sheet: white, 3px corners on desktop (8px top corners as a bottom sheet on phones), Paper shadow, laid in with the sheet motion over a 45% ink scrim. The download dialog adds a docket strip (Site Mist) with the colour bar and "A4 · A3" above its Kufi title.
+A dialog is a sheet: white, 3px corners on desktop (8px top corners as a bottom sheet on phones), Paper shadow, laid in with the sheet motion over a 45% ink scrim. Height is capped at 88dvh and the scroll body pads for the bottom safe area. The download dialog adds a docket strip (Site Mist) with the colour bar and "A4 · A3" above its Kufi title.
 
 ### Studio
-Settings in one flat white panel divided by hairlines; the preview stands on the table as a sheet with crop marks, the page chips below, and a slug "n / 13 · A4 عمودي · 210×297 مم".
+Settings in one flat white panel divided by hairlines (the route loads every face the font picker samples: Plex, Tajawal, Cairo, Readex, Noto Kufi); the preview stands on the table as a sheet with crop marks, the page chips below, and a slug "n / 13 · A4 عمودي · 210×297 مم".
 
 ### Download page (job ticket)
-A sheet with crop marks whose head strip carries the colour bar and "A4 · A3 · PDF"; inside, the status header, the progress and the three steps (preparing), the files list (ready), or the warning/danger alert and "request again" (expired, failed, not found).
+A sheet with crop marks whose head strip carries the colour bar and "A4 · A3 · PDF"; inside, the status header, the progress and the three steps (preparing), the files list (ready), or the warning/danger alert and "request again" (expired, failed); not found sets its message as a plain centred paragraph, with no box inside the sheet. Text links on the site are Waves Purple and underlined.
 
 ### Admin Panel
 The workbench turned inward, Arabic and RTL only, on the same tokens and faces as the site.

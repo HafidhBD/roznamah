@@ -134,7 +134,10 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     </div>
   );
 
-  const textLink = cx('rounded text-sm font-medium text-accent-ink underline-offset-4 hover:underline', focusRing);
+  const textLink = cx(
+    'rounded text-sm font-medium text-brand underline underline-offset-4 hover:text-brand-strong',
+    focusRing,
+  );
   const againButton = (
     <Link href={AGAIN_HREF} data-testid="download-again" className={cx(buttonClass('primary', 'lg'), 'w-full')}>
       {t(lang, 'dlp.again')}
@@ -156,7 +159,13 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
         icon,
         title,
       )}
-      <Alert tone={tone}>{t(lang, body)}</Alert>
+      {tone === 'info' ? (
+        <p role="alert" className="-mt-2 text-center text-[15px] leading-[1.8] text-muted">
+          {t(lang, body)}
+        </p>
+      ) : (
+        <Alert tone={tone}>{t(lang, body)}</Alert>
+      )}
       {againButton}
     </>
   );

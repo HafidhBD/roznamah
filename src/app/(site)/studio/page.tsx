@@ -1,4 +1,10 @@
 import type { Metadata } from 'next';
+// Every face the studio's font picker samples, loaded on this route so each sample shows in its own face.
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/tajawal/400.css';
+import '@fontsource/cairo/400.css';
+import '@fontsource/readex-pro/400.css';
+import '@fontsource/noto-kufi-arabic/400.css';
 import { and, asc, eq } from 'drizzle-orm';
 import { StudioPanel } from '@/components/studio/StudioPanel';
 import { db } from '@/db/client';

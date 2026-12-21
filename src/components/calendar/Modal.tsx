@@ -68,7 +68,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, docket, ch
         aria-label={title}
         tabIndex={-1}
         data-testid={testId}
-        className="rz-lay relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-lg bg-white shadow-paper outline-none sm:max-w-lg sm:rounded-[3px]"
+        className="rz-lay relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-lg bg-white shadow-paper outline-none sm:max-w-lg sm:rounded-[3px]"
       >
         {docket && (
           <div className="flex items-center justify-between gap-3 border-b border-line bg-bg-subtle px-5 py-2">
@@ -100,7 +100,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, docket, ch
             </svg>
           </button>
         </header>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">{children}</div>
       </div>
     </div>
   );

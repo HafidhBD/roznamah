@@ -56,10 +56,10 @@ export function HeroPreview({ snapshot, lang }: { snapshot: CalendarSnapshot; la
   return (
     <figure data-testid="hero-preview" className="m-0 flex justify-center">
       <figcaption className="sr-only">{t(lang, 'plan.hero.previewCaption')}</figcaption>
-      <div aria-hidden className="flex items-start justify-center select-none [--s:0.26] sm:[--s:0.3] lg:[--s:0.33]">
+      <div aria-hidden className="flex items-start justify-center select-none [--s:0.24] sm:[--s:0.3] lg:[--s:0.38]">
         <Page snapshot={snapshot} page={0} folio={t(lang, 'studio.preview.cover')} className="max-sm:hidden" />
         {/* the fold between the two imposed pages */}
-        <span className="mx-5 w-0 self-stretch border-s border-dashed border-line-strong max-sm:hidden lg:mx-8" />
+        <span className="mx-5 w-0 self-stretch border-s border-dashed border-line-strong max-sm:hidden lg:mx-12" />
         <Page snapshot={snapshot} page={monthIndex + 1} folio={monthYear(lang, month.year, month.month0)} delay={90} />
       </div>
     </figure>

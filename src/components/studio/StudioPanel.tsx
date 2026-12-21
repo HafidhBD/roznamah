@@ -428,7 +428,13 @@ export function StudioPanel({
         <Alert tone="info">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {t(lang, 'studio.empty')}
-            <Link href="/" className={cx('rounded font-semibold text-accent-ink hover:underline', focusRing)}>
+            <Link
+              href="/"
+              className={cx(
+                'rounded font-semibold text-brand underline underline-offset-4 hover:text-brand-strong',
+                focusRing,
+              )}
+            >
               {t(lang, 'studio.empty.cta')}
             </Link>
           </span>

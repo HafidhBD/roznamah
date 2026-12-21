@@ -116,17 +116,7 @@ export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) 
 
         <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:flex-none" data-testid="rec-fit">
           <span className="text-xs whitespace-nowrap text-muted">{t(lang, 'plan.score')}</span>
-          <span
-            className="h-1 min-w-10 flex-1 overflow-hidden rounded-full bg-line"
-            role="meter"
-            aria-label={t(lang, 'plan.score')}
-            aria-valuenow={rec.score}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <span className="block h-full rounded-full bg-brand" style={{ width: `${rec.score}%` }} />
-          </span>
-          <span data-testid="rec-score" className="tabular text-xs font-semibold text-ink">
+          <span data-testid="rec-score" className="tabular font-display text-sm font-bold text-ink">
             {rec.score}
           </span>
         </div>

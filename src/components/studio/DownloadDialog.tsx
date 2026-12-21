@@ -397,7 +397,11 @@ export function DownloadDialog({
           </Button>
           <p data-testid="download-notice" className="text-center text-xs leading-relaxed text-muted">
             {t(lang, 'dl.notice.before')}
-            <Link href="/privacy" target="_blank" className="font-medium text-accent-ink underline underline-offset-2">
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="font-medium text-brand underline underline-offset-2 hover:text-brand-strong"
+            >
               {t(lang, 'dl.notice.link')}
             </Link>
             {t(lang, 'dl.notice.after')}
