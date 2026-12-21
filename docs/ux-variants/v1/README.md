@@ -37,7 +37,11 @@ Your year as a typographic poster in Waves purple. Like an Arabic-Swiss poster, 
 Home, calendar (month, strip, list, day panel, custom form, empty state), studio, download dialog, download status page, privacy, header/footer/mobile nav, and every ui primitive. Only new i18n keys were added (ar + en). Alexandria comes from `@fontsource/alexandria`. `DESIGN.md` and `.impeccable/design.json` now describe this world.
 
 ### Screenshots
-`screenshots/` — Arabic unless named `-en`; desktop 1440 wide, mobile 390 wide, deviceScaleFactor 1, reduced motion. Provenance: every PNG is a Playwright capture of this branch's dev server (port 3101) with seeded demo data (government sector + health, "add all high-fit"); nothing is generated or retouched. Full-page captures show the fixed mobile bottom bar and the Next.js dev indicator where the viewport sat.
+`screenshots/` — Arabic unless named `-en`; desktop 1440 wide, mobile 390 wide, deviceScaleFactor 1, reduced motion. Provenance: every PNG is a Playwright capture of this branch's **production build** (`next build` + `next start -p 3101`), with seeded demo data where named (government sector + health, "add all high-fit"); nothing is generated or retouched. Full-page captures hide the fixed bars (mobile bottom nav, floating plan bar) so nothing is painted mid-document; the `*-viewport.png` and `plan-bar-*.png` captures show those bars in place.
 
-Required: `home-desktop.png`, `home-mobile.png`, `calendar-desktop.png`, `calendar-mobile.png`, `studio-desktop.png`, `studio-mobile.png`, `download-dialog-desktop.png`, `download-dialog-mobile.png`.
-Extra: `home-en-desktop.png`, `plan-desktop.png` / `plan-mobile.png` (filled plan, ranked index, plan bar), `calendar-empty-*.png`, `day-panel-*.png`, `dialog-errors-desktop.png`, `dialog-success-desktop.png`, `download-page-*.png` (preparing), `dl-notfound-desktop.png`, `privacy-desktop.png`.
+- Required: `home-desktop.png`, `home-mobile.png`, `calendar-desktop.png`, `calendar-mobile.png`, `studio-desktop.png`, `studio-mobile.png`, `download-dialog-desktop.png`, `download-dialog-mobile.png` (+ `download-dialog-mobile-end.png`, the dialog scrolled to its submit action and privacy link).
+- Fixed bars in place: `home-desktop-viewport.png`, `home-mobile-viewport.png`, `calendar-desktop-viewport.png`, `calendar-mobile-viewport.png`, `studio-desktop-viewport.png`, `studio-mobile-viewport.png`, `plan-bar-desktop.png`, `plan-bar-mobile.png`.
+- Plan builder with results: `plan-desktop.png`, `plan-mobile.png`.
+- Empty calendar (fresh visitor, no draft cookie, count 0): `calendar-empty-desktop.png`, `calendar-empty-mobile.png`.
+- States: `day-panel-desktop.png`, `day-panel-mobile.png`, `dialog-errors-desktop.png`, `download-page-desktop.png`, `download-page-mobile.png` (ready, with the rendered PDF), `dl-notfound-desktop.png`, `privacy-desktop.png`.
+- English: `home-en-desktop.png`, `home-en-mobile.png`, `plan-en-desktop.png`, `calendar-en-desktop.png`.

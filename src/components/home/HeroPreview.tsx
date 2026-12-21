@@ -40,15 +40,21 @@ export function HeroPreview({ snapshot, lang }: { snapshot: CalendarSnapshot; la
   return (
     <figure
       data-testid="hero-preview"
-      className="rz-enter-sheet relative m-0 flex justify-center [animation-delay:240ms] lg:w-[36rem] lg:justify-end lg:rtl:justify-start"
+      className="rz-enter-sheet relative m-0 flex justify-center [animation-delay:240ms] lg:w-[36rem] lg:justify-start"
     >
       <figcaption className="sr-only">{t(lang, 'plan.hero.previewCaption')}</figcaption>
+      {/* The wrapper takes the page's direction, so `end` is the outer side in Arabic and English alike;
+          the numeral inside is forced LTR so it always reads «12». */}
       <span
         aria-hidden
-        dir="ltr"
-        className="rz-outline-on-brand pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[340px] leading-none font-black tracking-[-0.05em] select-none lg:left-[-7rem] lg:translate-x-0 lg:text-[500px]"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center select-none lg:start-auto lg:end-[-10rem]"
       >
-        12
+        <span
+          dir="ltr"
+          className="rz-outline-on-brand block font-display text-[340px] leading-none font-black tracking-[-0.06em] lg:text-[440px]"
+        >
+          12
+        </span>
       </span>
       <div
         aria-hidden

@@ -88,7 +88,9 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
         </ul>
       )}
 
-      <h3 className="mb-2 font-label text-xs font-semibold text-ink">{t(lang, 'calendar.day.recommended')}</h3>
+      {(recs.status !== 'ready' || suggestions.length > 0) && (
+        <h3 className="mb-2 font-label text-xs font-semibold text-ink">{t(lang, 'calendar.day.recommended')}</h3>
+      )}
       {recs.status === 'loading' && <p className="mb-6 text-sm text-muted">{t(lang, 'calendar.day.loading')}</p>}
       {recs.status === 'error' && (
         <p className="mb-6 text-sm text-danger" data-testid="day-rec-error">
