@@ -54,3 +54,19 @@
 `screenshots/` (Arabic unless named English; desktop 1440, mobile 390; reduced motion; from a production build `next start`, except the two email-dependent captures noted below):
 `home-desktop.png` / `home-mobile.png` (a filled plan: the planner shows the visitor's year, results as month sections), `home-first-viewport-desktop.png` (fresh visitor, 1440×900), `home-english-desktop.png`, `calendar-desktop.png` / `calendar-mobile.png` (March 2027), `calendar-list-desktop.png`, `calendar-empty-desktop.png`, `day-panel-desktop.png`, `custom-form-errors.png`, `studio-desktop.png` / `studio-mobile.png`, `download-dialog-desktop.png` / `download-dialog-mobile.png`, `download-dialog-errors.png` (validation), `download-dialog-server-error.png` (production build without an email driver), `privacy-desktop.png`.
 `download-success-desktop.png` and `download-page-preparing.png` need the in-memory email outbox, which production refuses, so they come from `next dev` with the dev indicator hidden. Mobile full-page captures show the fixed bottom nav and plan bar mid-page (a full-page capture artefact).
+
+## المراجعة النهائية / Final review
+
+**بالعربية.** راجع مراجعٌ مستقلٌّ هذه النسخة مرتين (مراجعة كاملة ثم جولة تصحيح واحدة، وهي الحدّ في عمل غير مُشرَف عليه). الحكم الأخير: «تصحيح». حُلّت معظم الإصلاحات (أقسام الأشهر تطابق شريط السنة، اللوحة كاملة فوق الطيّة، لا نص عربي أصغر من 13px، الروابط بنفسجية، شريط صفحات الاستوديو). ما زال مفتوحًا:
+- على الجوال (390px) صفّ الاقتراح يضغط عمود العنوان فتلتف الكلمات كلمةً في كل سطر؛ يلزم نقل الدرجة والزر تحت العنوان دون `sm`.
+- بعض أقسام الأشهر (أغسطس، أكتوبر–ديسمبر) تظهر بعنوان وزرّ توسيع بلا أي مناسبة ظاهرة، ويوجد زرّا «عرض المزيد» للأمر نفسه.
+- التقويم يفتح على شهر يناير الفارغ (أُجّل لأنه يتطلب تعديل اختبار e2e).
+- ملاحظة: PRODUCT.md يسجّل أن ويفز اختارت سابقًا موقعًا تقليديًا بلا فكرة بصرية؛ هذه النسخة استكشاف مقصود طُلب الآن.
+
+**English.** An independent finish reviewer reviewed this version twice (a full review, then one correction round, the limit for an unattended run). Final disposition: **fix**. Most fixes are resolved: month sections match the ribbon, the whole planner sits above the fold, no Arabic text is below 13px, links are purple, and the studio pager is a ribbon. Still open:
+- At 390px a suggestion row crushes its title column, wrapping one word per line. Below `sm` the score and button should stack under the title.
+- Some month sections (August, October–December) show a heading and an expander with no visible occasion, and two "show more" controls do the same job.
+- The calendar opens on an empty January (deferred: it means editing an existing e2e test).
+- Note: PRODUCT.md records that Waves previously chose a conventional, no-concept site; this variant is a deliberate concept exploration requested now.
+
+Gates on this branch: typecheck ✓, unit tests 189/189 ✓, build ✓, e2e (home, plan, site-shell, shell, calendar, studio, studio-look) 44/44 ✓, download + journey 4/4 ✓ (run on their own).
