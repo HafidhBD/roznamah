@@ -3,7 +3,7 @@ import { cx, focusRing } from './cx';
 
 /** Shared look for <input>, <select> and <textarea>, without a width (for inline filter rows). */
 export const inputBase = cx(
-  'min-h-11 rounded-lg border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150',
+  'min-h-11 rounded-ctl border border-line-strong bg-surface px-3 text-base text-ink transition-colors duration-150',
   'placeholder:text-muted hover:border-[#c6bdd3] focus:border-brand',
   'aria-[invalid=true]:border-danger',
   focusRing,

@@ -102,23 +102,24 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
   };
 
   const navBtn = cx(
-    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
-    'hover:border-line-strong hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface',
+    'flex size-10 items-center justify-center rounded-ctl border border-line-strong bg-surface text-ink transition-colors duration-150',
+    'hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong',
     focusRing,
   );
 
   return (
     <div className="flex flex-col gap-6 pb-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
+      <header className="flex flex-wrap items-end justify-between gap-5 border-b border-line-strong pb-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-[34px] leading-tight font-bold text-ink md:text-[44px]">
             {t(lang, 'calendar.title')}
           </h1>
-          <p className="text-sm text-muted">
-            <span data-testid="calendar-count" className="tabular font-semibold text-ink">
+          <p className="max-w-xl text-[15px] leading-relaxed text-muted">
+            <span data-testid="calendar-count" className="tabular font-display font-semibold text-ink">
               {draft.count}
             </span>{' '}
             {t(lang, 'calendar.count')}
+            {!empty && <span className="max-sm:hidden">. {t(lang, 'proof.calendar.lead')}</span>}
           </p>
         </div>
         <Button data-testid="add-custom" onClick={() => openCustom()}>
@@ -140,9 +141,9 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
       {empty ? (
         <section
           data-testid="calendar-empty"
-          className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-16 text-center"
+          className="crop mx-auto flex w-full max-w-2xl flex-col items-center gap-4 border border-line bg-surface px-6 py-16 text-center md:py-20"
         >
-          <span aria-hidden className="flex size-14 items-center justify-center rounded-xl bg-brand-soft text-brand">
+          <span aria-hidden className="flex size-14 items-center justify-center rounded-card border border-ink text-ink">
             <svg
               viewBox="0 0 24 24"
               className="size-7"
@@ -189,7 +190,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
                 aria-label={t(lang, 'calendar.monthStrip')}
                 className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
               >
-                <ol className="flex min-w-max gap-1">
+                <ol className="grid min-w-max grid-cols-[repeat(12,minmax(4.25rem,1fr))] gap-px border border-line bg-line sm:min-w-0">
                   {months.map((m, i) => {
                     const on = i === index;
                     return (
@@ -200,17 +201,20 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
                           aria-current={on ? 'true' : undefined}
                           onClick={() => setIndex(i)}
                           className={cx(
-                            'flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-lg border px-2.5 text-xs transition-colors duration-150',
+                            'relative flex min-h-14 w-full flex-col items-center justify-center gap-1 px-2 text-xs transition-colors duration-150',
                             focusRing,
-                            on
-                              ? 'border-brand bg-brand-soft font-semibold text-brand'
-                              : 'border-transparent text-ink hover:bg-bg-subtle',
+                            '-outline-offset-2',
+                            on ? 'bg-ink font-semibold text-white' : 'bg-surface text-ink hover:bg-bg-subtle',
                           )}
                         >
                           <span>{monthLabel(lang, m.year, m.month0, 'short')}</span>
-                          <span className={cx('tabular text-[11px] font-normal', on ? 'text-brand' : 'text-muted')}>
-                            {counts.get(m.key) ?? 0}
+                          <span className="flex items-center gap-[3px]" aria-hidden>
+                            {Array.from({ length: Math.min(counts.get(m.key) ?? 0, 5) }, (_, k) => (
+                              <span key={k} className={cx('size-1 rounded-full', on ? 'bg-white' : 'bg-brand')} />
+                            ))}
+                            {!counts.get(m.key) && <span className={cx('h-px w-3', on ? 'bg-white/60' : 'bg-line-strong')} />}
                           </span>
+                          <span className="sr-only">{counts.get(m.key) ?? 0}</span>
                         </button>
                       </li>
                     );
@@ -222,7 +226,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
                 <h2
                   data-testid="month-title"
                   aria-live="polite"
-                  className="font-display text-xl font-semibold text-ink md:text-2xl"
+                  className="font-display text-2xl font-bold text-ink md:text-[28px]"
                 >
                   {monthLabel(lang, month.year, month.month0)}
                 </h2>

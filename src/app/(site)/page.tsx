@@ -11,7 +11,7 @@ import { HowItWorks } from '@/components/home/HowItWorks';
 import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
-import { buttonClass, Container } from '@/components/ui';
+import { buttonClass, Container, cx } from '@/components/ui';
 
 /** Waves brand colours, for the hero before the visitor has a design. */
 const WAVES_PALETTE = { primary: '#662D91', secondary: '#3399D6' };
@@ -78,49 +78,40 @@ export default async function Page() {
   const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
   const snapshot = assembleSnapshot(design, startMonth, previewViews, logoPath ? logoUrlFor(logoPath) : null);
 
-  const stats = [
-    { value: total, label: t(lang, 'plan.stat.occasions') },
-    { value: national, label: t(lang, 'plan.stat.national') },
-  ];
+  const statsLine = t(lang, 'proof.stats').replace('{total}', String(total)).replace('{national}', String(national));
 
   return (
-    <Container className="flex flex-col gap-16 md:gap-24">
-      <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
-        <div className="flex flex-col items-start gap-6">
-          <p data-testid="hero-eyebrow" className="-mb-2 text-[15px] font-semibold text-brand md:text-base">
+    <Container className="flex flex-col gap-20 md:gap-28">
+      <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14">
+        <div className="flex flex-col items-start gap-7">
+          <p data-testid="hero-eyebrow" className="flex items-center gap-2.5 text-[15px] font-medium text-brand">
+            <svg viewBox="0 0 20 20" aria-hidden className="size-4 text-accent">
+              <circle cx="10" cy="10" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M10 1.5v17M1.5 10h17" stroke="currentColor" strokeWidth="1.2" />
+            </svg>
             {t(lang, 'plan.hero.eyebrow')}
           </p>
-          <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
+          <h1 className="max-w-[14ch] font-display text-[44px] leading-[1.08] font-bold tracking-[-0.01em] text-ink sm:text-[56px] lg:text-[68px] lg:leading-[1.04]">
             {t(lang, 'plan.hero.title')}
           </h1>
-          <div className="flex max-w-xl flex-col gap-3">
-            <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
+          <div className="flex max-w-[34rem] flex-col gap-3">
+            <p data-testid="hero-lead" className="text-[18px] leading-relaxed font-medium text-ink md:text-[20px]">
               {t(lang, 'plan.hero.subtitle')}
             </p>
-            <p data-testid="hero-body" className="text-[15px] leading-relaxed text-muted md:text-[17px]">
+            <p data-testid="hero-body" className="text-[15px] leading-[1.8] text-muted md:text-[17px]">
               {t(lang, 'plan.hero.body')}
             </p>
           </div>
-          <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
-            {stats.map((s, i) => (
-              <span key={s.label} className="flex items-baseline gap-1.5">
-                {i > 0 && (
-                  <span aria-hidden className="me-1.5 text-line-strong">
-                    ·
-                  </span>
-                )}
-                <span className="font-semibold text-ink">{s.value}</span>
-                {s.label}
-              </span>
-            ))}
-          </p>
-          <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'md')}>
-            {t(lang, 'plan.hero.cta')}
-          </Link>
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Link href="#plan" data-testid="hero-cta" className={cx(buttonClass('primary', 'md'), 'min-h-12 px-7 text-base')}>
+              {t(lang, 'plan.hero.cta')}
+            </Link>
+            <p className="tabular max-w-[26rem] text-[13px] leading-relaxed text-muted">{statsLine}</p>
+          </div>
         </div>
         <HeroPreview snapshot={snapshot} lang={lang} />
       </section>
-      <div id="plan">
+      <div id="plan" className="scroll-mt-24">
         <PlanBuilder
           key={lang}
           lang={lang}

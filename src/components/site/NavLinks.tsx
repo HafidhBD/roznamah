@@ -19,10 +19,10 @@ export function NavLinks({ items, label }: { items: NavItem[]; label: string }) 
             data-testid={`nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'relative flex items-center rounded-md px-3 text-[15px] transition-colors duration-150',
+              'relative flex items-center rounded-tag px-3 text-[15px] transition-colors duration-150',
               focusRing,
               on
-                ? 'font-semibold text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand'
+                ? 'font-semibold text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:bg-ink'
                 : 'text-muted hover:text-ink',
             )}
           >

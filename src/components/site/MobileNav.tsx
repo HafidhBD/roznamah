@@ -29,7 +29,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line-strong/70 bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
     >
       {items.map((n) => {
         const on = isActive(pathname, n.href);
@@ -40,10 +40,10 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
             data-testid={`bottom-nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'flex flex-col items-center gap-1 py-2 text-xs transition-colors duration-150',
+              'flex flex-col items-center gap-1 pt-2 pb-1 text-xs transition-colors duration-150',
               focusRing,
               '-outline-offset-2',
-              on ? 'font-semibold text-brand' : 'text-muted hover:text-ink',
+              on ? 'font-semibold text-ink' : 'text-muted hover:text-ink',
             )}
           >
             <svg
@@ -59,6 +59,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
               {ICON[n.id]}
             </svg>
             {n.label}
+            <span aria-hidden className={cx('h-0.5 w-5', on ? 'bg-brand' : 'bg-transparent')} />
           </Link>
         );
       })}

@@ -28,6 +28,33 @@
   --danger-soft: #fdecea;
   --font-ui: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  /* Shape tokens. The admin panel keeps these defaults; the public site overrides them below. */
+  --r-tag: 0.375rem;
+  --r-ctl: 0.5rem;
+  --r-card: 0.75rem;
+  --r-panel: 1rem;
+}
+
+/*
+ * Public site, direction «بروفة / Press proof»: the site is a print-proof table. Pages sit on a cool
+ * lilac-grey mat; the work sits on white sheets with crop marks, because the product's output really
+ * is a print-ready sheet with 3mm bleed and crop marks. Ink is a purple-black drawn from the Waves
+ * purple; Waves blue is the printer's registration colour (today, progress, marks).
+ */
+[data-site] {
+  --bg: #ebe9ef;
+  --bg-subtle: #f5f4f7;
+  --surface: #ffffff;
+  --ink: #1d1428;
+  --ink-muted: #5a5266;
+  --line: #dcd8e3;
+  --line-strong: #c3bccf;
+  --brand-soft: #f1eaf7;
+  --mark: #8f86a0;
+  --r-tag: 2px;
+  --r-ctl: 3px;
+  --r-card: 4px;
+  --r-panel: 4px;
 }
 
 @theme inline {
@@ -51,6 +78,11 @@
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-ui);
   --font-display: var(--font-heading);
+  --color-mark: var(--mark);
+  --radius-tag: var(--r-tag);
+  --radius-ctl: var(--r-ctl);
+  --radius-card: var(--r-card);
+  --radius-panel: var(--r-panel);
   --shadow-raised: 0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06),
     0 12px 28px -8px rgb(26 21 35 / 0.14);
   --shadow-paper: 0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28);
@@ -111,4 +143,44 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   body:has([data-plan-bar]) [data-testid='site-footer'] {
     padding-bottom: 5rem;
   }
+}
+
+/*
+ * Crop marks: eight hairlines just outside a sheet's corners, as on a printer's proof. Purely
+ * decorative (pointer-events off) and kept within 12px so they never widen the page on phones.
+ */
+.crop {
+  position: relative;
+}
+.crop::before {
+  --o: 12px;
+  --l: 8px;
+  content: '';
+  position: absolute;
+  inset: calc(var(--o) * -1);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) 0 var(--o) / var(--l) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) var(--o) 0 / 1px var(--l) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% var(--o) / var(--l) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - var(--o)) 0 / 1px var(--l) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 calc(100% - var(--o)) / var(--l) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) var(--o) 100% / 1px var(--l) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% calc(100% - var(--o)) / var(--l) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - var(--o)) 100% / 1px var(--l) no-repeat;
+}
+
+/* One orchestrated moment: the hero's sheets are laid down on the mat, one after the other. */
+@keyframes rz-lay {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rz-lay {
+  animation: rz-lay 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

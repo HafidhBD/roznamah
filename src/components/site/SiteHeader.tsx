@@ -14,7 +14,7 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
         data-testid={testId}
         aria-label={t(lang, 'lang.toggleLabel')}
         className={cx(
-          'min-h-9 rounded-lg border border-line px-3 text-sm text-ink transition-colors duration-150 hover:border-line-strong hover:bg-bg-subtle',
+          'min-h-9 rounded-ctl border border-line-strong px-3 text-sm text-ink transition-colors duration-150 hover:border-ink hover:bg-surface',
           focusRing,
         )}
       >
@@ -26,14 +26,14 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
 
 export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-line-strong/70 bg-bg/90 backdrop-blur-md">
       <Container className="flex h-16 items-stretch justify-between gap-4">
         <div className="flex items-stretch gap-8">
           <div className="flex items-baseline gap-2 self-center">
             <Link
               href="/"
               data-testid="brand"
-              className={cx('rounded-md font-display text-[22px] font-bold leading-none text-brand', focusRing)}
+              className={cx('rounded-tag font-display text-[22px] font-bold leading-none text-ink', focusRing)}
             >
               {t(lang, 'brand.name')}
             </Link>

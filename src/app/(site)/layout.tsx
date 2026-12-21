@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import '@fontsource/ibm-plex-sans-arabic/400.css';
 import '@fontsource/ibm-plex-sans-arabic/600.css';
 import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/readex-pro/300.css';
 import '@fontsource/readex-pro/600.css';
 import '@fontsource/readex-pro/700.css';
 import '../globals.css';
@@ -39,7 +40,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   }));
 
   return (
-    <html lang={lang} dir={dir} data-scroll-behavior="smooth">
+    <html lang={lang} dir={dir} data-scroll-behavior="smooth" data-site="">
       <body className="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader lang={lang} items={items} />
         <main className="flex-1 py-8 md:py-12">{children}</main>

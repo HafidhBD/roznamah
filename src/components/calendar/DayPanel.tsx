@@ -50,11 +50,11 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
 
       <h3 className="mb-2 text-xs font-semibold text-muted">{t(lang, 'calendar.day.added')}</h3>
       {items.length === 0 ? (
-        <p className="mb-6 rounded-lg bg-bg-subtle px-3 py-3 text-sm text-muted" data-testid="day-none">
+        <p className="mb-6 rounded-card bg-bg-subtle px-3 py-3 text-sm text-muted" data-testid="day-none">
           {t(lang, 'calendar.day.none')}
         </p>
       ) : (
-        <ul className="mb-6 flex flex-col divide-y divide-line rounded-xl border border-line">
+        <ul className="mb-6 flex flex-col divide-y divide-line rounded-card border border-line">
           {items.map((it) => (
             <li
               key={`${it.event.id}-${it.occ.start}`}
@@ -96,7 +96,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
             <li
               key={r.eventId}
               data-testid="day-rec"
-              className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong py-2 ps-3 pe-2"
+              className="flex items-center gap-3 rounded-card border border-dashed border-line-strong py-2 ps-3 pe-2"
             >
               <Dot color={r.color ?? 'var(--brand)'} />
               <span className="min-w-0 flex-1 text-sm font-semibold break-words text-ink">

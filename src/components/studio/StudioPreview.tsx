@@ -40,9 +40,9 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
     const el = box.current;
     if (!el) return;
     const fit = () => {
-      const byWidth = el.clientWidth / wPx;
+      const byWidth = (el.clientWidth - 24) / wPx; // minus the padding that leaves room for crop marks
       const wide = window.matchMedia('(min-width: 1024px)').matches;
-      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 290) / hPx) : Infinity;
+      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 330) / hPx) : Infinity;
       setScale(Math.min(byWidth, byHeight, 1.2));
     };
     fit();
@@ -70,8 +70,8 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
   };
 
   const navBtn = cx(
-    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
-    'hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40',
+    'flex size-10 items-center justify-center rounded-ctl border border-line-strong bg-surface text-ink transition-colors duration-150',
+    'hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong',
     focusRing,
   );
 
@@ -113,17 +113,19 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
         </button>
       </div>
 
-      <div ref={box} className="w-full">
+      <div ref={box} className="w-full px-3 py-3">
         <div
           data-testid="preview"
-          className="relative mx-auto overflow-hidden rounded-[3px] bg-white shadow-paper ring-1 ring-black/5"
+          className="crop mx-auto bg-white shadow-[0_1px_0_rgb(29_20_40/0.06),0_18px_40px_-20px_rgb(29_20_40/0.5)]"
           style={{ width: wPx * scale, height: hPx * scale, visibility: scale ? 'visible' : 'hidden' }}
         >
-          <div
-            className="absolute left-0 top-0"
-            style={{ width: wPx, transform: `scale(${scale})`, transformOrigin: '0 0' }}
-          >
-            <CalendarDocument data={snapshot} format={format} mode="preview" pages={[index]} />
+          <div className="absolute inset-0 overflow-hidden">
+            <div
+              className="absolute left-0 top-0"
+              style={{ width: wPx, transform: `scale(${scale})`, transformOrigin: '0 0' }}
+            >
+              <CalendarDocument data={snapshot} format={format} mode="preview" pages={[index]} />
+            </div>
           </div>
         </div>
       </div>
@@ -140,10 +142,10 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
             aria-current={i === index ? 'page' : undefined}
             onClick={() => setIndex(i)}
             className={cx(
-              'min-h-8 shrink-0 rounded-lg border px-3 text-xs transition-colors duration-150',
+              'min-h-8 shrink-0 rounded-ctl border px-3 text-xs transition-colors duration-150',
               focusRing,
               i === index
-                ? 'border-brand bg-brand-soft font-semibold text-brand'
+                ? 'border-ink bg-ink font-semibold text-white'
                 : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
             )}
           >

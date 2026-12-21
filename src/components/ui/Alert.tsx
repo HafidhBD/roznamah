@@ -21,7 +21,7 @@ export function Alert({ tone = 'danger', children, onDismiss, dismissLabel = '×
     <div
       role="alert"
       data-testid={testId}
-      className={cx('flex items-start gap-3 rounded-lg border px-4 py-3 text-sm', TONE[tone], className)}
+      className={cx('flex items-start gap-3 rounded-ctl border px-4 py-3 text-sm', TONE[tone], className)}
     >
       <div className="min-w-0 flex-1 leading-relaxed">{children}</div>
       {onDismiss && (
@@ -29,7 +29,7 @@ export function Alert({ tone = 'danger', children, onDismiss, dismissLabel = '×
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel}
-          className={cx('-m-1 rounded-md p-1 opacity-70 hover:opacity-100', focusRing)}
+          className={cx('-m-1 rounded-tag p-1 opacity-70 hover:opacity-100', focusRing)}
         >
           <svg viewBox="0 0 16 16" aria-hidden className="size-4">
             <path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

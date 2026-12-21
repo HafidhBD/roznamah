@@ -83,9 +83,9 @@ function FormatOption({
   return (
     <label
       className={cx(
-        'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors duration-150',
+        'flex cursor-pointer items-start gap-3 rounded-card border p-3.5 transition-colors duration-150',
         'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
-        checked ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-line-strong hover:bg-bg-subtle',
+        checked ? 'border-ink bg-surface shadow-[inset_0_0_0_1px_var(--ink)]' : 'border-line bg-surface hover:border-line-strong hover:bg-bg-subtle',
       )}
     >
       <input
@@ -237,7 +237,7 @@ export function DownloadDialog({
         testId="download-dialog"
       >
         <div data-testid="download-success" role="status" className="flex flex-col items-center gap-4 py-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
+          <span className="flex size-14 items-center justify-center rounded-card border border-success text-success">
             <svg viewBox="0 0 24 24" className="size-8" aria-hidden>
               <path
                 d="M3 7.5 12 13l9-5.5M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z"
@@ -252,7 +252,7 @@ export function DownloadDialog({
           <p
             dir="ltr"
             data-testid="download-success-email"
-            className="max-w-full rounded-lg bg-bg-subtle px-3 py-1.5 font-mono text-sm break-all text-ink ring-1 ring-line"
+            className="max-w-full rounded-ctl bg-bg-subtle px-3 py-1.5 text-sm font-medium break-all text-ink ring-1 ring-line"
           >
             {sentTo}
           </p>

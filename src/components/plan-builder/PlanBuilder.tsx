@@ -109,16 +109,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   const hasHigh = (recs ?? []).some((r) => r.band === 'high');
 
   const step = (n: number, title: string, hint: string, children: React.ReactNode) => (
-    <fieldset className="flex flex-col gap-4 py-7 first:pt-0">
+    <fieldset className="flex flex-col gap-4 py-8 first:pt-0 last:pb-0">
       <legend className="contents">
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span
             aria-hidden
-            className="tabular flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand"
+            className="tabular flex size-7 shrink-0 items-center justify-center rounded-tag border border-ink font-display text-sm font-semibold text-ink"
           >
             {n}
           </span>
-          <span className="font-display text-lg font-semibold text-ink">{title}</span>
+          <span className="font-display text-lg font-semibold text-ink md:text-xl">{title}</span>
           {hint && <span className="text-sm text-muted">{hint}</span>}
         </span>
       </legend>
@@ -141,45 +141,74 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
     </div>
   );
 
+  const comma = lang === 'ar' ? '، ' : ', ';
+  const labelOf = (group: keyof Taxonomy, key: string) => taxonomy[group].find((o) => o.key === key)?.label ?? key;
+  const summary = (group: 'field' | 'audience' | 'use', selKey: 'fields' | 'audiences' | 'uses') => {
+    const list = sel[selKey];
+    if (!list.length) return <span className="text-muted">{t(lang, 'proof.ticket.none')}</span>;
+    if (list.length <= 2) return list.map((k) => labelOf(group, k)).join(comma);
+    return t(lang, 'proof.ticket.count').replace('{n}', String(list.length));
+  };
+  const ticketRows: { label: string; value: React.ReactNode }[] = [
+    {
+      label: t(lang, 'proof.ticket.sector'),
+      value: sel.sector ? labelOf('sector', sel.sector) : <span className="text-muted">{t(lang, 'proof.ticket.none')}</span>,
+    },
+    { label: t(lang, 'proof.ticket.fields'), value: summary('field', 'fields') },
+    { label: t(lang, 'proof.ticket.audiences'), value: summary('audience', 'audiences') },
+    { label: t(lang, 'proof.ticket.uses'), value: summary('use', 'uses') },
+  ];
+
   return (
     <>
-      <section className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-raised md:p-8">
-        <div className="flex flex-col divide-y divide-line">
-          {step(
-            1,
-            t(lang, 'plan.step.sector'),
-            '',
-            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-              {taxonomy.sector.map((o) => (
-                <ChoiceChip
-                  key={o.key}
-                  id={o.key}
-                  testId={`sector-${o.key}`}
-                  variant="card"
-                  label={o.label}
-                  selected={sel.sector === o.key}
-                  onToggle={() => change({ ...sel, sector: sel.sector === o.key ? null : o.key }, startMonth)}
-                />
-              ))}
-            </div>,
-          )}
-          {step(2, t(lang, 'plan.step.field'), t(lang, 'plan.hint.multi'), chips('field', 'fields'))}
-          {step(
-            3,
-            t(lang, 'plan.step.audience'),
-            `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
-            chips('audience', 'audiences'),
-          )}
-          {step(
-            4,
-            t(lang, 'plan.step.use'),
-            `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
-            chips('use', 'uses'),
-          )}
+      <section className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+        <div className="crop border border-line bg-surface px-5 py-8 md:px-9 md:py-10">
+          <div className="flex flex-col divide-y divide-line">
+            {step(
+              1,
+              t(lang, 'plan.step.sector'),
+              '',
+              <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
+                {taxonomy.sector.map((o) => (
+                  <ChoiceChip
+                    key={o.key}
+                    id={o.key}
+                    testId={`sector-${o.key}`}
+                    variant="card"
+                    label={o.label}
+                    selected={sel.sector === o.key}
+                    onToggle={() => change({ ...sel, sector: sel.sector === o.key ? null : o.key }, startMonth)}
+                  />
+                ))}
+              </div>,
+            )}
+            {step(2, t(lang, 'plan.step.field'), t(lang, 'plan.hint.multi'), chips('field', 'fields'))}
+            {step(
+              3,
+              t(lang, 'plan.step.audience'),
+              `${t(lang, 'plan.hint.multi')}${comma}${t(lang, 'plan.hint.optional')}`,
+              chips('audience', 'audiences'),
+            )}
+            {step(
+              4,
+              t(lang, 'plan.step.use'),
+              `${t(lang, 'plan.hint.multi')}${comma}${t(lang, 'plan.hint.optional')}`,
+              chips('use', 'uses'),
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-line pt-7 sm:flex-row sm:items-end sm:justify-between">
-          <Field id="start-month" label={t(lang, 'plan.startMonth')} className="sm:w-72">
+        <aside className="flex flex-col gap-6 border border-ink bg-surface p-5 md:p-6 lg:sticky lg:top-24">
+          <h2 className="hidden font-display text-base font-semibold text-ink lg:block">{t(lang, 'proof.ticket.title')}</h2>
+          <dl className="-mt-2 hidden flex-col lg:flex divide-y divide-dashed divide-line-strong text-sm">
+            {ticketRows.map((r) => (
+              <div key={r.label} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="shrink-0 text-muted">{r.label}</dt>
+                <dd className="m-0 min-w-0 text-end font-medium text-ink">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Field id="start-month" label={t(lang, 'plan.startMonth')}>
             <select
               id="start-month"
               data-testid="start-month"
@@ -194,10 +223,13 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
               ))}
             </select>
           </Field>
-          <Button data-testid="recommend-btn" onClick={recommend} loading={loading} className="sm:min-w-56">
-            {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
-          </Button>
-        </div>
+          <div className="flex flex-col gap-3">
+            <Button data-testid="recommend-btn" onClick={recommend} loading={loading} className="min-h-12 w-full text-base">
+              {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
+            </Button>
+            <p className="text-xs leading-relaxed text-muted">{t(lang, 'proof.ticket.hint')}</p>
+          </div>
+        </aside>
       </section>
 
       {failed && (
@@ -207,14 +239,17 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
       )}
 
       {recs && (
-        <section className="mt-12" aria-live="polite" data-testid="results">
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="flex flex-wrap items-baseline gap-x-2 font-display text-2xl font-semibold text-ink">
-              {t(lang, 'plan.results.title')}
-              <span className="tabular font-sans text-sm font-normal text-muted">
-                {recs.length} {t(lang, 'plan.results.count')}
-              </span>
-            </h2>
+        <section className="mt-16 scroll-mt-24" aria-live="polite" data-testid="results">
+          <div className="mb-8 flex flex-col gap-4 border-b border-line-strong pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-2">
+              <h2 className="flex flex-wrap items-baseline gap-x-3 font-display text-2xl font-bold text-ink md:text-[32px]">
+                {t(lang, 'plan.results.title')}
+                <span className="tabular font-sans text-sm font-normal text-muted">
+                  {recs.length} {t(lang, 'plan.results.count')}
+                </span>
+              </h2>
+              <p className="max-w-xl text-[15px] leading-relaxed text-muted">{t(lang, 'proof.results.lead')}</p>
+            </div>
             <Button
               variant="secondary"
               data-testid="add-high"
@@ -225,9 +260,11 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
             </Button>
           </div>
           {recs.length === 0 ? (
-            <p className="text-muted">{t(lang, 'plan.results.empty')}</p>
+            <p className="border border-dashed border-line-strong bg-surface px-5 py-8 text-center text-muted">
+              {t(lang, 'plan.results.empty')}
+            </p>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-3">
               {recs.slice(0, visible).map((r) => (
                 <RecommendationCard
                   key={r.eventId}
@@ -259,15 +296,19 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
         {draft.count > 0 && (
           <div
             data-plan-bar
-            className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-2xl border border-line bg-surface py-2 ps-5 pe-2 shadow-raised"
+            className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-card bg-ink py-2 ps-5 pe-2 text-white shadow-[0_18px_40px_-16px_rgb(29_20_40/0.6)]"
           >
-            <p className="text-sm text-ink" data-testid="plan-bar">
-              <span data-testid="plan-count" className="tabular font-semibold text-brand">
+            <p className="text-sm text-white/85" data-testid="plan-bar">
+              <span data-testid="plan-count" className="tabular font-display text-base font-semibold text-white">
                 {draft.count}
               </span>{' '}
               {t(lang, 'plan.bar.suffix')}
             </p>
-            <Link href="/calendar" data-testid="plan-bar-link" className={cx(buttonClass('primary', 'sm'), 'shrink-0')}>
+            <Link
+              href="/calendar"
+              data-testid="plan-bar-link"
+              className={cx(buttonClass('primary', 'sm'), 'shrink-0 bg-white! text-ink! hover:bg-brand-soft! focus-visible:outline-white!')}
+            >
               {t(lang, 'plan.bar.open')}
             </Link>
           </div>

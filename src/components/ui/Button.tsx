@@ -10,8 +10,8 @@ const VARIANT: Record<ButtonVariant, string> = {
   ghost: 'text-brand hover:bg-brand-soft',
 };
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-9 rounded-lg px-3.5 text-sm',
-  md: 'min-h-11 rounded-lg px-5 text-[15px]',
+  sm: 'min-h-9 rounded-ctl px-3.5 text-sm',
+  md: 'min-h-11 rounded-ctl px-5 text-[15px]',
 };
 
 /** Classes for a button-looking element (e.g. a next/link `<Link>`). */

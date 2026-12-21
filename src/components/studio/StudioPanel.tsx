@@ -90,8 +90,11 @@ function useDesignSaver() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 px-5 py-6">
-      <h2 className="font-display text-[15px] font-semibold text-ink">{title}</h2>
+    <section className="flex flex-col gap-4 px-5 py-6 md:px-6">
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <span aria-hidden className="h-3.5 w-[3px] bg-brand" />
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -133,7 +136,7 @@ function ColorField({
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-ink">{label}</span>
-      <div className="flex items-center gap-2 rounded-lg border border-line-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+      <div className="flex items-center gap-2 rounded-ctl border border-line-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
         <input
           type="color"
           aria-label={label}
@@ -281,6 +284,29 @@ function TemplateThumb({
   );
 }
 
+/**
+ * The printer's colour bar: the customer's two colours, each in solid and three tints, as a press
+ * operator would check them along the edge of a proof.
+ */
+function ColorBar({ label, colors }: { label: string; colors: string[] }) {
+  return (
+    <div className="mx-auto flex w-full max-w-[560px] items-center gap-3">
+      <span className="shrink-0 text-xs text-muted">{label}</span>
+      <div aria-hidden className="flex h-4 flex-1 border border-line-strong">
+        {colors.flatMap((c, i) =>
+          [100, 70, 40, 15].map((p) => (
+            <span
+              key={`${i}-${p}`}
+              className="flex-1"
+              style={{ background: `color-mix(in srgb, ${c} ${p}%, white)` }}
+            />
+          )),
+        )}
+      </div>
+    </div>
+  );
+}
+
 const TEMPLATE_TEXT: Record<TemplateKey, { name: MessageKey; desc: MessageKey }> = {
   photo: { name: 'studio.template.photo', desc: 'studio.template.photo.desc' },
   modern: { name: 'studio.template.modern', desc: 'studio.template.modern.desc' },
@@ -363,12 +389,12 @@ export function StudioPanel({
 
   return (
     <div className="flex flex-col gap-6 pb-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
+      <header className="flex flex-wrap items-end justify-between gap-5 border-b border-line-strong pb-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-[34px] leading-tight font-bold text-ink md:text-[44px]">
             {t(lang, 'studio.title')}
           </h1>
-          <p className="text-sm text-muted">{t(lang, 'studio.subtitle')}</p>
+          <p className="text-[15px] text-muted">{t(lang, 'studio.subtitle')}</p>
         </div>
         <div className="flex items-center gap-4">
           <span
@@ -380,7 +406,12 @@ export function StudioPanel({
             <span aria-hidden className={cx('size-2 rounded-full', saveDot[saver.state])} />
             {t(lang, saveLabel[saver.state])}
           </span>
-          <Button data-testid="download" aria-haspopup="dialog" onClick={() => setDownloadOpen(true)}>
+          <Button
+            data-testid="download"
+            aria-haspopup="dialog"
+            onClick={() => setDownloadOpen(true)}
+            className="min-h-12 px-6 text-base"
+          >
             <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
               <path
                 d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
@@ -421,7 +452,7 @@ export function StudioPanel({
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-8">
-        <aside className="order-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:order-1">
+        <aside className="order-2 divide-y divide-line border border-line bg-surface lg:order-1">
           <Section title={t(lang, 'studio.section.identity')}>
             <Field label={t(lang, 'studio.orgNameAr')}>
               <input
@@ -444,8 +475,8 @@ export function StudioPanel({
               />
             </Field>
             <Labeled label={t(lang, 'studio.logo')}>
-              <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-bg-subtle p-3">
-                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-line">
+              <div className="flex items-center gap-3 rounded-card border border-dashed border-line-strong bg-bg-subtle p-3">
+                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-ctl bg-white ring-1 ring-line">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -470,7 +501,7 @@ export function StudioPanel({
                   <div className="flex flex-wrap items-center gap-2">
                     <label
                       className={cx(
-                        'inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
+                        'inline-flex min-h-9 cursor-pointer items-center rounded-ctl border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-ink',
                         'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand',
                       )}
                     >
@@ -512,7 +543,7 @@ export function StudioPanel({
 
           <Section title={t(lang, 'studio.section.colors')}>
             {palette.length > 0 && (
-              <div className="flex flex-col gap-3 rounded-xl bg-bg-subtle p-3 ring-1 ring-line">
+              <div className="flex flex-col gap-3 rounded-card bg-bg-subtle p-3 ring-1 ring-line">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-ink">{t(lang, 'studio.palette')}</span>
                   <div className="flex items-center gap-1 text-xs">
@@ -525,7 +556,7 @@ export function StudioPanel({
                         aria-pressed={paletteTarget === target}
                         onClick={() => setPaletteTarget(target)}
                         className={cx(
-                          'min-h-7 rounded-md px-2 font-medium transition-colors duration-150',
+                          'min-h-7 rounded-tag px-2 font-medium transition-colors duration-150',
                           focusRing,
                           paletteTarget === target
                             ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(26_21_35/0.12)]'
@@ -717,14 +748,18 @@ export function StudioPanel({
                 />
               )}
             </div>
-            <p className="rounded-lg bg-bg-subtle px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-line">
+            <p className="rounded-card bg-bg-subtle px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-line">
               {t(lang, 'studio.stampNote')}
             </p>
           </Section>
         </aside>
 
-        <div className="order-1 min-w-0 rounded-2xl border border-line bg-bg-subtle p-4 sm:p-6 lg:sticky lg:top-[88px] lg:order-2">
+        <div className="order-1 flex min-w-0 flex-col gap-5 px-1 sm:px-4 lg:sticky lg:top-[88px] lg:order-2">
           <StudioPreview lang={lang} snapshot={snapshot} />
+          <ColorBar
+            label={t(lang, 'proof.studio.colorBar')}
+            colors={[design.primary, design.secondary]}
+          />
         </div>
       </div>
     </div>

@@ -40,18 +40,40 @@ const Plus = () => (
   </svg>
 );
 
+function dayAndMonth(iso: string, lang: Lang) {
+  const locale = lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB';
+  const d = parse(iso);
+  return {
+    day: d.getUTCDate(),
+    month: new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'short' }).format(d),
+  };
+}
+
+/**
+ * One suggestion as a proof-list row: the date set large at the start (the thing a planner scans
+ * for), the occasion and why it was suggested in the middle, the fit and the add action at the end.
+ */
 export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) {
   const title = lang === 'en' ? rec.titleEn : rec.titleAr;
+  const first = rec.occurrences[0];
+  const dm = first ? dayAndMonth(first.start, lang) : null;
   return (
     <article
       data-testid="rec-card"
       className={cx(
-        'flex flex-col gap-4 rounded-xl border p-5 transition-colors duration-150',
-        added ? 'border-transparent bg-brand-soft' : 'border-line bg-surface',
+        'grid grid-cols-[64px_minmax(0,1fr)] gap-x-4 gap-y-4 border border-s-[3px] bg-surface p-4 transition-colors duration-150 sm:grid-cols-[76px_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5',
+        added ? 'border-line border-s-brand bg-[color-mix(in_srgb,var(--brand-soft)_55%,white)]' : 'border-line',
       )}
     >
-      <header className="flex items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      {dm && (
+        <div aria-hidden className="flex flex-col items-center justify-start border-e border-line pe-4 text-center sm:pe-6">
+          <span className="tabular font-display text-[30px] leading-none font-bold text-ink sm:text-[34px]">{dm.day}</span>
+          <span className="mt-1.5 text-xs font-medium text-muted">{dm.month}</span>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-col gap-1">
           <span data-testid="rec-kind" className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <span
               aria-hidden
@@ -60,8 +82,39 @@ export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) 
             />
             {t(lang, `doc.kind.${rec.kind}` as MessageKey)}
           </span>
-          <h3 className="font-display text-[17px] leading-snug font-semibold text-ink">{title}</h3>
+          <h3 className="font-display text-[17px] leading-snug font-semibold text-ink md:text-lg">{title}</h3>
         </div>
+
+        <ul className="flex flex-col gap-1.5">
+          {rec.occurrences.map((o) => {
+            const range = o.end !== o.start;
+            return (
+              <li key={o.start} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="text-sm font-medium text-ink">
+                  {formatGregorian(o.start, lang)}
+                  {range ? ` – ${formatGregorian(o.end, lang)}` : ''}
+                </span>
+                <span className="text-[13px] text-muted">
+                  {t(lang, 'plan.hijri')}: {formatHijri(parse(o.start), lang)}
+                </span>
+                <Badge testId="rec-status" tone={o.status === 'confirmed' ? 'success' : 'warning'}>
+                  {t(lang, o.status === 'confirmed' ? 'plan.status.confirmed' : 'plan.status.estimated')}
+                </Badge>
+              </li>
+            );
+          })}
+        </ul>
+
+        <ul data-testid="rec-reasons" className="flex flex-wrap gap-1.5">
+          {rec.reasons.map((r) => (
+            <li key={r.ar} className="rounded-tag border border-line bg-bg-subtle px-2 py-0.5 text-xs text-muted">
+              {lang === 'en' ? r.en : r.ar}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="col-span-2 flex items-center justify-between gap-4 border-t border-dashed border-line-strong pt-3 sm:col-span-1 sm:w-40 sm:flex-col sm:items-stretch sm:justify-start sm:border-t-0 sm:border-s sm:ps-6 sm:pt-0">
         <button
           type="button"
           data-testid="rec-toggle"
@@ -69,58 +122,29 @@ export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) 
           disabled={busy}
           onClick={onToggle}
           title={added ? t(lang, 'plan.remove') : undefined}
-          className={cx(buttonClass(added ? 'ghost' : 'secondary', 'sm'), 'shrink-0')}
+          className={cx(buttonClass(added ? 'ghost' : 'secondary', 'sm'), 'order-2 shrink-0 sm:order-1')}
         >
           {added ? <Check /> : <Plus />}
           {t(lang, added ? 'plan.added' : 'plan.add')}
         </button>
-      </header>
-
-      <ul className="flex flex-col gap-2">
-        {rec.occurrences.map((o) => {
-          const range = o.end !== o.start;
-          return (
-            <li key={o.start} className="flex flex-col gap-0.5">
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="text-[15px] font-semibold text-ink">
-                  {formatGregorian(o.start, lang)}
-                  {range ? ` – ${formatGregorian(o.end, lang)}` : ''}
-                </span>
-                <Badge testId="rec-status" tone={o.status === 'confirmed' ? 'success' : 'warning'}>
-                  {t(lang, o.status === 'confirmed' ? 'plan.status.confirmed' : 'plan.status.estimated')}
-                </Badge>
-              </span>
-              <span className="text-[13px] text-muted">
-                {t(lang, 'plan.hijri')}: {formatHijri(parse(o.start), lang)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      <ul data-testid="rec-reasons" className="flex flex-wrap gap-1.5">
-        {rec.reasons.map((r) => (
-          <li key={r.ar} className="rounded-md bg-bg-subtle px-2 py-0.5 text-xs text-muted ring-1 ring-line">
-            {lang === 'en' ? r.en : r.ar}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-auto flex items-center gap-3" data-testid="rec-fit">
-        <span className="text-xs text-muted">{t(lang, 'plan.score')}</span>
-        <span
-          className="h-1 flex-1 overflow-hidden rounded-full bg-line"
-          role="meter"
-          aria-label={t(lang, 'plan.score')}
-          aria-valuenow={rec.score}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <span className="block h-full rounded-full bg-brand" style={{ width: `${rec.score}%` }} />
-        </span>
-        <span data-testid="rec-score" className="tabular text-xs font-semibold text-ink">
-          {rec.score}
-        </span>
+        <div className="order-1 flex min-w-0 flex-1 flex-col gap-1.5 sm:order-2 sm:flex-none" data-testid="rec-fit">
+          <span className="flex items-baseline justify-between gap-2 text-xs text-muted">
+            {t(lang, 'plan.score')}
+            <span data-testid="rec-score" className="tabular font-display text-sm font-semibold text-ink">
+              {rec.score}
+            </span>
+          </span>
+          <span
+            className="block h-1 overflow-hidden bg-line"
+            role="meter"
+            aria-label={t(lang, 'plan.score')}
+            aria-valuenow={rec.score}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span className="block h-full bg-brand" style={{ width: `${rec.score}%` }} />
+          </span>
+        </div>
       </div>
     </article>
   );
