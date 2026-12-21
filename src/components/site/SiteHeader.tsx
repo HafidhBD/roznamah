@@ -42,7 +42,7 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
               <YearMark className="h-8 w-7 shrink-0" />
               {t(lang, 'brand.name')}
             </Link>
-            <span className="self-end pb-1 text-xs text-muted">{t(lang, 'brand.byWaves')}</span>
+            <span className="self-end pb-1 text-[13px] text-muted">{t(lang, 'brand.byWaves')}</span>
           </div>
           <NavLinks items={items} label={t(lang, 'nav.primary')} />
         </div>

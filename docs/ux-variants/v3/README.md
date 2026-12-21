@@ -15,6 +15,16 @@
 
 **ما الذي تغيّر:** الرأس والتذييل وشريط التنقل السفلي، الرئيسية (البطل، لوحة السنة، منشئ الخطة بعمودين، النتائج حسب الشهر، بطاقات الاقتراح، الشريط العائم مع كبسولة أشهر السنة، «كيف يعمل» كخط زمني)، التقويم (شريط السنة، تسمية الأشهر الهجرية، خلايا بتاريخ مزدوج، اليوم بالأزرق، القائمة، نافذة اليوم، نموذج المناسبة الخاصة، الحالة الفارغة)، الاستوديو، نافذة التحميل، صفحة التحميل، ومكوّنات الواجهة الأساسية. خط Rubik مضاف عبر `@fontsource/rubik`. استعلام قراءة جديد `listCatalogueEventViews` (وطني + ديني) دون أي تغيير على قاعدة البيانات.
 
+**جولة التصحيح بعد المراجعة المستقلة**
+- النتائج: كل شهر فيه اقتراحات له قسمه، ورقم القسم يساوي عدد نقاط الشهر في شريط السنة. الترقيم يبقى بالدرجة (12 ثم 12)، والاقتراحات المخفية في شهر تظهر كسطر «اعرض N أخرى في هذا الشهر» داخل القسم نفسه، و«عرض المزيد» ينقل العرض إلى أول اقتراح جديد.
+- الاقتراحات صارت صفوفًا في قائمة الشهر (لا شبكة بطاقات): التاريخ مرة واحدة بالتدوين المزدوج، النوع مرة واحدة، والدرجة رقمًا فقط.
+- لوحة السنة: حقل أيام الشهر تحت عنوانه مباشرة، وثلاث مناسبات على الأكثر لكل عمود، وكل الأعمدة تنتهي فوق حدّ الشاشة الأولى (1440×900). مفتاح اللوحة بنقاط محايدة يشرح الممتلئ والمفرّغ فقط.
+- لا نص عربي أصغر من 13px (الأرقام المجدولة وحدها 12px).
+- عنوان «مناسبات مقترحة لم تُضف بعد» في نافذة اليوم يظهر فقط عند وجود اقتراحات.
+- الروابط بالبنفسجي؛ الأزرق للتعبئة فقط.
+- شريط صفحات المعاينة في الاستوديو صار كبسولة من 13 جزءًا بنقاط الأيام، بلغة شريط السنة نفسها.
+- لم يتغيّر: التقويم ما زال يفتح على أول شهر في الفترة (تغييره يتطلب تعديل اختبار e2e).
+
 ## English
 
 **Idea.** The whole year at a glance is the interface. Instead of a single-month mock-up hero and a flat grid of suggestions sorted by score with no sense of time, a twelve-month wall planner is the hero, the navigation spine and the shape of the results.
@@ -30,5 +40,17 @@
 
 **What changed:** header, footer, mobile bottom nav; home (hero, Year Planner, two-column plan builder, month-grouped results, recommendation cards, floating plan bar with a year capsule, How it works as a timeline); calendar (Year Ribbon, Hijri month labels, dual-date cells, blue today, list view, day panel, custom occasion form, empty state); studio; download dialog; download page; ui primitives. Rubik added via `@fontsource/rubik`. A new read query `listCatalogueEventViews` (national + religious) in `src/lib/draft.ts`; no schema change.
 
+**Fix round after the independent review**
+- Results: every month with suggestions has its section, and its count equals the month's ribbon count. Paging stays in score order (12, then 12 more); a month's unrevealed suggestions show as a «Show N more this month» row inside its own section, and «Show more» scrolls the first newly revealed row into view.
+- Suggestions are rows of their month's list, not a card grid: the date once in dual-date notation, the kind once, the score as a number only.
+- Year Planner: the month's day field sits directly under its header, at most three occasions per column, all twelve columns end above the 1440×900 fold; the legend uses neutral dots to explain filled against hollow only.
+- No Arabic text below 13px (only tabular figures at 12px).
+- The day panel's «suggested, not yet added» heading appears only when there are suggestions.
+- Links are purple; blue is fill-only.
+- The studio's page pager is now a 13-segment capsule with day dots, in the Year Ribbon's vocabulary.
+- Unchanged: the calendar still opens on the span's first month (changing it would mean editing an e2e test).
+
 ## Screenshots
-`screenshots/`: `home-desktop.png` / `home-mobile.png` (a filled plan: planner shows the visitor's year, results grouped by month), `home-first-viewport-desktop.png` (fresh visitor), `home-english-desktop.png`, `calendar-desktop.png` / `calendar-mobile.png` (March 2027), `calendar-list-desktop.png`, `calendar-empty-desktop.png`, `day-panel-desktop.png`, `studio-desktop.png` / `studio-mobile.png`, `download-dialog-desktop.png` / `download-dialog-mobile.png`, `download-dialog-errors.png`, `download-success-desktop.png`, `download-page-preparing.png`. All captured from the dev server with reduced motion, Arabic unless named English. Mobile full-page captures show the fixed bottom nav and plan bar mid-page (a full-page capture artefact).
+`screenshots/` (Arabic unless named English; desktop 1440, mobile 390; reduced motion; from a production build `next start`, except the two email-dependent captures noted below):
+`home-desktop.png` / `home-mobile.png` (a filled plan: the planner shows the visitor's year, results as month sections), `home-first-viewport-desktop.png` (fresh visitor, 1440×900), `home-english-desktop.png`, `calendar-desktop.png` / `calendar-mobile.png` (March 2027), `calendar-list-desktop.png`, `calendar-empty-desktop.png`, `day-panel-desktop.png`, `custom-form-errors.png`, `studio-desktop.png` / `studio-mobile.png`, `download-dialog-desktop.png` / `download-dialog-mobile.png`, `download-dialog-errors.png` (validation), `download-dialog-server-error.png` (production build without an email driver), `privacy-desktop.png`.
+`download-success-desktop.png` and `download-page-preparing.png` need the in-memory email outbox, which production refuses, so they come from `next dev` with the dev indicator hidden. Mobile full-page captures show the fixed bottom nav and plan bar mid-page (a full-page capture artefact).

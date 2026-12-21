@@ -36,7 +36,7 @@ export function HeroPreview({ snapshot, lang }: { snapshot: CalendarSnapshot; la
       <figcaption className="sr-only">{t(lang, 'plan.hero.previewCaption')}</figcaption>
       <div
         aria-hidden
-        className="relative h-[calc(1122.5px*var(--s)*1.16)] w-[calc(793.7px*var(--s)*1.62)] select-none [--s:0.252] lg:[--s:0.27]"
+        className="relative h-[calc(1122.5px*var(--s)*1.16)] w-[calc(793.7px*var(--s)*1.62)] select-none [--s:0.252] lg:[--s:0.235]"
       >
         <Sheet snapshot={snapshot} page={0} className="start-0 top-0 shadow-raised" />
         <Sheet

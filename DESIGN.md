@@ -204,7 +204,7 @@ White ground and surface, Aubergine Ink `#1a1523`, Dusk Muted `#5e5670`, Hairlin
 Success, warning and danger pairs as before; warning marks estimated Hijri dates in badges.
 
 ### Named Rules
-**The Mark, Not Text Rule.** Waves Blue is a fill or ring, never a text color. Links use Link Blue `#1f6fa8`.
+**The Mark, Not Text Rule.** Waves Blue is a fill or ring, never a text color. On the site, links are Waves Purple and underlined; Link Blue `#1f6fa8` survives only in the email palette constant.
 
 **The Own-Colour Dot Rule.** An occasion is marked by a dot in its own catalogue colour. A confirmed date is a filled dot; an estimated (unannounced Hijri) date is a hollow ring of the same colour. The same grammar runs through the planner, the ribbon (filled = in your calendar, hollow = suggested), cards, the month grid and lists.
 
@@ -228,6 +228,8 @@ Hero h1 44 → 56 → 58–62px; page h1 34–40px; section h2 28–34px; month 
 
 ## Layout
 One 80rem (max-w-7xl) column with 16/24px gutters for every public page, so the planner's twelve columns have room (≈97px each at 1440). Home: hero row (copy start, compact paper preview end), then the full-width Year Planner inside the first desktop viewport; then the plan builder as a two-column block (sticky heading start, form panel end); results; How it works; footer. Calendar and studio keep the header edge (h1 aligns with the brand).
+
+Minimum text size: Arabic labels are 13px or larger; only digit-only tabular figures (Hijri days, counters) go down to 12px.
 
 Breakpoints: the planner is 12 columns from `lg`; below it, a 3×4 (4×3 from `sm`) grid of mini months with a detail panel. The Year Ribbon is 12-up from `md`, 6×2 below; it is sticky under the header on the plan results from `md` only.
 
@@ -268,16 +270,18 @@ Segmented: a Lavender capsule; the checked segment is a white pill with purple s
 Header: the mark + Rubik wordmark (one link) and «من ويفز», a Lavender nav capsule whose current page is a white pill with purple text, a pill language toggle, a small primary «ابدأ». Phones: a solid white bottom bar; the current item's icon sits in a Lavender pill. Footer: a Lavender plane with the Waves logo, the tagline in Rubik, the service line, privacy link and language toggle.
 
 ### Year Planner (home)
-Twelve Lavender month columns (empty months at 55% lavender), each: month name (Rubik), Hijri months beneath, up to five white entry tiles (DualDate sm, own-colour dot, three-line title), «+N أخرى», and a 7-column field of day points at the foot (occasion days in their colour, today blue). Shows the visitor's own plan once it holds anything, else the national and religious occasions of the span. Phones: mini months (name, count, dots) as toggle buttons; the chosen month's occasions are read out below with DualDate md.
+Twelve Lavender month columns (empty months at 55% lavender), each: month name (Rubik), Hijri months beneath (13px, two lines reserved so every column aligns), then the month's days as a 7-column field of points directly under the header (occasion days in their colour, today blue; so an empty month still reads as a month), then up to three white entry tiles (DualDate sm, own-colour dot, two-line title) and «+N أخرى». All twelve columns end above the 900px fold at 1440 wide. The legend uses neutral dots: it explains filled (confirmed) against hollow (estimated); colour belongs to each occasion. Shows the visitor's own plan once it holds anything, else the national and religious occasions of the span. Phones: mini months (name, count, dots) as toggle buttons; the chosen month's occasions are read out below with DualDate md.
 
 ### Year Ribbon (signature)
-A 12-segment Lavender capsule. Each segment: short month name and a stack of up to six 6px dots (filled = in the calendar, hollow = suggested), «+N» beyond. On plan results, picking a segment reveals that month's suggestions (past the current page if needed) and scrolls to its group; on the calendar the segments are the month strip (`strip-YYYY-MM`) and switch the month, or scroll to the month in list view. Current segment: solid purple with white dots.
+A 12-segment Lavender capsule. Each segment: short month name and a stack of up to six 6px dots (filled = in the calendar, hollow = suggested), «+N» beyond. On plan results, picking a segment opens that month's section in full and scrolls to it; on the calendar the segments are the month strip (`strip-YYYY-MM`) and switch the month, or scroll to the month in list view. Current segment: solid purple with white dots. The studio's page pager uses the same vocabulary: one white capsule of 13 segments (cover + 12 months), each month with dots for the days holding occasions, the current page solid purple.
 
 ### Plan Builder
 Two columns on desktop: the section heading and line (sticky) on the start side; a 16px-corner panel with four numbered steps (numbers in Lavender circles) and a Lavender footer band holding the start month and the primary «اقترح المناسبات».
 
-### Recommendation Card
-A row: a Lavender date block (DualDate lg + short month) at the start; kind (own-colour dot), title, Gregorian date with confirmed/estimated badge and the Hijri line, reason pills, then the fit meter and the add toggle. Added: Lavender card, white date block, solid purple «مضافة». Results are grouped under month headings (month + year, Hijri range, count pill).
+### Recommendation Row
+Suggestions are rows of their month's list (one 16px-corner bordered list per month, Hairline dividers), not a card grid. A row: the date once in dual-date notation (DualDate lg + short month, divided by a Hairline, no tile), then the title, one meta line (kind with its own-colour dot, the confirmed/estimated badge, the Hijri month and year; a range or second occurrence added there), reason pills (reasons that only restate the kind are dropped), then the fit score as a Rubik purple number with its label, and the add toggle. Added rows turn Lavender with a solid purple «مضافة».
+
+Each month section's count pill counts every suggestion in that month, exactly as its ribbon segment does. Paging stays in score order (12 at a time, best first); a month's unrevealed suggestions show as a «اعرض N أخرى في هذا الشهر» row inside its section, which opens the month in place. «عرض المزيد» reveals the next 12 by score and scrolls the first newly revealed row into view.
 
 ### Floating Plan Bar
 A white pill with the Float shadow: the count in Rubik purple, a 12-cell capsule where months holding occasions fill Waves Blue, and «عرض التقويم».
@@ -285,11 +289,14 @@ A white pill with the Float shadow: the count in Rubik purple, a 12-cell capsule
 ### Month Grid
 16px-corner frame; Lavender weekday row; each day shows the numeral (Rubik) with its Hijri day beneath; today is a blue filled circle; selected is Lavender with a 2px purple inset; weekends Mist; blank cells carry a faint lavender hatch (site only, never in print). Occasion pills are Lavender capsules with an own-colour dot; estimated ones are dashed on white. Phones show dots instead of pills.
 
+### Day Panel
+The «suggested, not yet added» heading appears only when there are suggestions for that day.
+
 ### Dialogs
 Centered 24px-corner card from `sm`, a bottom sheet with 28px top corners on phones; Float shadow; a Lavender round close button; Rubik title; the day panel's Hijri date sits in a Lavender capsule.
 
 ### Paper Preview
-Real calendar pages rendered by the print component and scaled with a fixed transform: the hero shows a compact cover and month page (≈0.27 scale on desktop); the studio shows one page at a time in a Lavender frame with round prev/next buttons and pill page chips (the current one solid purple; the row fades at its end).
+Real calendar pages rendered by the print component and scaled with a fixed transform: the hero shows a compact cover and month page (≈0.27 scale on desktop); the studio shows one page at a time in a Lavender frame with round prev/next buttons and the 13-segment page capsule described under Year Ribbon (the row fades at its end when it scrolls).
 
 ### Badges and Alerts
 Badges are pills; alerts are 14px-corner tinted boxes with a round dismiss.
@@ -332,6 +339,7 @@ The visitor's calendar, rendered for A4 and previewed on site. Two templates sha
 - **Do** keep new tokens under `.yp`; let shared primitives read radii from variables with admin fallbacks.
 - **Do** use Rubik for headings and numerals, Plex Sans Arabic for every control and paragraph.
 - **Do** set counts, scores and dates in tabular Western digits.
+- **Do** colour links Waves Purple (underlined); blue is fill-only (today, progress).
 - **Do** build direction with logical properties and mirror physical motion in RTL.
 - **Do** show the real calendar, rendered by the print component, wherever the product is being shown.
 - **Do** use the shared focus ring (2px Waves Purple, 2px offset; inset inside grids and bars) on every interactive element.
@@ -339,7 +347,7 @@ The visitor's calendar, rendered for A4 and previewed on site. Two templates sha
 - **Do** size print grids to the month's weeks and fit occasions to the cell line budget.
 
 ### Don't:
-- **Don't** set text in Waves Blue; use Link Blue for links.
+- **Don't** set text in Waves Blue or Link Blue on the site; links are purple.
 - **Don't** sort suggestions into a flat score grid with no sense of time.
 - **Don't** put eyebrow labels above headings; the Waves gift line sits beside the hero action as a signature.
 - **Don't** use shadows on in-flow cards; only floating bars, dialogs and paper.

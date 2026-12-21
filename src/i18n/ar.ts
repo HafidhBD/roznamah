@@ -413,4 +413,5 @@ export const ar = {
   'plan.ribbon.suggested': 'مقترحة',
   'plan.ribbon.added': 'في تقويمك',
   'plan.bar.months': 'الأشهر التي فيها مناسبات في تقويمك',
+  'plan.month.more': 'اعرض {n} أخرى في هذا الشهر',
 } as const;

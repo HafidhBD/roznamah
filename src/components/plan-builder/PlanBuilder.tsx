@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, buttonClass, cx, Field, inputClass } from '@/components/ui';
+import { Alert, Button, buttonClass, cx, Field, focusRing, inputClass } from '@/components/ui';
 import { t, type Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
@@ -91,6 +91,7 @@ export function PlanBuilder({ lang, taxonomy, months: monthsOptions, initial }: 
       if (!res.ok) throw new Error(String(res.status));
       setRecs((await res.json()).items);
       setVisible(PAGE_SIZE);
+      setOpen(new Set());
     } catch {
       setFailed(true);
     } finally {
@@ -113,10 +114,18 @@ export function PlanBuilder({ lang, taxonomy, months: monthsOptions, initial }: 
   // The year the suggestions are laid along, and each suggestion's month in it.
   const months = useMemo(() => yearMonths(startMonth, lang), [startMonth, lang]);
   const monthOf = (r: Recommendation) => r.occurrences[0]?.start.slice(0, 7) ?? '';
-  const shown = (recs ?? []).slice(0, visible);
+  // Paging stays in score order (the best suggestions first), but every month with suggestions has its
+  // section, its badge counts all of them (as the ribbon does), and a month can be opened in place.
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const all = recs ?? [];
   const groups = months
-    .map((m) => ({ month: m, items: shown.filter((r) => monthOf(r) === m.key) }))
-    .filter((g) => g.items.length > 0);
+    .map((m) => {
+      const inMonth = all.filter((r) => monthOf(r) === m.key);
+      const items = inMonth.filter((r) => open.has(m.key) || all.indexOf(r) < visible);
+      return { month: m, total: inMonth.length, items, hidden: inMonth.length - items.length };
+    })
+    .filter((g) => g.total > 0);
+  const openMonth = (key: string) => setOpen((o) => new Set(o).add(key));
   const ribbon = months.map((m) => {
     const inMonth = (recs ?? []).filter((r) => monthOf(r) === m.key);
     const added = inMonth.filter((r) => draft.has(r.eventId)).length;
@@ -133,17 +142,24 @@ export function PlanBuilder({ lang, taxonomy, months: monthsOptions, initial }: 
   // Picking a month on the ribbon reveals its suggestions (past the current page if needed) and scrolls there.
   const [jump, setJump] = useState<string | null>(null);
   const pickMonth = (key: string) => {
-    const all = recs ?? [];
-    const last = all.reduce((acc, r, i) => (monthOf(r) === key ? i : acc), -1);
-    if (last < 0) return;
-    if (last >= visible) setVisible(Math.ceil((last + 1) / PAGE_SIZE) * PAGE_SIZE);
-    setJump(key);
+    if (!all.some((r) => monthOf(r) === key)) return;
+    openMonth(key);
+    setJump(`rec-month-${key}`);
+  };
+  // "Show more" reveals the next suggestions by score; the first one it reveals (in year order) is
+  // brought into view, so nothing appears silently in a month above the button.
+  const showMore = () => {
+    const next = all.slice(visible, visible + PAGE_SIZE).filter((r) => !open.has(monthOf(r)));
+    const first = months.flatMap((m) => next.filter((r) => monthOf(r) === m.key))[0];
+    setVisible((v) => v + PAGE_SIZE);
+    if (first) setJump(`rec-${first.eventId}`);
   };
   useEffect(() => {
     if (!jump) return;
-    document.getElementById(`rec-month-${jump}`)?.scrollIntoView({ block: 'start' });
+    const el = document.getElementById(jump);
+    el?.scrollIntoView({ block: jump.startsWith('rec-month-') ? 'start' : 'center' });
     setJump(null);
-  }, [jump, visible]);
+  }, [jump, visible, open]);
 
   const step = (n: number, title: string, hint: string, children: React.ReactNode) => (
     <fieldset className="flex flex-col gap-4 py-7 first:pt-0">
@@ -285,7 +301,7 @@ export function PlanBuilder({ lang, taxonomy, months: monthsOptions, initial }: 
             <>
               <div className="z-10 bg-surface py-2 md:sticky md:top-16">
                 <YearRibbon label={t(lang, 'plan.ribbon.label')} months={ribbon} onPick={pickMonth} />
-                <p className="mt-2 flex items-center justify-end gap-4 text-xs text-muted">
+                <p className="mt-2 flex items-center justify-end gap-4 text-[13px] text-muted">
                   <span className="flex items-center gap-1.5">
                     <span aria-hidden className="size-[7px] rounded-full bg-brand" />
                     {t(lang, 'plan.ribbon.added')}
@@ -297,14 +313,14 @@ export function PlanBuilder({ lang, taxonomy, months: monthsOptions, initial }: 
                 </p>
               </div>
               <div className="flex flex-col gap-10">
-                {groups.map(({ month, items }) => (
+                {groups.map(({ month, items, total, hidden }) => (
                   <section
                     key={month.key}
                     id={`rec-month-${month.key}`}
                     aria-labelledby={`rec-month-${month.key}-title`}
-                    className="flex scroll-mt-48 flex-col gap-4"
+                    className="flex scroll-mt-48 flex-col gap-3"
                   >
-                    <header className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-line pb-3">
+                    <header className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                       <h3
                         id={`rec-month-${month.key}-title`}
                         className="font-display text-xl font-semibold text-ink md:text-[22px]"
@@ -312,30 +328,53 @@ export function PlanBuilder({ lang, taxonomy, months: monthsOptions, initial }: 
                         {month.long} {month.year}
                       </h3>
                       <span className="text-sm text-muted">{month.hijri}</span>
-                      <span className="tabular rounded-full bg-lav px-2.5 py-0.5 text-xs font-semibold text-brand">
-                        {items.length}
+                      <span className="tabular rounded-full bg-lav px-2.5 py-0.5 text-[13px] font-semibold text-brand">
+                        {total}
                       </span>
                     </header>
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
                       {items.map((r) => (
-                        <RecommendationCard
-                          key={r.eventId}
-                          rec={r}
-                          lang={lang}
-                          added={draft.has(r.eventId)}
-                          busy={draft.isBusy(r.eventId)}
-                          onToggle={() => (draft.has(r.eventId) ? draft.remove(r.eventId) : draft.add([r.eventId]))}
-                        />
+                        <li key={r.eventId} id={`rec-${r.eventId}`} className="scroll-mt-48">
+                          <RecommendationCard
+                            rec={r}
+                            lang={lang}
+                            added={draft.has(r.eventId)}
+                            busy={draft.isBusy(r.eventId)}
+                            onToggle={() =>
+                              draft.has(r.eventId) ? draft.remove(r.eventId) : draft.add([r.eventId])
+                            }
+                          />
+                        </li>
                       ))}
-                    </div>
+                      {hidden > 0 && (
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => openMonth(month.key)}
+                            className={cx(
+                              'flex min-h-12 w-full items-center justify-center gap-2 bg-lav/50 px-4 text-[15px] font-semibold text-brand transition-colors duration-200 hover:bg-lav',
+                              focusRing,
+                              '-outline-offset-2',
+                            )}
+                          >
+                            <span aria-hidden className="flex gap-[3px]">
+                              {Array.from({ length: Math.min(hidden, 6) }, (_, i) => (
+                                <span key={i} className="size-[6px] rounded-full shadow-[inset_0_0_0_1.4px_var(--brand)]" />
+                              ))}
+                            </span>
+                            {t(lang, 'plan.month.more').replace('{n}', String(hidden))}
+                          </button>
+                        </li>
+                      )}
+                    </ul>
                   </section>
                 ))}
               </div>
             </>
           )}
-          {recs.length > visible && (
+          {all.some((r, i) => i >= visible && !open.has(monthOf(r))) && (
             <div className="mt-2 flex justify-center">
-              <Button variant="secondary" data-testid="show-more" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+              <Button variant="secondary" data-testid="show-more" onClick={showMore}>
                 {t(lang, 'plan.showMore')}
               </Button>
             </div>

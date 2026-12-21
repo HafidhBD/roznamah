@@ -94,10 +94,10 @@ export default async function Page() {
   ];
 
   return (
-    <Container className="flex flex-col gap-16 md:gap-24">
-      <div className="flex flex-col gap-10 lg:gap-8">
+    <Container className="-mt-2 flex flex-col gap-16 md:-mt-6 md:gap-24">
+      <div className="flex flex-col gap-10 lg:gap-6">
         <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
-          <div className="flex flex-col items-start gap-5">
+          <div className="flex flex-col items-start gap-4">
             <h1 className="max-w-[16ch] font-display text-[44px] leading-[1.08] font-bold text-ink md:text-[56px] lg:max-w-none lg:text-[58px] xl:text-[62px]">
               {t(lang, 'plan.hero.title')}
             </h1>

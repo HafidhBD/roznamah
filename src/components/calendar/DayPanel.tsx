@@ -68,7 +68,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold break-words text-ink">{it.event.title}</span>
                 {it.occ.status === 'estimated' && (
-                  <span className="text-xs text-warning">{t(lang, 'plan.status.estimated')}</span>
+                  <span className="text-[13px] text-warning">{t(lang, 'plan.status.estimated')}</span>
                 )}
               </span>
               <Button
@@ -86,12 +86,14 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
         </ul>
       )}
 
-      <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t(lang, 'calendar.day.recommended')}</h3>
       {recs.status === 'loading' && <p className="mb-6 text-sm text-muted">{t(lang, 'calendar.day.loading')}</p>}
       {recs.status === 'error' && (
         <p className="mb-6 text-sm text-danger" data-testid="day-rec-error">
           {t(lang, 'calendar.day.recError')}
         </p>
+      )}
+      {recs.status === 'ready' && suggestions.length > 0 && (
+        <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t(lang, 'calendar.day.recommended')}</h3>
       )}
       {recs.status === 'ready' && suggestions.length > 0 && (
         <ul className="mb-6 flex flex-col gap-2" data-testid="day-recs">

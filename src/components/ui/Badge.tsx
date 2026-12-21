@@ -24,7 +24,7 @@ export function Badge({
   return (
     <span
       data-testid={testId}
-      className={cx('inline-flex items-center rounded-[var(--r-control,0.375rem)] px-2 py-0.5 text-xs font-semibold', TONE[tone], className)}
+      className={cx('inline-flex items-center rounded-[var(--r-control,0.375rem)] px-2 py-0.5 text-[length:var(--badge-fs,0.75rem)] font-semibold', TONE[tone], className)}
     >
       {children}
     </span>

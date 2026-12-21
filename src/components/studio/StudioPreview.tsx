@@ -130,26 +130,37 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
 
       <nav
         aria-label={t(lang, 'studio.preview.pages')}
-        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-2rem),transparent)]"
+        className="-mx-1 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-1.5rem),transparent)]"
       >
-        {Array.from({ length: PAGES }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            data-testid={`preview-page-${i}`}
-            aria-current={i === index ? 'page' : undefined}
-            onClick={() => setIndex(i)}
-            className={cx(
-              'min-h-8 shrink-0 rounded-full border px-3.5 text-xs transition-colors duration-200',
-              focusRing,
-              i === index
-                ? 'border-brand bg-brand font-semibold text-white'
-                : 'border-transparent bg-surface text-[#5a4a6b] hover:border-[#cdb9de] hover:text-ink',
-            )}
-          >
-            {short(i)}
-          </button>
-        ))}
+        <ol className="flex min-w-max gap-0.5 rounded-full bg-surface p-1 pe-7 xl:grid xl:min-w-0 xl:grid-cols-13">
+          {Array.from({ length: PAGES }, (_, i) => {
+            const on = i === index;
+            // Days holding occasions this month, drawn as the ribbon's dots (the cover has none).
+            const busy = i === 0 ? 0 : Object.keys(snapshot.months[i - 1].events).length;
+            return (
+              <li key={i} className="min-w-0">
+                <button
+                  type="button"
+                  data-testid={`preview-page-${i}`}
+                  aria-current={on ? 'page' : undefined}
+                  onClick={() => setIndex(i)}
+                  className={cx(
+                    'flex min-h-11 w-full min-w-12 flex-col items-center justify-center gap-1 rounded-full px-2.5 text-[13px] leading-none transition-colors duration-200',
+                    focusRing,
+                    on ? 'bg-brand font-semibold text-white' : 'text-[#5a4a6b] hover:bg-lav hover:text-ink',
+                  )}
+                >
+                  {short(i)}
+                  <span aria-hidden className="flex h-1.5 gap-[3px]">
+                    {Array.from({ length: Math.min(busy, 4) }, (_, d) => (
+                      <span key={d} className={cx('size-1.5 rounded-full', on ? 'bg-white' : 'bg-brand')} />
+                    ))}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </nav>
     </div>
   );

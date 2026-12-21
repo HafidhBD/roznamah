@@ -28,7 +28,7 @@ export function Pill({ item, className = '' }: { item: CalendarItem; className?:
       data-status={item.occ.status}
       title={item.event.title}
       className={cx(
-        'flex min-w-0 items-center gap-1.5 rounded-full border px-2 py-[3px] text-start text-[11.5px] leading-tight font-medium text-ink',
+        'flex min-w-0 items-center gap-1.5 rounded-full border px-2 py-[3px] text-start text-[13px] leading-tight font-medium text-ink',
         estimated ? 'border-dashed border-[#b9a6cc] bg-surface' : 'border-transparent bg-lav',
         className,
       )}
@@ -52,7 +52,7 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
         className="grid grid-cols-7 border-b border-line bg-lav"
       >
         {dows.map((dow) => (
-          <div key={dow} className="py-2.5 text-center text-xs font-semibold text-[#5a4a6b]">
+          <div key={dow} className="py-2.5 text-center text-[13px] font-semibold text-[#5a4a6b]">
             <span className="sm:hidden">{weekdayLabel(lang, dow, 'short')}</span>
             <span className="hidden sm:inline">{weekdayLabel(lang, dow, 'long')}</span>
           </div>
@@ -107,14 +107,14 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                   >
                     {day}
                   </span>
-                  <span className="text-[10px] leading-none text-muted sm:text-[11px]">{hijriDay}</span>
+                  <span className="text-[12px] leading-none text-muted">{hijriDay}</span>
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   {dayItems.slice(0, MAX_PILLS).map((it) => (
                     <Pill key={`${it.event.id}-${it.occ.start}`} item={it} className="max-sm:hidden" />
                   ))}
                   {dayItems.length > MAX_PILLS && (
-                    <span className="px-1 text-[11px] font-semibold text-brand max-sm:hidden">
+                    <span className="px-1 text-[13px] font-semibold text-brand max-sm:hidden">
                       +{dayItems.length - MAX_PILLS} {t(lang, 'calendar.more')}
                     </span>
                   )}

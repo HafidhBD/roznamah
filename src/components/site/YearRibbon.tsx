@@ -61,7 +61,7 @@ export function YearRibbon({
                     : 'text-ink hover:bg-surface',
                 )}
               >
-                <span className="flex items-center gap-1 text-[13px] leading-none font-semibold">
+                <span className="flex items-center gap-1 text-[14px] leading-none font-semibold">
                   {m.short}
                   {m.key === todayKey && (
                     <span aria-hidden className="size-1.5 rounded-full bg-today ring-2 ring-today/30" />
@@ -90,7 +90,7 @@ export function YearRibbon({
                     })
                   )}
                   {total > MAX_DOTS && (
-                    <span className={cx('tabular text-[10px] leading-none font-semibold', on ? 'text-white' : 'text-brand')}>
+                    <span className={cx('tabular text-[12px] leading-none font-semibold', on ? 'text-white' : 'text-brand')}>
                       +{total - MAX_DOTS}
                     </span>
                   )}

@@ -31,7 +31,7 @@ export function DualDate({
       >
         {day}
       </span>
-      <span className={cx('text-muted', size === 'lg' ? 'text-xs' : 'text-[10.5px]')}>{hijriDay}</span>
+      <span className={cx('text-muted', size === 'lg' ? 'text-[13px]' : 'text-[12px]')}>{hijriDay}</span>
     </span>
   );
 }

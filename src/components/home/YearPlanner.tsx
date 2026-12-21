@@ -16,7 +16,7 @@ type Labels = {
   more: string;
 };
 
-const MAX_ENTRIES = 5;
+const MAX_ENTRIES = 3;
 
 /** The month's days as a 7-column field of points; an occasion's day takes its colour, today is blue. */
 function MiniMonth({ month, today }: { month: PlannerMonth; today: string }) {
@@ -24,7 +24,7 @@ function MiniMonth({ month, today }: { month: PlannerMonth; today: string }) {
   for (const e of month.entries) if (!marked.has(e.day)) marked.set(e.day, e.color);
   const todayDay = today.slice(0, 7) === month.key ? Number(today.slice(8)) : 0;
   return (
-    <span aria-hidden className="mt-auto grid grid-cols-7 gap-[3px] px-1 pt-1">
+    <span aria-hidden className="grid grid-cols-7 gap-[3px] px-1">
       {Array.from({ length: month.lead }, (_, i) => (
         <span key={`b${i}`} />
       ))}
@@ -60,7 +60,7 @@ export function YearPlanner({ months, today, labels }: { months: PlannerMonth[];
   return (
     <section data-testid="year-planner" aria-labelledby="planner-title" className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <div className="flex max-w-3xl flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <h2 id="planner-title" className="font-display text-[22px] leading-snug font-semibold text-ink md:text-2xl">
             {labels.title}
           </h2>
@@ -68,11 +68,11 @@ export function YearPlanner({ months, today, labels }: { months: PlannerMonth[];
         </div>
         <ul className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
           <li className="flex items-center gap-1.5">
-            <KindDot color="var(--brand)" />
+            <KindDot color="var(--ink-muted)" />
             {labels.confirmed}
           </li>
           <li className="flex items-center gap-1.5">
-            <KindDot color="var(--brand)" estimated />
+            <KindDot color="var(--ink-muted)" estimated />
             {labels.estimated}
           </li>
         </ul>
@@ -88,7 +88,7 @@ export function YearPlanner({ months, today, labels }: { months: PlannerMonth[];
               key={m.key}
               data-testid="planner-month"
               className={cx(
-                'flex min-h-[232px] min-w-0 flex-col gap-3 rounded-2xl px-2 pt-3 pb-2.5',
+                'flex min-w-0 flex-col gap-2.5 rounded-2xl px-2 pt-3 pb-2.5',
                 m.entries.length ? 'bg-lav' : 'bg-lav/55',
                 isNow && 'ring-2 ring-today',
               )}
@@ -97,15 +97,16 @@ export function YearPlanner({ months, today, labels }: { months: PlannerMonth[];
                 <h3 className="flex items-center justify-between gap-1 font-display text-[14px] leading-tight font-semibold text-ink xl:text-[15px]">
                   {m.long}
                   {isNow && (
-                    <span className="rounded-full bg-today px-1.5 text-[10px] leading-4 font-semibold text-ink">
+                    <span className="rounded-full bg-today px-1.5 text-[12px] leading-4 font-semibold text-ink">
                       {labels.today}
                     </span>
                   )}
                 </h3>
-                <p className="text-[11px] leading-snug text-[#6a5d7a]" title={m.hijri}>
+                <p className="line-clamp-2 min-h-[2.75em] text-[13px] leading-snug text-[#6a5d7a]" title={m.hijri}>
                   {m.hijriNames}
                 </p>
               </div>
+              <MiniMonth month={m} today={today} />
               <ul className="flex flex-col gap-2">
                 {m.entries.slice(0, MAX_ENTRIES).map((e, ei) => (
                   <li
@@ -118,18 +119,17 @@ export function YearPlanner({ months, today, labels }: { months: PlannerMonth[];
                       <DualDate day={e.day} hijriDay={e.hijriDay} size="sm" />
                       <KindDot color={e.color} estimated={e.estimated} className="mt-1" />
                     </span>
-                    <span className="line-clamp-3 text-[12px] leading-[1.35] font-medium break-words hyphens-auto text-ink">
+                    <span className="line-clamp-2 text-[13px] leading-[1.3] font-medium break-words hyphens-auto text-ink">
                       {e.title}
                     </span>
                   </li>
                 ))}
               </ul>
               {extra > 0 && (
-                <p className="px-1 text-[12px] font-semibold text-brand">
+                <p className="px-1 text-[13px] font-semibold text-brand">
                   +{extra} {labels.more}
                 </p>
               )}
-              <MiniMonth month={m} today={today} />
             </li>
           );
         })}
@@ -160,7 +160,7 @@ export function YearPlanner({ months, today, labels }: { months: PlannerMonth[];
                       {m.short}
                     </span>
                     {m.entries.length > 0 && (
-                      <span className="tabular text-[11px] text-[#6a5d7a]">{m.entries.length}</span>
+                      <span className="tabular text-[12px] text-[#6a5d7a]">{m.entries.length}</span>
                     )}
                   </span>
                   <span className="flex flex-wrap gap-1" aria-hidden>

@@ -99,7 +99,7 @@ function FormatOption({
       />
       <span className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold text-ink">{title}</span>
-        <span className="text-xs leading-relaxed text-muted">{desc}</span>
+        <span className="text-[13px] leading-relaxed text-muted">{desc}</span>
       </span>
     </label>
   );
@@ -259,7 +259,7 @@ export function DownloadDialog({
             {sentTo}
           </p>
           <p className="max-w-sm text-sm leading-relaxed text-muted">{t(lang, 'dl.success.body')}</p>
-          <p className="text-xs text-muted">{t(lang, 'dl.success.spam')}</p>
+          <p className="text-[13px] text-muted">{t(lang, 'dl.success.spam')}</p>
           <Button onClick={onClose} className="mt-2 px-8">
             {t(lang, 'dl.success.done')}
           </Button>
@@ -393,9 +393,9 @@ export function DownloadDialog({
           <Button type="submit" data-testid="download-submit" loading={busy} className="min-h-12 text-base">
             {t(lang, busy ? 'dl.submitting' : 'dl.submit')}
           </Button>
-          <p data-testid="download-notice" className="text-center text-xs leading-relaxed text-muted">
+          <p data-testid="download-notice" className="text-center text-[13px] leading-relaxed text-muted">
             {t(lang, 'dl.notice.before')}
-            <Link href="/privacy" target="_blank" className="font-medium text-accent-ink underline underline-offset-2">
+            <Link href="/privacy" target="_blank" className="font-medium text-brand underline underline-offset-2 hover:text-brand-strong">
               {t(lang, 'dl.notice.link')}
             </Link>
             {t(lang, 'dl.notice.after')}

@@ -38,7 +38,7 @@ export default async function Page() {
               <a
                 href={`mailto:${email}`}
                 dir="ltr"
-                className="rounded font-medium text-accent-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="rounded font-medium text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 {email}
               </a>

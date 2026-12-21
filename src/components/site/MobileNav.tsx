@@ -40,7 +40,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
             data-testid={`bottom-nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'flex flex-col items-center gap-0.5 pt-1.5 pb-2 text-xs transition-colors duration-200',
+              'flex flex-col items-center gap-0.5 pt-1.5 pb-2 text-[13px] transition-colors duration-200',
               focusRing,
               '-outline-offset-2',
               on ? 'font-semibold text-brand' : 'text-muted hover:text-ink',

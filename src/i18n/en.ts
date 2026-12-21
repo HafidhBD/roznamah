@@ -425,4 +425,5 @@ export const en: Messages = {
   'plan.ribbon.suggested': 'suggested',
   'plan.ribbon.added': 'in your calendar',
   'plan.bar.months': 'Months with occasions in your calendar',
+  'plan.month.more': 'Show {n} more this month',
 };

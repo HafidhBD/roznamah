@@ -416,7 +416,7 @@ export function StudioPanel({
         <Alert tone="info">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {t(lang, 'studio.empty')}
-            <Link href="/" className={cx('rounded font-semibold text-accent-ink hover:underline', focusRing)}>
+            <Link href="/" className={cx('rounded font-semibold text-brand underline-offset-4 hover:underline', focusRing)}>
               {t(lang, 'studio.empty.cta')}
             </Link>
           </span>
@@ -502,7 +502,7 @@ export function StudioPanel({
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs leading-relaxed text-muted">{t(lang, 'studio.logo.hint')}</p>
+                  <p className="text-[13px] leading-relaxed text-muted">{t(lang, 'studio.logo.hint')}</p>
                 </div>
               </div>
               {upload.error && (
@@ -518,7 +518,7 @@ export function StudioPanel({
               <div className="flex flex-col gap-3 rounded-2xl bg-lav p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-ink">{t(lang, 'studio.palette')}</span>
-                  <div className="flex items-center gap-1 rounded-full bg-surface p-0.5 text-xs">
+                  <div className="flex items-center gap-1 rounded-full bg-surface p-0.5 text-[13px]">
                     <span className="text-muted">{t(lang, 'studio.palette.applyTo')}</span>
                     {(['primary', 'secondary'] as const).map((target) => (
                       <button
@@ -642,7 +642,7 @@ export function StudioPanel({
           </Section>
 
           <Section title={t(lang, 'studio.section.contacts')}>
-            <p className="-mt-2 text-xs leading-relaxed text-muted">{t(lang, 'studio.contacts.hint')}</p>
+            <p className="-mt-2 text-[13px] leading-relaxed text-muted">{t(lang, 'studio.contacts.hint')}</p>
             {(
               [
                 ['website', 'website', 'example.com'],
@@ -720,7 +720,7 @@ export function StudioPanel({
                 />
               )}
             </div>
-            <p className="rounded-2xl bg-lav px-3.5 py-3 text-xs leading-relaxed text-[#5a4a6b]">
+            <p className="rounded-2xl bg-lav px-3.5 py-3 text-[13px] leading-relaxed text-[#5a4a6b]">
               {t(lang, 'studio.stampNote')}
             </p>
           </Section>

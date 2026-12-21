@@ -131,7 +131,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     </div>
   );
 
-  const textLink = cx('rounded text-sm font-medium text-accent-ink underline-offset-4 hover:underline', focusRing);
+  const textLink = cx('rounded-full text-sm font-medium text-brand underline-offset-4 hover:underline', focusRing);
   const againButton = (
     <Link
       href={AGAIN_HREF}
@@ -191,7 +191,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <ol className="grid grid-cols-3 gap-2 text-center text-xs">
+              <ol className="grid grid-cols-3 gap-2 text-center text-[13px]">
                 {steps.map((s) => (
                   <li key={s.key} className="flex flex-col items-center gap-1.5" data-step-state={s.state}>
                     <span

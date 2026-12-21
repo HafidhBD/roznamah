@@ -34,7 +34,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
             <span className="font-sans text-sm font-normal text-muted">
               {hijriRange(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, lang)}
             </span>
-            <span className="tabular rounded-full bg-lav px-2.5 py-0.5 font-sans text-xs font-semibold text-brand">
+            <span className="tabular rounded-full bg-lav px-2.5 py-0.5 font-sans text-[13px] font-semibold text-brand">
               {rows.length}
             </span>
           </h3>
