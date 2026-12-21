@@ -6,12 +6,13 @@ export type ButtonSize = 'sm' | 'md';
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white shadow-[0_1px_2px_rgb(26_21_35/0.12)] hover:bg-brand-strong',
-  secondary: 'border border-line-strong bg-surface text-ink hover:border-brand hover:text-brand',
+  secondary:
+    'border border-line-strong bg-surface text-ink hover:border-brand hover:bg-[var(--lav,var(--surface))] hover:text-brand',
   ghost: 'text-brand hover:bg-brand-soft',
 };
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-9 rounded-lg px-3.5 text-sm',
-  md: 'min-h-11 rounded-lg px-5 text-[15px]',
+  sm: 'min-h-9 rounded-[var(--r-control,0.5rem)] px-3.5 text-sm',
+  md: 'min-h-11 rounded-[var(--r-control,0.5rem)] px-5 text-[15px]',
 };
 
 /** Classes for a button-looking element (e.g. a next/link `<Link>`). */

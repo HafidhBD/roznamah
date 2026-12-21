@@ -164,10 +164,23 @@ export async function listNationalEventViews(
   lang: 'ar' | 'en',
   primary: string,
 ): Promise<CalendarEventView[]> {
+  return listCatalogueEventViews(['national'], startMonth, lang, primary);
+}
+
+/**
+ * Every active catalogue occasion of the given kinds over the 12 months from `startMonth` (the home
+ * year planner shows the national and religious ones before a visitor has a draft). Reads only.
+ */
+export async function listCatalogueEventViews(
+  kinds: EventRow['kind'][],
+  startMonth: string,
+  lang: 'ar' | 'en',
+  primary: string,
+): Promise<CalendarEventView[]> {
   const rows = await db
     .select()
     .from(events)
-    .where(and(eq(events.kind, 'national'), eq(events.active, true)));
+    .where(and(inArray(events.kind, kinds), eq(events.active, true)));
   const ids = rows.map((r) => r.id);
   const overrides = ids.length
     ? await db.select().from(eventOccurrences).where(inArray(eventOccurrences.eventId, ids))

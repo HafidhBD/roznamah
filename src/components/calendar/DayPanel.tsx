@@ -6,6 +6,7 @@ import { t, type Lang } from '@/i18n/core';
 import type { Recommendation } from '@/lib/recommend';
 import { Modal } from './Modal';
 import { dayLabel, parseIso, type CalendarItem } from './util';
+import { KindDot } from '@/components/site/DualDate';
 
 export const Plus = () => (
   <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
@@ -13,8 +14,8 @@ export const Plus = () => (
   </svg>
 );
 
-const Dot = ({ color }: { color: string }) => (
-  <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
+const Dot = ({ color, estimated }: { color: string; estimated?: boolean }) => (
+  <KindDot color={color} estimated={estimated} className="size-2.5" />
 );
 
 export type RecState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: Recommendation[] };
@@ -41,27 +42,29 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
 
   return (
     <Modal title={dayLabel(lang, iso)} closeLabel={t(lang, 'calendar.day.close')} onClose={onClose} testId="day-panel">
-      <p className="-mt-1 mb-5 text-sm text-muted">{formatHijri(parseIso(iso), lang)}</p>
+      <p className="-mt-1 mb-5 inline-flex rounded-full bg-lav px-3 py-1 text-sm font-medium text-lav-ink">
+        {formatHijri(parseIso(iso), lang)}
+      </p>
       {error && (
         <Alert tone="danger" testId="day-error" className="mb-4">
           {error}
         </Alert>
       )}
 
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t(lang, 'calendar.day.added')}</h3>
+      <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t(lang, 'calendar.day.added')}</h3>
       {items.length === 0 ? (
-        <p className="mb-6 rounded-lg bg-bg-subtle px-3 py-3 text-sm text-muted" data-testid="day-none">
+        <p className="mb-6 rounded-2xl bg-bg-subtle px-4 py-3 text-sm text-muted" data-testid="day-none">
           {t(lang, 'calendar.day.none')}
         </p>
       ) : (
-        <ul className="mb-6 flex flex-col divide-y divide-line rounded-xl border border-line">
+        <ul className="mb-6 flex flex-col divide-y divide-line rounded-2xl border border-line">
           {items.map((it) => (
             <li
               key={`${it.event.id}-${it.occ.start}`}
               data-testid="day-item"
               className="flex items-center gap-3 py-2 ps-3 pe-2"
             >
-              <Dot color={it.event.color} />
+              <Dot color={it.event.color} estimated={it.occ.status === 'estimated'} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold break-words text-ink">{it.event.title}</span>
                 {it.occ.status === 'estimated' && (
@@ -83,7 +86,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
         </ul>
       )}
 
-      <h3 className="mb-2 text-xs font-semibold text-muted">{t(lang, 'calendar.day.recommended')}</h3>
+      <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t(lang, 'calendar.day.recommended')}</h3>
       {recs.status === 'loading' && <p className="mb-6 text-sm text-muted">{t(lang, 'calendar.day.loading')}</p>}
       {recs.status === 'error' && (
         <p className="mb-6 text-sm text-danger" data-testid="day-rec-error">
@@ -96,7 +99,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
             <li
               key={r.eventId}
               data-testid="day-rec"
-              className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong py-2 ps-3 pe-2"
+              className="flex items-center gap-3 rounded-2xl border border-dashed border-[#cdb9de] py-2 ps-3 pe-2"
             >
               <Dot color={r.color ?? 'var(--brand)'} />
               <span className="min-w-0 flex-1 text-sm font-semibold break-words text-ink">

@@ -173,7 +173,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
 
   return (
     <div className="mx-auto flex max-w-[560px] flex-col gap-6 py-4" data-testid="download-page" data-state={view}>
-      <div className="flex flex-col gap-7 rounded-2xl border border-line bg-surface px-5 py-8 shadow-raised sm:px-10 sm:py-10">
+      <div className="flex flex-col gap-7 rounded-3xl border border-line bg-surface px-5 py-8 shadow-float sm:px-10 sm:py-10">
         {view === 'preparing' && (
           <>
             {header('bg-brand-soft text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
@@ -184,7 +184,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress)}
-                className="h-1.5 overflow-hidden rounded-full bg-line"
+                className="h-2 overflow-hidden rounded-full bg-lav"
               >
                 <div
                   className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
@@ -222,14 +222,14 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
           <>
             {header('bg-success-soft text-success', 'check', 'dlp.ready.title', 'dlp.ready.body')}
             <ul
-              className="flex flex-col divide-y divide-line rounded-xl border border-line"
+              className="flex flex-col divide-y divide-line rounded-2xl border border-line"
               data-testid="download-files"
             >
               {files.map((f) => {
                 const label = fileLabel(lang, f);
                 return (
                   <li key={f.name} className="flex items-center gap-3 p-3 sm:p-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft p-2.5 text-brand">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-lav p-2.5 text-brand">
                       <Icon kind="file" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">

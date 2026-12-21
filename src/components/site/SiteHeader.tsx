@@ -4,6 +4,7 @@ import { t, type Lang } from '@/i18n';
 import { toggleLang } from '@/app/lang-actions';
 import { NavLinks } from './NavLinks';
 import type { NavItem } from './nav';
+import { YearMark } from './YearMark';
 
 /** Language switch: a form posting to the server action, so it works without JS. */
 export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
@@ -14,7 +15,7 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
         data-testid={testId}
         aria-label={t(lang, 'lang.toggleLabel')}
         className={cx(
-          'min-h-9 rounded-lg border border-line px-3 text-sm text-ink transition-colors duration-150 hover:border-line-strong hover:bg-bg-subtle',
+          'min-h-9 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-[#cdb9de] hover:bg-lav',
           focusRing,
         )}
       >
@@ -26,18 +27,22 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
 
 export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
-      <Container className="flex h-16 items-stretch justify-between gap-4">
-        <div className="flex items-stretch gap-8">
-          <div className="flex items-baseline gap-2 self-center">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+      <Container className="flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-6 lg:gap-10">
+          <div className="flex items-center gap-2">
             <Link
               href="/"
               data-testid="brand"
-              className={cx('rounded-md font-display text-[22px] font-bold leading-none text-brand', focusRing)}
+              className={cx(
+                'flex items-center gap-2.5 rounded-lg font-display text-[22px] leading-none font-bold text-brand',
+                focusRing,
+              )}
             >
+              <YearMark className="h-8 w-7 shrink-0" />
               {t(lang, 'brand.name')}
             </Link>
-            <span className="text-xs text-muted">{t(lang, 'brand.byWaves')}</span>
+            <span className="self-end pb-1 text-xs text-muted">{t(lang, 'brand.byWaves')}</span>
           </div>
           <NavLinks items={items} label={t(lang, 'nav.primary')} />
         </div>

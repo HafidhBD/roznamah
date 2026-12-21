@@ -4,6 +4,8 @@ import { Badge, Button, focusRing, cx } from '@/components/ui';
 import { formatHijri } from '@/lib/dates/hijri';
 import { t, type Lang } from '@/i18n/core';
 import { monthLabel, parseIso, shortDate, type CalendarItem } from './util';
+import { DualDate, KindDot } from '@/components/site/DualDate';
+import { dualDay, hijriRange } from '@/components/site/year';
 
 type Props = {
   lang: Lang;
@@ -24,11 +26,19 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
     <div className="flex flex-col gap-10" data-testid="list-view">
       {[...groups.entries()].map(([key, rows]) => (
         <section key={key} data-testid="list-month" aria-labelledby={`lm-${key}`}>
-          <h3 id={`lm-${key}`} className="mb-3 flex items-baseline gap-2 font-display text-lg font-semibold text-ink">
+          <h3
+            id={`lm-${key}`}
+            className="mb-3 flex scroll-mt-24 flex-wrap items-baseline gap-x-3 gap-y-0.5 font-display text-xl font-semibold text-ink"
+          >
             <span>{monthLabel(lang, Number(key.slice(0, 4)), Number(key.slice(5)) - 1)}</span>
-            <span className="tabular font-sans text-sm font-normal text-muted">{rows.length}</span>
+            <span className="font-sans text-sm font-normal text-muted">
+              {hijriRange(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, lang)}
+            </span>
+            <span className="tabular rounded-full bg-lav px-2.5 py-0.5 font-sans text-xs font-semibold text-brand">
+              {rows.length}
+            </span>
           </h3>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {rows.map((it) => {
               const range = it.occ.end !== it.occ.start;
               const estimated = it.occ.status === 'estimated';
@@ -41,20 +51,14 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                   <button
                     type="button"
                     onClick={() => onSelect(it.occ.start)}
-                    className={cx('-m-1 flex min-w-0 flex-1 items-center gap-4 rounded-lg p-1 text-start', focusRing)}
+                    className={cx('-m-1 flex min-w-0 flex-1 items-center gap-4 rounded-xl p-1 text-start', focusRing)}
                   >
-                    <span className="tabular w-10 shrink-0 text-center">
-                      <span className="block font-display text-xl leading-none font-semibold text-ink">
-                        {Number(it.occ.start.slice(8))}
-                      </span>
+                    <span className="rounded-xl bg-lav px-1 py-2">
+                      <DualDate {...dualDay(it.occ.start)} size="lg" />
                     </span>
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="flex min-w-0 items-center gap-2">
-                        <span
-                          aria-hidden
-                          className="size-2 shrink-0 rounded-full"
-                          style={{ background: it.event.color }}
-                        />
+                        <KindDot color={it.event.color} estimated={estimated} />
                         <span className="min-w-0 font-semibold break-words text-ink">{it.event.title}</span>
                       </span>
                       <span className="flex flex-col gap-1 text-[13px] text-muted">

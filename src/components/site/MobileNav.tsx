@@ -40,7 +40,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
             data-testid={`bottom-nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'flex flex-col items-center gap-1 py-2 text-xs transition-colors duration-150',
+              'flex flex-col items-center gap-0.5 pt-1.5 pb-2 text-xs transition-colors duration-200',
               focusRing,
               '-outline-offset-2',
               on ? 'font-semibold text-brand' : 'text-muted hover:text-ink',
@@ -49,7 +49,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
             <svg
               viewBox="0 0 24 24"
               aria-hidden
-              className="size-6"
+              className={cx('h-7 w-14 rounded-full px-4 py-0.5 transition-colors duration-200', on && 'bg-lav')}
               fill="none"
               stroke="currentColor"
               strokeWidth={on ? 1.9 : 1.6}

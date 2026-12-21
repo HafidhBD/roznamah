@@ -2,16 +2,18 @@ import { and, asc, count, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { events, taxonomyTerms } from '@/db/schema';
 import { PlanBuilder, type MonthOption, type Taxonomy } from '@/components/plan-builder/PlanBuilder';
-import { getDraft, listEventViews, listNationalEventViews, newDraftDesign } from '@/lib/draft';
+import { getDraft, listCatalogueEventViews, listEventViews, listNationalEventViews, newDraftDesign } from '@/lib/draft';
 import { logoUrlFor } from '@/lib/logo';
 import { ownLogoPath } from '@/lib/snapshot';
 import { assembleSnapshot } from '@/lib/snapshot-core';
 import { HeroPreview } from '@/components/home/HeroPreview';
 import { HowItWorks } from '@/components/home/HowItWorks';
+import { YearPlanner } from '@/components/home/YearPlanner';
+import { plannerMonths } from '@/components/site/year';
 import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
-import { buttonClass, Container } from '@/components/ui';
+import { buttonClass, Container, cx } from '@/components/ui';
 
 /** Waves brand colours, for the hero before the visitor has a design. */
 const WAVES_PALETTE = { primary: '#662D91', secondary: '#3399D6' };
@@ -74,9 +76,17 @@ export default async function Page() {
   // The hero previews the visitor's own calendar; before any draft (or any pick), the national occasions.
   // A first visit has no design of its own yet, so the preview wears the Waves palette.
   const design = draft ? { ...newDraftDesign(lang), ...draft.design } : { ...newDraftDesign(lang), ...WAVES_PALETTE };
-  const previewViews = views.length ? views : await listNationalEventViews(startMonth, lang, design.primary);
+  const [previewViews, catalogueViews] = views.length
+    ? [views, views]
+    : await Promise.all([
+        listNationalEventViews(startMonth, lang, design.primary),
+        listCatalogueEventViews(['national', 'religious'], startMonth, lang, design.primary),
+      ]);
   const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
   const snapshot = assembleSnapshot(design, startMonth, previewViews, logoPath ? logoUrlFor(logoPath) : null);
+  // The wall planner: the visitor's own plan once it holds anything, else the year's national and religious days.
+  const planner = plannerMonths(catalogueViews, startMonth, lang);
+  const own = views.length > 0;
 
   const stats = [
     { value: total, label: t(lang, 'plan.stat.occasions') },
@@ -85,41 +95,56 @@ export default async function Page() {
 
   return (
     <Container className="flex flex-col gap-16 md:gap-24">
-      <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
-        <div className="flex flex-col items-start gap-6">
-          <p data-testid="hero-eyebrow" className="-mb-2 text-[15px] font-semibold text-brand md:text-base">
-            {t(lang, 'plan.hero.eyebrow')}
-          </p>
-          <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-            {t(lang, 'plan.hero.title')}
-          </h1>
-          <div className="flex max-w-xl flex-col gap-3">
-            <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
-              {t(lang, 'plan.hero.subtitle')}
+      <div className="flex flex-col gap-10 lg:gap-8">
+        <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+          <div className="flex flex-col items-start gap-5">
+            <h1 className="max-w-[16ch] font-display text-[44px] leading-[1.08] font-bold text-ink md:text-[56px] lg:max-w-none lg:text-[58px] xl:text-[62px]">
+              {t(lang, 'plan.hero.title')}
+            </h1>
+            <div className="flex max-w-xl flex-col gap-2">
+              <p data-testid="hero-lead" className="text-[18px] leading-relaxed font-medium text-ink md:text-[20px]">
+                {t(lang, 'plan.hero.subtitle')}
+              </p>
+              <p data-testid="hero-body" className="text-[16px] leading-relaxed text-muted md:text-[17px]">
+                {t(lang, 'plan.hero.body')}
+              </p>
+            </div>
+            <p className="tabular flex flex-wrap items-center gap-2 text-[15px] text-muted">
+              {stats.map((s) => (
+                <span key={s.label} className="flex items-baseline gap-1.5 rounded-full bg-lav px-3 py-1">
+                  <span className="font-display font-semibold text-brand">{s.value}</span>
+                  {s.label}
+                </span>
+              ))}
             </p>
-            <p data-testid="hero-body" className="text-[15px] leading-relaxed text-muted md:text-[17px]">
-              {t(lang, 'plan.hero.body')}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
+              <Link href="#plan" data-testid="hero-cta" className={cx(buttonClass('primary', 'md'), 'min-h-12 px-7 text-base')}>
+                {t(lang, 'plan.hero.cta')}
+              </Link>
+              <p data-testid="hero-eyebrow" className="flex items-center gap-2 text-sm text-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark, intrinsic size known */}
+                <img src="/brand/waves.png" alt="" width={2364} height={870} className="h-5 w-auto mix-blend-multiply" />
+                {t(lang, 'plan.hero.eyebrow')}
+              </p>
+            </div>
           </div>
-          <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
-            {stats.map((s, i) => (
-              <span key={s.label} className="flex items-baseline gap-1.5">
-                {i > 0 && (
-                  <span aria-hidden className="me-1.5 text-line-strong">
-                    ·
-                  </span>
-                )}
-                <span className="font-semibold text-ink">{s.value}</span>
-                {s.label}
-              </span>
-            ))}
-          </p>
-          <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'md')}>
-            {t(lang, 'plan.hero.cta')}
-          </Link>
-        </div>
-        <HeroPreview snapshot={snapshot} lang={lang} />
-      </section>
+          <HeroPreview snapshot={snapshot} lang={lang} />
+        </section>
+        <YearPlanner
+          months={planner}
+          today={new Date().toISOString().slice(0, 10)}
+          labels={{
+            title: t(lang, own ? 'planner.title.draft' : 'planner.title.base'),
+            sub: t(lang, own ? 'planner.sub.draft' : 'planner.sub.base'),
+            months: t(lang, 'planner.months'),
+            today: t(lang, 'planner.today'),
+            none: t(lang, 'planner.none'),
+            estimated: t(lang, 'calendar.legend.estimated'),
+            confirmed: t(lang, 'planner.confirmed'),
+            more: t(lang, 'calendar.more'),
+          }}
+        />
+      </div>
       <div id="plan">
         <PlanBuilder
           key={lang}

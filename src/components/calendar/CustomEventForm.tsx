@@ -153,7 +153,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
                 aria-label={c}
                 onClick={() => setColor(c)}
                 className={cx(
-                  'size-9 rounded-full border-2 border-white transition-shadow duration-150',
+                  'size-9 rounded-full border-2 border-white transition-shadow duration-200',
                   focusRing,
                   color === c ? 'ring-2 ring-ink' : 'ring-1 ring-line',
                 )}

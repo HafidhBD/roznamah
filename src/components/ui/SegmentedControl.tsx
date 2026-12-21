@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className={cx('inline-grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-[#f1edf5] p-1', className)}
+      className={cx('inline-grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-lav p-1', className)}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -45,9 +45,9 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             data-testid={o.testId}
             onClick={() => onChange(o.value)}
             className={cx(
-              'min-h-9 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+              'min-h-9 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200',
               focusRing,
-              on ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(26_21_35/0.12)]' : 'text-muted hover:text-ink',
+              on ? 'bg-surface font-semibold text-brand shadow-[0_1px_3px_rgb(58_22_86/0.16)]' : 'text-muted hover:text-ink',
             )}
           >
             {o.label}

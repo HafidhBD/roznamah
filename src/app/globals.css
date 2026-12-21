@@ -30,6 +30,28 @@
   --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
+/*
+ * The Year Planner world (public site only). The site layout puts `.yp` on <body>; the admin never
+ * does, so every value below falls back to the shared tokens above there. Soft-edged, from the Waves
+ * logo's rounded curves: lavender planes, purple marks, blue for "today", pill capsules for controls.
+ */
+.yp {
+  --line: #e7e2ee;
+  --line-strong: #d8cfe4;
+  --bg-subtle: #faf8fc;
+  --font-heading: 'Rubik', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --lav: #f4eef9;
+  --lav-strong: #e9dcf3;
+  --lav-ink: #4f2172;
+  --today: #3399d6;
+  --today-soft: #e3f1fa;
+  --r-control: 999px;
+  --r-input: 12px;
+  --r-card: 16px;
+  --r-alert: 14px;
+  scrollbar-color: #cdb9de transparent;
+}
+
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
@@ -49,11 +71,18 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-lav: var(--lav, #f4eef9);
+  --color-lav-strong: var(--lav-strong, #e9dcf3);
+  --color-lav-ink: var(--lav-ink, #4f2172);
+  --color-today: var(--today, #3399d6);
+  --color-today-soft: var(--today-soft, #e3f1fa);
   --font-sans: var(--font-ui);
   --font-display: var(--font-heading);
   --shadow-raised: 0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06),
     0 12px 28px -8px rgb(26 21 35 / 0.14);
   --shadow-paper: 0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28);
+  --shadow-float: 0 1px 2px rgb(58 22 86 / 0.08), 0 10px 30px -6px rgb(58 22 86 / 0.22);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -87,6 +116,80 @@ a {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Browser surfaces in the planner world. */
+.yp ::selection {
+  background: var(--lav-strong);
+  color: var(--lav-ink);
+}
+.yp ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.yp ::-webkit-scrollbar-thumb {
+  background: #d9cbe6;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.yp ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.yp :is(input, select, textarea) {
+  accent-color: var(--brand);
+}
+.yp :is(h1, h2, h3):not(.rz-doc *) {
+  letter-spacing: -0.01em;
+}
+
+/*
+ * Motion grammar: soft and continuous. Dots ink in along the year when results arrive; a month
+ * switch slides 16px in reading direction. Nothing moves under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .yp-ink {
+    animation: yp-ink 300ms var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 20ms);
+  }
+  .yp-slide-next {
+    animation: yp-slide-next 280ms var(--ease-out-soft) both;
+  }
+  .yp-slide-prev {
+    animation: yp-slide-prev 280ms var(--ease-out-soft) both;
+  }
+  .yp-rise {
+    animation: yp-rise 360ms var(--ease-out-soft) both;
+  }
+}
+@keyframes yp-ink {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes yp-rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+/* "Next" moves along the reading direction: leftwards in Arabic, rightwards in English. */
+@keyframes yp-slide-next {
+  from {
+    transform: translateX(calc(16px * var(--yp-dir, 1)));
+    opacity: 0.2;
+  }
+}
+@keyframes yp-slide-prev {
+  from {
+    transform: translateX(calc(-16px * var(--yp-dir, 1)));
+    opacity: 0.2;
+  }
+}
+[dir='rtl'] .yp-slide-next,
+[dir='rtl'] .yp-slide-prev {
+  --yp-dir: -1;
 }
 
 @media (prefers-reduced-motion: reduce) {

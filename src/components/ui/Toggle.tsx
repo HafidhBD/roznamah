@@ -18,7 +18,7 @@ export function Toggle({ label, checked, onChange, testId }: Props) {
         />
         <span
           className={cx(
-            'h-6 w-10 rounded-full bg-[#d8d1e2] transition-colors duration-150 peer-checked:bg-brand',
+            'h-6 w-10 rounded-full bg-[#d9cde6] transition-colors duration-150 peer-checked:bg-brand',
             'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand',
           )}
         />

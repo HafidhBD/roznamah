@@ -13,7 +13,7 @@ type Props = {
   role?: 'radio';
 };
 
-/** Single-choice card (sector, font, template). */
+/** Single-choice panel (sector, font, template): 16px radius, lavender plane and purple edge when chosen. */
 export function OptionCard({ title, description, selected, onSelect, testId, children, className, role }: Props) {
   return (
     <button
@@ -24,11 +24,12 @@ export function OptionCard({ title, description, selected, onSelect, testId, chi
       aria-checked={role ? selected : undefined}
       onClick={onSelect}
       className={cx(
-        'flex min-h-14 w-full cursor-pointer flex-col items-start gap-1 rounded-xl border px-4 py-3 text-start transition-[border-color,background-color,box-shadow] duration-150',
+        'relative flex min-h-14 w-full cursor-pointer flex-col items-start gap-1 rounded-2xl border px-4 py-3 text-start',
+        'transition-[border-color,background-color,box-shadow] duration-200 ease-[var(--ease-out-soft)]',
         focusRing,
         selected
-          ? 'border-brand bg-brand-soft shadow-[inset_0_0_0_1px_var(--brand)]'
-          : 'border-line bg-surface hover:border-line-strong hover:bg-bg-subtle',
+          ? 'border-brand bg-lav shadow-[inset_0_0_0_1px_var(--brand)]'
+          : 'border-line bg-surface hover:border-[#cdb9de] hover:bg-lav/50',
         className,
       )}
     >

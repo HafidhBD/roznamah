@@ -5,11 +5,11 @@ import { usePathname } from 'next/navigation';
 import { cx, focusRing } from '@/components/ui';
 import { isActive, type NavItem } from './nav';
 
-/** Desktop links in the header; the current page gets ink text and a 2px brand underline. */
+/** Desktop links: one lavender capsule; the current page is the white segment with purple text. */
 export function NavLinks({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="hidden h-full items-stretch gap-1 md:flex">
+    <nav aria-label={label} className="hidden items-center gap-0.5 rounded-full bg-lav p-1 md:flex">
       {items.map((n) => {
         const on = isActive(pathname, n.href);
         return (
@@ -19,10 +19,10 @@ export function NavLinks({ items, label }: { items: NavItem[]; label: string }) 
             data-testid={`nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'relative flex items-center rounded-md px-3 text-[15px] transition-colors duration-150',
+              'flex min-h-8 items-center rounded-full px-4 text-[15px] transition-[background-color,color,box-shadow] duration-200',
               focusRing,
               on
-                ? 'font-semibold text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand'
+                ? 'bg-surface font-semibold text-brand shadow-[0_1px_3px_rgb(58_22_86/0.16)]'
                 : 'text-muted hover:text-ink',
             )}
           >
