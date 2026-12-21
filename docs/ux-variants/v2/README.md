@@ -55,3 +55,19 @@ Every screen is a printer's proof on a light table. The visitor's own calendar �
 
 ### Screenshots (`screenshots/`)
 Required: `home-desktop.png`, `home-mobile.png`, `calendar-desktop.png`, `calendar-mobile.png`, `studio-desktop.png`, `studio-mobile.png`, `download-dialog-desktop.png`, `download-dialog-mobile.png`. Extra: `home-desktop-en.png`, `live-proof-desktop.png`, `day-panel-desktop.png`, `calendar-empty-desktop.png`, `download-dialog-errors-mobile.png`, `download-page-notfound-mobile.png`, `privacy-desktop.png`, `plan-bar-mobile.png` (plan bar with its proof thumbnail). All captured from a production build (`next start`) with reduced motion, deviceScaleFactor 1; provenance: browser captures of this branch's own pages, no generated imagery.
+
+## المراجعة النهائية / Final review
+
+**بالعربية.** راجع مراجعٌ مستقلٌّ هذه النسخة مرتين (مراجعة كاملة ثم جولة تصحيح واحدة، وهي الحدّ في عمل غير مُشرَف عليه). الحكم الأخير: «تصحيح». حُلّت خمسة من ستة إصلاحات جوهرية. ما زال مفتوحًا:
+- قسم «كيف يعمل» ما زال ثلاثة أعمدة متساوية، واستُعملت علامات التسجيل وشريط ألوان ثالث كزينة للخطوات، وهذا إفراط في علامات الطباعة. الإصلاح المقترح: حذف `ColorBar` و`RegMark` من `HowItWorks.tsx` وجعل المراحل سطرًا واحدًا، أو حذف القسم.
+- درجة الملاءمة تظهر «70» في كل الصفوف تقريبًا، فلا تفرّق بينها.
+- التقويم يفتح على شهر يناير الفارغ (تغييره يتطلب تعديل اختبار e2e قائم، فأُجّل).
+- ملاحظة: PRODUCT.md يسجّل أن ويفز اختارت سابقًا موقعًا تقليديًا بلا فكرة بصرية؛ هذه النسخة استكشاف مقصود طُلب الآن.
+
+**English.** An independent finish reviewer reviewed this version twice (a full review, then one correction round, the limit for an unattended run). Final disposition: **fix**. Five of six material fixes are resolved. Still open:
+- "How it works" is still three equal columns, and the round put registration marks and a third colour bar on the steps as decoration (print-mark overuse). Proposed fix: remove `ColorBar` and `RegMark` from `HowItWorks.tsx` and set the stages as one run line, or drop the section.
+- The fit score reads 70 on almost every row, so it does not tell rows apart.
+- The calendar opens on an empty January (changing it means editing an existing e2e test, so it was deferred).
+- Note: PRODUCT.md records that Waves previously chose a conventional, no-concept site; this variant is a deliberate concept exploration requested now.
+
+Gates on this branch: typecheck ✓, unit tests 189/189 ✓, build ✓, e2e (home, plan, site-shell, shell, calendar, studio, studio-look, calendar-look) 47/47 ✓, download + journey 4/4 ✓ (run on their own).
