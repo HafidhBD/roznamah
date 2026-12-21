@@ -21,29 +21,45 @@ colors:
   warning-soft: "#fdf3dc"
   danger: "#b42318"
   danger-soft: "#fdecea"
+  table: "#efedf3"
+  table-edge: "#e6e2ec"
+  site-mist: "#f6f5f9"
+  site-line: "#dcd7e4"
+  site-line-strong: "#c9c1d6"
+  lavender-ink: "#cdb8e0"
 typography:
   display:
-    fontFamily: "Readex Pro, IBM Plex Sans Arabic, system-ui, sans-serif"
-    fontSize: "56px"
+    fontFamily: "Noto Kufi Arabic, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontSize: "60px"
     fontWeight: 700
-    lineHeight: 1.1
+    lineHeight: 1.12
+  page-title:
+    fontFamily: "Noto Kufi Arabic, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontSize: "40px"
+    fontWeight: 700
+    lineHeight: 1.25
+  slug:
+    fontFamily: "IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.67
   headline:
-    fontFamily: "Readex Pro, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Noto Kufi Arabic, IBM Plex Sans Arabic, system-ui, sans-serif"
     fontSize: "36px"
     fontWeight: 700
     lineHeight: 1.25
   title-lg:
-    fontFamily: "Readex Pro, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Noto Kufi Arabic, IBM Plex Sans Arabic, system-ui, sans-serif"
     fontSize: "28px"
     fontWeight: 600
     lineHeight: 1.3
   title:
-    fontFamily: "Readex Pro, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Noto Kufi Arabic, IBM Plex Sans Arabic, system-ui, sans-serif"
     fontSize: "20px"
     fontWeight: 600
     lineHeight: 1.4
   title-sm:
-    fontFamily: "Readex Pro, IBM Plex Sans Arabic, system-ui, sans-serif"
+    fontFamily: "Noto Kufi Arabic, IBM Plex Sans Arabic, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 600
     lineHeight: 1.375
@@ -189,11 +205,24 @@ components:
     rounded: "{rounded.xl}"
     padding: "{spacing.2xl}"
   step-number:
-    backgroundColor: "{colors.brand-soft}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.brand}"
-    typography: "{typography.body-sm}"
-    rounded: "{rounded.full}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.sm}"
     size: "28px"
+  press-sheet:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.sheet}"
+    padding: "40px 56px 28px"
+  control-panel:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.md}"
+    padding: "32px"
+  slug-line:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.slug}"
+  site-ground:
+    backgroundColor: "{colors.table}"
   nav-link:
     textColor: "{colors.ink-muted}"
     typography: "{typography.body}"
@@ -235,193 +264,119 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Proof on the Desk"**
+**Creative North Star: "The Press Proof" (بروفة الطباعة).** The public site is a printer's light table. The ground is a cool violet-grey table (#EFEDF3, never cream); on it lie white sheets of paper with 3px corners and the Paper shadow. The visitor's own calendar, drawn by the same component that prints it, is imposed on those sheets, framed by crop marks just outside their corners and captioned by a slug line of real spec facts. Controls are not paper: they are flat white panels with a 1px hairline and 8px corners, so the eye always knows which surface is the output and which is the tool.
 
-The site is a quiet, exact workbench laid around one object: the visitor's own calendar, drawn by the same component that prints it. Everything else steps back. White ground, purple-tinted neutrals, one brand purple that marks the action and the current choice, and hairline 1px lines doing the structural work. The category standard played straight, at the craft level of Stripe, Canva and Linear: no themed arrangement, no gradient SaaS dressing.
+The signature is the **live proof**. On the home page from 1024px the plan builder runs in two columns: the steps and suggestions in the main column, and a sticky proof of one month page at the end side, rendered from the visitor's design and current draft. Adding an occasion turns the proof to that occasion's month and lands a registration mark on its day (600 ms). On phones the floating plan bar carries a small proof thumbnail of the same page.
 
-Density is medium and calm. Pages are a single column of generous blocks (64 to 96px apart on home), each block either flat on the page or, when it is the page's working surface or floats above the flow, lifted with one layered shadow. Arabic is the first reading direction; the English mirror is built from the same logical properties, so nothing is designed twice.
+Print motifs are rationed to three places: crop marks at sheet corners, slug lines, and the colour bar (solid and 40% tint patches of the four Waves inks closed by a registration target). Nothing else on the site wears them. The admin panel and the emails do not carry the world: the admin keeps the white-ground system, and every press-proof token is scoped to `.rz-site`, a class only the public layout's `<body>` carries.
 
-The only expressive gesture is the paper: printed sheets appear as real pages with a 3px corner, a hairline ring, a deep paper shadow and, in the hero, a 3 degree tilt that mirrors with direction.
-
-The same system dresses four surfaces. The public site, the transactional emails and the Arabic-only admin panel all wear the Waves palette and the Readex / Plex pairing; the admin is the same workbench turned inward (a Mist sidebar, flat hairline tables), and email is the same white card on Mist, rebuilt in tables. The printed calendar is the exception by design: it wears the customer's palette and answers to the page, not the screen.
-
-**Key Characteristics:**
-- White ground, purple-tinted neutrals, a single brand purple for action and selection.
-- Readex Pro for headings, IBM Plex Sans Arabic for everything else.
-- 1px lines over fills; nested radii of 16, 12, 8 and 6px.
-- One raised shadow for working and floating surfaces; one paper shadow for printed sheets.
-- RTL-first, mirrored by logical properties; Western tabular digits for counts and dates.
-- One system across site, email and admin; the printed calendar wears the customer's palette.
+Scene sentence: a designer at an agency desk in daylight, reviewing a client's calendar the way they would review a printer's proof, then sending it to press.
 
 ## Colors
 
-A restrained purple-on-white palette: the brand purple and its soft tint carry all emphasis, the Waves blue appears only as a mark, and every neutral leans faintly violet.
+Restrained but material: a tinted neutral ground, white paper, violet-tinted ink and hairlines, Waves Purple for action and selection, and the Waves inks only as marks.
 
 ### Primary
-- **Waves Purple** (brand): primary buttons, the active nav underline, selected borders and text on chips and option cards, the fit meter fill, step numerals, the focus ring, the text caret and the wordmark.
-- **Deep Waves Purple** (brand-strong): hover and pressed state of the primary button; selection text color.
-- **Lavender Wash** (brand-soft): quiet selected states (selected chip, option card, added recommendation card, selected calendar day), ghost-button hover, step-number discs, text selection background.
+- **Waves Purple** (#662D91): the one primary action per area, selected borders and text, the step numbers, the colour bar's first ink.
+- **Purple Pressed** (#4F2172): hover of the primary action.
+- **Lavender Wash** (#F4EEF9): selected fills (chips, option cards, an added suggestion row, the current month in the strip).
 
 ### Secondary
-- **Waves Blue** (accent): a fill or mark only, never text: the 2px ring around today's date and the secondary color of the Waves palette in the hero preview. It sits near 3.2:1 on white.
-- **Link Blue** (accent-ink): inline text links (the privacy contact address), underlined with a 4px offset.
+- **Waves Blue** (#3399D6): a fill or mark only: the live dot beside "البروفة الحيّة", today's ring, the progress fill, the colour bar. Never text.
+- **Link Blue** (#1F6FA8): text links.
+- **Lavender Ink** (#CDB8E0): the fourth ink of the colour bar and the text selection colour.
 
 ### Neutral
-- **Paper White** (bg, surface): the page ground and every card, panel, input and header surface.
-- **Mist** (bg-subtle): the footer band, weekend and empty calendar cells, the weekday header row, reason tags, the studio preview frame, info alerts, hover fill for neutral controls.
-- **Aubergine Ink** (ink): headings, body text on interactive surfaces, active nav text. Long-form reading text on the privacy page sets ink at 85% opacity.
-- **Dusk Muted** (ink-muted): subtitles, hints, captions, inactive nav, counts' labels, placeholder text.
-- **Hairline** (line): every resting border, divider and ring.
-- **Hairline Strong** (line-strong): secondary-button and input borders, hover borders on neutral controls, dashed borders for estimated or empty states.
+- **Light Table** (#EFEDF3): the site ground (`--bg` inside `.rz-site`) and the header.
+- **Table Edge** (#E6E2EC): the footer colophon and the segmented-control track.
+- **Paper White** (#FFFFFF): sheets, panels, dialogs, inputs.
+- **Site Mist** (#F6F5F9): weekend and out-of-month cells, docket strips, quiet wells inside white panels.
+- **Aubergine Ink** (#1A1523): text; crop marks at 70%.
+- **Dusk Muted** (#5E5670): secondary text, slug lines.
+- **Site Hairline** (#DCD7E4) and **Site Hairline Strong** (#C9C1D6): borders on the table (the admin keeps #E9E5EF / #D9D2E3).
 
 ### Status
-- **Forest / Mint** (success, success-soft): confirmed dates, the "saved" dot.
-- **Amber / Cream** (warning, warning-soft): estimated dates, the "saving" dot, an unset contact notice.
-- **Brick / Blush** (danger, danger-soft): errors, invalid-field borders, failure alerts.
+Success #1F7A4D on #E9F6EF, warning #8A5A00 on #FDF3DC, danger #B42318 on #FDECEA. An estimated date is always a warning tone or a dashed border.
 
 ### Named Rules
 **The Mark, Not Text Rule.** Waves Blue is a fill or ring, never a text color. Any blue text is Link Blue.
 
 **The Quiet Selection Rule.** A selected choice is Lavender Wash plus a Waves Purple border and text, never a solid purple fill. Solid purple is reserved for the primary action and an on toggle.
 
-**The Tinted Neutral Rule.** Neutrals are violet-tinted (Aubergine Ink, Dusk Muted, Hairline, Mist). Pure grays appear only inside miniature print thumbnails, which depict paper.
+**The Tinted Neutral Rule.** Neutrals are violet-tinted. Pure grays appear only inside print thumbnails, which depict paper.
+
+**The Scoped World Rule.** Press-proof values live under `.rz-site` or under new token names (`--table`, `--table-edge`, `--ink-lavender`, `--font-kufi`, `--ease-paper`). Existing `:root` token values are never changed, because the admin shares them.
 
 **The Literal Mail Rule.** Email clients do not read CSS custom properties, so emails carry one inline palette constant whose values are literal copies of the tokens: page Mist, card Paper White, Hairline, Aubergine Ink, Dusk Muted, Waves Purple and Link Blue. It is the only place token values are restated; when a token changes, the constant changes with it, and email uses nothing outside those seven.
 
-**The Customer Palette Rule.** The calendar document takes color only from three properties set on its root: the customer's primary (`--p`), secondary (`--s`) and a computed readable ink on the primary (`--p-ink`); occasion colors are passed per label the same way. Its tints are `color-mix` of those with white. The default calendar is Waves Purple with a warm gold secondary (#d8a54f).
+**The Customer Palette Rule.** The calendar document takes color only from three properties set on its root: the customer's primary (`--p`), secondary (`--s`) and a computed readable ink on the primary (`--p-ink`); occasion colors are passed per label the same way. Its tints are `color-mix` of those with white. A first visit previews the calendar in the Waves palette.
 
 ## Typography
 
-**Display Font:** Readex Pro (600, 700), falling back to IBM Plex Sans Arabic
-**Body Font:** IBM Plex Sans Arabic (400, 500, 600), falling back to system-ui
-**Label/Mono Font:** system mono only for hex color inputs and download links
-
-**Character:** Readex Pro gives headings a round, modern Arabic geometry with weight; Plex Sans Arabic is the even, legible working voice for every control and paragraph. Both cover Latin, so the English mirror keeps the same pairing.
+**Display and headings: Noto Kufi Arabic** (600, 700), the Kufi of Saudi print, inside `.rz-site` through `--font-heading`. **UI and body: IBM Plex Sans Arabic** (400, 500, 600). Every count, date, score and slug is tabular Western digits. Outside `.rz-site` (the admin panel and the emails) headings keep Readex Pro, the `:root` value of `--font-heading`.
 
 ### Hierarchy
-- **Display** (700, 56px desktop, 48px tablet, 40px mobile, line-height 1.1 to 1.15): the home hero headline only, capped near 20ch and balanced.
-- **Headline** (700, 36px desktop, 30px mobile): page titles on calendar, studio and privacy.
-- **Title Large** (600, 24 to 28px): section headings such as "How it works", results heading, download status title.
-- **Title** (600, 20px): subsections, privacy section heads, calendar month heading.
-- **Title Small** (600, 18px; 17px on recommendation cards): plan-builder step titles, modal titles, step names.
-- **Body Large** (400, 17px, line-height 1.8): long-form reading (privacy), kept to a 680px measure. The hero subtitle uses 17 to 19px at 1.625.
-- **Body** (400 to 600, 15px): buttons, nav links, option-card titles, date lines.
-- **Body Small** (400 to 600, 14px): chips, field labels (500), alerts, segmented controls, subtitles under page titles.
-- **Caption** (400, 13px): field hints and errors, Hijri date lines.
-- **Label** (500 to 600, 12px): badges, occasion-kind lines, mobile nav labels, weekday headers. 10 to 11px appears only inside calendar cells and pills.
-
-Form controls set 16px text so mobile browsers do not zoom on focus.
-
-In the admin, page titles are Readex 28px bold, card and section heads Readex 18px semibold, and overview stat numerals Readex 32px bold in tabular figures; table cells are 14px. In email, the heading is Readex 24px bold at 1.4 and paragraphs are 16px at 1.8 in Dusk Muted; font stacks fall back through Segoe UI, Tahoma and Geneva because web fonts rarely load in mail.
+- **Display** (Kufi 700, 60px desktop / 48px tablet / 40px phone, line-height 1.12–1.2): the hero H1 only.
+- **Page title** (Kufi 700, 40px / 30px phone): calendar, studio, privacy, download ticket (30px).
+- **Section** (Kufi 700, 24–28px): suggestions, how it works.
+- **Title** (Kufi 600–700, 15–18px): step titles, panel section titles, suggestion titles, dialog titles.
+- **Body** (Plex 400, 15–17px, line-height 1.8 for Arabic paragraphs); lead lines 17–19px medium.
+- **Slug** (Plex 400, 12px, tabular, Dusk Muted): spec facts outside a sheet.
 
 ### Named Rules
-**The Two Voices Rule.** Readex Pro is for headings, the wordmark, step numerals and the preview page label. Every button, label, chip and paragraph is Plex Sans Arabic.
+**The Readable Arabic Rule.** Arabic body text is never under 15px and paragraphs run at line-height 1.8.
 
-**The Tabular Count Rule.** Every count, score, date numeral and step number uses tabular figures in Western digits, so numbers align and never jitter as they update.
-
-**The Balanced Heading Rule.** Site headings (h1 to h3) balance their lines, but the rule must not reach inside the calendar document (`.rz-doc`): the print route loads no site stylesheet, and previews must wrap exactly like the PDF.
+**The Document Boundary Rule.** Site-wide element rules (heading balance and the like) exclude `.rz-doc`; the calendar document keeps its own faces.
 
 ## Layout
 
-A single centered column. The default container is 1152px wide; the studio uses 1280px. Gutters are 16px on mobile and 24px from 640px. The sticky header is 64px tall, and anchor scrolling leaves 88px of padding for it.
-
-Main content sits 32px below the header (48px from 768px). Home stacks hero, plan builder and "How it works" with 64px between them (96px from 768px). Inside panels, the rhythm is 8, 12, 16 and 24px; card padding is 20px, the plan builder's padding is 20px on mobile and 32px from 768px, and its steps are separated by 28px of space and a hairline divider.
-
-Responsive behavior follows the Tailwind steps: 480px (sector cards go two-up), 640px (row layouts for forms and headers), 768px (desktop nav replaces the bottom bar; how-it-works goes three-up; recommendation cards two-up) and 1024px (hero goes two-column with the preview on the end side; studio splits into a settings column and a sticky preview frame). On mobile, a fixed bottom navigation bar takes 64px plus the safe-area inset, and the floating plan bar sits above it.
-
-**Admin.** From 768px a 240px sidebar sits sticky at full height on the start side, Mist with a Hairline end border: wordmark at top, section links, the signed-in address and sign-out at the foot. Below 768px the sidebar becomes a top band (Mist, Hairline bottom border) with the wordmark and sign-out in one row and the sections as a 4-up tab grid of icon over label. The main column pads 16px (40px from 768px), caps at 1152px and stacks blocks 24 to 32px apart.
-
-**Email.** A full-width Mist table centers a 560px-max white card with 40px page padding (16px at the sides), 40px inner inline padding and 32px between logo and heading. No flex, no grid, no CSS variables: tables and inline styles only.
-
-**Print.** Month grids lay out only the weeks the month needs (4 to 6): the template passes the count as `--weeks` and the grid repeats that many equal rows, so a page never ends in empty rows and each row gets the freed height.
-
-**The Mirror Rule.** Layout uses logical properties only (start/end, inline-start, ms/me, ps/pe). Anything with a physical direction, such as the hero sheet tilt, declares its RTL counterpart.
+One container (max 72rem, 16px gutter on phones, 24px up). Home: the press sheet hero, then the plan builder (main column + 22rem sticky proof column from 1024px), then "how it works" as three columns divided by hairlines, ending 104px above the footer. Calendar and studio open with a Kufi page title and the primary action on the end side. Crop marks sit 4px (phones) or 6px outside a sheet's corners, and every sheet keeps enough gutter for them so phones never scroll sideways.
 
 ## Elevation & Depth
 
-Mostly flat, lifted by exception. Resting cards, the studio settings column, the month grid and lists rely on 1px Hairline borders and Mist fills for depth. Shadow is reserved for the page's main working surface and for anything that floats: the plan builder, the floating plan bar, modals, the download status card and the hero cover sheet. Printed-page replicas take a deeper paper shadow. Small controls carry a near-invisible 1px contact shadow.
+Two depths. **Paper** (0 1px 2px / 0 18px 40px -12px, ink-tinted) belongs to sheets: the hero sheet, imposed pages, the live proof, the calendar month sheet, the studio preview, dialogs, the download ticket, the privacy sheet. **Raised** belongs only to the floating plan bar. Panels and rows are flat with a hairline.
 
-### Shadow Vocabulary
-- **Raised** (`0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06), 0 12px 28px -8px rgb(26 21 35 / 0.14)`): working surfaces and floating elements; always paired with the 16px radius and a Hairline border, except on paper sheets.
-- **Paper** (`0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28)`): the tilted month sheet in the hero preview.
-- **Contact** (`0 1px 2px rgb(26 21 35 / 0.12)`): the primary button and the active segment of a segmented control; the toggle knob uses the same at 0.25.
-
-### Named Rules
-**The Lift Means Float Rule.** Only a page's main working surface or something above the flow is raised. An ordinary card stays flat with a Hairline border.
-
-**The Paper Rule.** A printed sheet is shown as paper: 3px corners, a black 5% hairline ring, white fill, Raised or Paper shadow. No other surface uses the 3px corner.
+### Motion
+One grammar. A sheet is laid on the table: it slides up 12px while its shadow grows from contact to Paper, 400ms on `cubic-bezier(0.16, 1, 0.3, 1)`, from an already-visible state (no fades, no bounce). Crop marks and registration targets ink in (stroke draws, 500ms). The live proof's registration mark pulses once on the added day (600ms). Under `prefers-reduced-motion` every one is instant.
 
 ## Shapes
 
-Gently rounded, nested by size. Outer panels and floating surfaces use 16px; cards inside them, option cards, the month grid and lists use 12px; controls (buttons, inputs, chips, alerts, the segmented track) use 8px; small tags, badges and segment items use 6px; calendar pills use 5px; paper sheets 3px. Circles are kept for status dots, occasion color dots, step-number discs, the today ring and toggles.
-
-Email repeats the nesting: the card takes 16px, the button 8px.
-
-Borders are always 1px. Dashed Hairline Strong borders mean "not settled yet": estimated occasions, empty states, the logo drop zone and the custom-occasion slot. A selected option card thickens its border to 2px with an inset 1px brand ring rather than changing its size.
+3px corners for paper only (sheets, pages, dialogs on desktop, the ticket); 8px for controls and panels (buttons, inputs, chips, option cards, rows, the plan bar); 6px for tags and badges; full round only for dots, switches and today's ring.
 
 ## Components
 
-Refined and restrained: every control is a hairline-bordered white shape that turns Lavender and purple when chosen.
+### Press vocabulary (`src/components/site/press.tsx`)
+- **Sheet:** white, 3px, Paper shadow, `CropMarks` outside its corners; `lay` adds the laying motion.
+- **CropMarks:** four L-marks of 1px Aubergine Ink at 70%, 14px on phones and 22px up, offset just outside the corner.
+- **Slug:** a 12px tabular line of facts set under a sheet (page "1 / 13", "A4 · 210×297 مم", a month's occasion count).
+- **ColorBar:** eight 10px patches (Purple, Blue, Ink, Lavender Ink, each solid and at 40%) plus a registration target. Used in the hero slug, the footer colophon, the download docket and the job ticket.
 
 ### Buttons
-- **Shape:** gently curved (8px), 44px tall (36px small), semibold.
-- **Primary:** Waves Purple fill, white text, contact shadow, 20px inline padding (14px small).
-- **Hover / Focus:** hover deepens to Deep Waves Purple over 150ms; focus shows a 2px Waves Purple outline at 2px offset. Disabled drops to 55% opacity. Loading shows a 14px spinner before the label and sets aria-busy.
-- **Secondary:** white with a Hairline Strong border and ink text; hover turns border and text Waves Purple.
-- **Ghost:** Waves Purple text, no border; hover fills Lavender Wash. Used for the "added" state of a recommendation toggle.
-- Links that look like buttons use the same class function, so a link and a button are indistinguishable.
+Primary Waves Purple, 8px, 44px (`md`), 36px (`sm`) or 48px (`lg`, the hero CTA, the docket's send action, the ticket actions). Secondary: white with Hairline Strong, hover to a purple border and text. Ghost: purple text, Lavender Wash hover. Loading shows a spinner with `aria-busy`.
 
-### Chips
-- **Style:** 36px tall, 8px corners, white with a Hairline border, ink text, 14px.
-- **State:** selected turns Lavender Wash with a Waves Purple border, semibold purple text and a leading check stroke; unselected hover shifts to Hairline Strong and Mist. Multi-select, exposed as pressed buttons.
-
-### Option Cards
-- **Style:** full-width, at least 56px tall, 12px corners, white with a Hairline border, 15px semibold title and optional 14px muted description.
-- **State:** selected becomes Lavender Wash with a 2px brand border (border plus inset ring) and purple title. Used for sector, font and template choices; inside a radio group they expose aria-checked.
-
-### Cards / Containers
-- **Corner Style:** 12px flat, 16px raised.
-- **Background:** Paper White; Mist for the studio preview frame and for inset notes.
-- **Shadow Strategy:** flat by default; Raised only per the Lift Means Float Rule.
-- **Border:** 1px Hairline always.
-- **Internal Padding:** 20px cards, 20 to 32px raised panels.
-
-### Inputs / Fields
-- **Style:** 44px tall, 8px corners, white, 1px Hairline Strong border, 16px ink text, muted placeholder; hover darkens the border one step.
-- **Focus:** border turns Waves Purple and the shared 2px focus outline appears.
-- **Error / Disabled:** invalid fields take a Brick border; the error line below is 13px Brick with role alert, replacing the 13px muted hint. Labels are 14px medium ink above the control with a 6px gap.
-- **Width:** the shared field look comes in two forms: the base (no width) for inline filter rows, where each control sets its own minimum width and the search box grows; and the full-width form for stacked form fields. Use the base form rather than overriding the full-width one.
-
-### Segmented Control
-A faint violet track (8px corners, 4px padding) holding equal-width 36px segments; the active segment is a white 6px-cornered chip with the contact shadow and ink text, inactive segments are muted. Arrow keys move the selection and respect direction.
-
-### Toggle
-A 40 by 24px track, violet-gray when off and Waves Purple when on, with a white 20px knob that slides along the inline axis. Built on a real checkbox with role switch; the label sits on the start side.
-
-### Badges and Alerts
-- **Badges:** 12px semibold on a soft tint with 6px corners: success for confirmed dates, warning for estimated, brand, neutral (Mist with a Hairline ring), danger.
-- **Alerts:** 8px corners, 1px tinted border, soft fill, 14px text, optional dismiss cross drawn as an SVG stroke.
+### Chips, option cards, segmented control, toggle
+Chips and option cards are white with Hairline, selected in Lavender Wash with a purple border (cards add a 1px inset ring for a 2px edge). The segmented control's track is Table Edge with a white active segment. The toggle is a purple switch on a real checkbox.
 
 ### Navigation
-- **Header:** sticky, 64px, white at 95% with a light backdrop blur and a Hairline bottom border. Start side: the Readex wordmark in Waves Purple (22px bold) with a 12px muted "from Waves" line, then nav links. End side: language toggle (a small bordered button) and a small primary "Start" button from 768px.
-- **Links:** 15px muted; hover goes ink; the current page is semibold ink with a 2px rounded Waves Purple underline sitting on the header's bottom border.
-- **Mobile:** a fixed bottom bar of three equal columns, each a 24px stroke icon over a 12px label; the current page is Waves Purple with a slightly heavier stroke. The focus ring is drawn inside the cell.
-- **Footer:** Mist band with a Hairline top border, the Waves logo, a muted service line, a privacy link and a second language toggle.
+Header on the Light Table with a hairline below: the Kufi wordmark «رَزنامة» in purple, a hairline divider, «من ويفز», nav links with a 2px purple underline on the current page, the language toggle and the «ابدأ» action. Phones get a white bottom bar with stroke icons. The footer is a Table Edge colophon: Waves logo, service line, colour bar, privacy link, language toggle.
 
-### Plan Builder (signature)
-The raised working surface on home: four numbered steps, each a 28px Lavender disc holding a tabular purple numeral, an 18px Readex title and an optional muted hint, separated by Hairline dividers. Step one uses option cards, two to four use chips. A footer row holds the start-month select and the primary "suggest" action.
+### Home hero (press sheet)
+One wide sheet: its head margin carries the Kufi H1 on the start side and the lead and body on the end side; its body imposes the real cover and the first busy month page side by side, untilted, with a dashed fold between them and a folio caption under each (phones impose the month alone); its foot margin carries the live counts and the CTA. The slug under the sheet reads «إهداء من ويفز · A4 · 210×297 مم · نزف 3 مم · علامات قص» with the colour bar at the end.
 
-### Recommendation Card
-A flat 12px card listing an occasion: a colored kind dot with a 12px muted kind label, a 17px Readex title, the Gregorian date with a confirmed/estimated badge, a muted Hijri line, Mist reason tags, and a 4px fit meter in Waves Purple with a tabular score. Added cards drop their border and fill with Lavender Wash; the toggle switches from secondary "add" to ghost "added".
+### Plan builder and live proof (signature)
+The steps sit in one flat white panel, divided by hairlines, each titled by a 28px outlined number box and a Kufi title. Suggestions are one list in a white panel: each row shows the kind, the Kufi title, dates with a confirmed/estimated badge and the Hijri date, the reasons, and on the end side the add toggle above the fit meter; an added row turns Lavender Wash. The live proof is a 0.36-scale month page inside crop marks, with prev/next page buttons, a slug ("month · N this month · A4") and a one-line hint. The floating plan bar (white, 8px, Raised) shows the count and the calendar link, plus a 0.05-scale proof thumbnail below 1024px.
 
-### Floating Plan Bar
-A 560px-max raised pill-card (16px corners) pinned above the mobile nav (bottom 16px on desktop) showing the tabular purple count and a small primary link to the calendar. While it shows, the footer grows by its height so it can scroll clear.
+### Calendar
+The month strip and the month title sit on the table; the month grid is a sheet with crop marks and a slug (month · count · "n / 12"). Out-of-month and weekend cells are Site Mist; selected days Lavender Wash; today a Waves Blue ring; estimated pills dashed. The empty state is a blank proof sheet with a drawn empty month and one primary action. The day panel and custom form are dialogs.
 
-### Month Grid
-A 12px-cornered, Hairline-bordered seven-column grid with a Mist weekday row. Day cells are buttons at least 68px tall (112px from 640px); weekends and empty cells are Mist; hover is Lavender at 60%; selected is Lavender Wash; today carries a 2px Waves Blue ring on the day numeral; the Hijri day sits small and muted on the end side. Occasions show as 5px-cornered Mist pills with a 6px color dot, dashed when estimated, collapsing to dots on mobile.
+### Dialogs and the download docket
+A dialog is a sheet: white, 3px corners on desktop (8px top corners as a bottom sheet on phones), Paper shadow, laid in with the sheet motion over a 45% ink scrim. The download dialog adds a docket strip (Site Mist) with the colour bar and "A4 · A3" above its Kufi title.
 
-### Paper Preview
-Real calendar pages rendered by the print component and scaled with a fixed transform: the hero overlaps a raised cover and a paper-shadowed month page tilted 3 degrees (mirrored in RTL); the studio shows one page at a time in a Mist frame with square prev/next buttons and month tabs.
+### Studio
+Settings in one flat white panel divided by hairlines; the preview stands on the table as a sheet with crop marks, the page chips below, and a slug "n / 13 · A4 عمودي · 210×297 مم".
+
+### Download page (job ticket)
+A sheet with crop marks whose head strip carries the colour bar and "A4 · A3 · PDF"; inside, the status header, the progress and the three steps (preparing), the files list (ready), or the warning/danger alert and "request again" (expired, failed, not found).
 
 ### Admin Panel
 The workbench turned inward, Arabic and RTL only, on the same tokens and faces as the site.
@@ -455,9 +410,10 @@ The visitor's calendar, rendered for A4 and previewed on site. Two templates sha
 
 ### Do:
 - **Do** use Waves Purple for the one primary action per area and for selected borders and text; use Lavender Wash for selected fills.
-- **Do** give every resting surface a 1px Hairline border and keep it flat; raise only the working surface or something floating, with the Raised shadow and 16px corners.
-- **Do** nest radii 16 / 12 / 8 / 6px from panel to tag.
-- **Do** use Readex Pro for headings and Plex Sans Arabic for every control and paragraph.
+- **Do** put output on paper (white Sheet, 3px, Paper shadow, crop marks) and tools on flat white panels with a hairline and 8px corners.
+- **Do** keep print marks to sheet corners, slug lines and the colour bar.
+- **Do** use Noto Kufi Arabic for site headings and Plex Sans Arabic for every control and paragraph.
+- **Do** scope press-proof tokens to `.rz-site` or new token names; leave existing `:root` values for the admin.
 - **Do** set counts, scores and dates in tabular Western digits.
 - **Do** build direction with logical properties and give any physical transform an RTL counterpart.
 - **Do** show the real calendar, rendered by the print component, wherever the product is being shown.
@@ -471,7 +427,9 @@ The visitor's calendar, rendered for A4 and previewed on site. Two templates sha
 - **Don't** set text in Waves Blue; use Link Blue for links.
 - **Don't** fill a selected chip or card with solid purple.
 - **Don't** use pure gray neutrals on site surfaces.
-- **Don't** put the Raised shadow on an ordinary in-flow card.
+- **Don't** put the Raised shadow on anything but the floating plan bar.
+- **Don't** state a spec in a slug line that the product does not deliver (only A4/A3 wall PDF, 3mm bleed, crop marks).
+- **Don't** use a cream or warm ground; the table is cool violet-grey.
 - **Don't** pass a conflicting utility through `className` to override a primitive.
 - **Don't** let site-wide heading or element rules reach inside `.rz-doc`.
 - **Don't** apply the site palette to the calendar document; it wears the visitor's identity.

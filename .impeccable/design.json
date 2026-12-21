@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T10:50:51+00:00",
+  "generatedAt": "2026-12-21T12:00:00+00:00",
   "title": "Design System: Roznamah (رَزنامة)",
   "extensions": {
     "colorMeta": {
@@ -308,6 +308,42 @@
           "#d0c6c5",
           "#f4eceb"
         ]
+      },
+      "table": {
+        "role": "neutral",
+        "displayName": "Light Table",
+        "canonical": "#efedf3",
+        "scope": ".rz-site"
+      },
+      "table-edge": {
+        "role": "neutral",
+        "displayName": "Table Edge",
+        "canonical": "#e6e2ec",
+        "scope": ".rz-site"
+      },
+      "site-mist": {
+        "role": "neutral",
+        "displayName": "Site Mist",
+        "canonical": "#f6f5f9",
+        "scope": ".rz-site"
+      },
+      "site-line": {
+        "role": "neutral",
+        "displayName": "Site Hairline",
+        "canonical": "#dcd7e4",
+        "scope": ".rz-site"
+      },
+      "site-line-strong": {
+        "role": "neutral",
+        "displayName": "Site Hairline Strong",
+        "canonical": "#c9c1d6",
+        "scope": ".rz-site"
+      },
+      "lavender-ink": {
+        "role": "secondary",
+        "displayName": "Lavender Ink",
+        "canonical": "#cdb8e0",
+        "scope": ".rz-site"
       }
     },
     "typographyMeta": {
@@ -559,11 +595,27 @@
       "description": "The one email layout: white 16px card on Mist, Readex heading, muted body, bulletproof bgcolor table-cell button, footer outside the card. Literal values only.",
       "html": "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" bgcolor=\"#faf9fb\" class=\"ds-mail\" dir=\"rtl\"><tr><td align=\"center\" style=\"padding:40px 16px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;text-align:right;\"><tr><td style=\"background:#ffffff;border:1px solid #e9e5ef;border-radius:16px;padding:32px 40px 40px;\"><h1 style=\"margin:0;font-family:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:24px;line-height:1.4;font-weight:700;color:#1a1523;\">تقويمك جاهز</h1><p style=\"margin:12px 0 0;font-size:16px;line-height:1.8;color:#5e5670;\">اضغط الزر لتنزيل ملف التقويم.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin-top:28px;\"><tr><td bgcolor=\"#662d91\" style=\"border-radius:8px;background:#662d91;\"><a href=\"#\" class=\"ds-mail-btn\" style=\"display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;\">تنزيل التقويم</a></td></tr></table></td></tr><tr><td align=\"center\" style=\"padding:24px 16px 0;font-size:12px;line-height:1.8;color:#5e5670;\">رزنامة من ويفز<br><a href=\"#\" style=\"color:#5e5670;text-decoration:underline;\">الخصوصية</a></td></tr></table></td></tr></table>",
       "css": ".ds-mail{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Geneva,sans-serif;background:#faf9fb;} .ds-mail-btn:focus-visible{outline:2px solid #662d91;outline-offset:2px;}"
+    },
+    {
+      "name": "Press Sheet",
+      "kind": "surface",
+      "refersTo": "press-sheet",
+      "description": "White paper on the light table: 3px corners, Paper shadow, crop marks 6px outside each corner, optional laying motion.",
+      "html": "<div class=\"ds-sheet\"><span class=\"ds-crop tl\"></span><span class=\"ds-crop br\"></span><p>…</p></div>",
+      "css": ".ds-sheet{position:relative;background:#fff;border-radius:3px;padding:40px 56px;box-shadow:0 1px 2px rgb(26 21 35/0.08),0 18px 40px -12px rgb(26 21 35/0.28);} .ds-crop{position:absolute;width:16px;height:16px;} .ds-crop.tl{top:-22px;left:-22px;border-right:1px solid rgb(26 21 35/.7);border-bottom:1px solid rgb(26 21 35/.7);} .ds-crop.br{bottom:-22px;right:-22px;border-left:1px solid rgb(26 21 35/.7);border-top:1px solid rgb(26 21 35/.7);}"
+    },
+    {
+      "name": "Slug Line",
+      "kind": "text",
+      "refersTo": "slug-line",
+      "description": "12px tabular spec facts under a sheet; real facts only.",
+      "html": "<p class=\"ds-slug\">إهداء من ويفز · A4 · 210×297 مم · نزف 3 مم · علامات قص</p>",
+      "css": ".ds-slug{font:400 12px/1.67 var(--font-ui);color:#5e5670;font-variant-numeric:tabular-nums;}"
     }
   ],
   "narrative": {
-    "northStar": "The Proof on the Desk",
-    "overview": "The site is a quiet, exact workbench laid around one object: the visitor's own calendar, drawn by the same component that prints it. Everything else steps back. White ground, purple-tinted neutrals, one brand purple that marks the action and the current choice, and hairline 1px lines doing the structural work. The category standard played straight, at the craft level of Stripe, Canva and Linear: no themed arrangement, no gradient SaaS dressing.\n\nDensity is medium and calm. Pages are a single column of generous blocks (64 to 96px apart on home), each block either flat on the page or, when it is the page's working surface or floats above the flow, lifted with one layered shadow. Arabic is the first reading direction; the English mirror is built from the same logical properties, so nothing is designed twice.\n\nThe only expressive gesture is the paper: printed sheets appear as real pages with a 3px corner, a hairline ring, a deep paper shadow and, in the hero, a 3 degree tilt that mirrors with direction.\n\nThe same system dresses four surfaces. The public site, the transactional emails and the Arabic-only admin panel all wear the Waves palette and the Readex / Plex pairing; the admin is the same workbench turned inward (a Mist sidebar, flat hairline tables), and email is the same white card on Mist, rebuilt in tables. The printed calendar is the exception by design: it wears the customer's palette and answers to the page, not the screen.",
+    "northStar": "The Press Proof",
+    "overview": "The public site is a printer's light table: a cool violet-grey ground (#EFEDF3) holding white sheets with 3px corners and the Paper shadow. The visitor's own calendar, drawn by the print component, is imposed on those sheets with crop marks outside their corners and a slug line of real spec facts; a colour bar of the Waves inks (purple, blue, ink, lavender) is the brand signature. Controls are flat white panels with a hairline and 8px corners. Headings are Noto Kufi Arabic 700, UI and body IBM Plex Sans Arabic, numerals tabular. The signature is the live proof: a sticky month page beside the plan builder that turns to the month of each added occasion and lands a registration mark on its day. All world tokens are scoped to .rz-site; the admin and emails keep the white-ground system.",
     "keyCharacteristics": [
       "White ground, purple-tinted neutrals, a single brand purple for action and selection.",
       "Readex Pro for headings, IBM Plex Sans Arabic for everything else.",
