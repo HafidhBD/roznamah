@@ -19,7 +19,7 @@ type Props = {
 
 const PRESETS = ['#0f9d77', '#e0702c', '#d6336c', '#2f6fdd', '#c79a2e'];
 const field = inputClass;
-const label = 'flex flex-col gap-1.5 text-sm font-medium text-ink';
+const label = 'flex flex-col gap-1.5 font-label text-sm font-medium text-ink';
 
 export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit, onClose }: Props) {
   const [titleAr, setTitleAr] = useState('');
@@ -108,7 +108,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
           {err('titleEn')}
         </label>
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium text-ink">{t(lang, 'calendar.custom.date')}</legend>
+          <legend className="mb-1.5 font-label text-sm font-medium text-ink">{t(lang, 'calendar.custom.date')}</legend>
           <div className="flex gap-2">
             <select
               data-testid="custom-day"
@@ -142,7 +142,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
           {err('date')}
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-medium text-ink">{t(lang, 'calendar.custom.color')}</legend>
+          <legend className="mb-1.5 font-label text-sm font-medium text-ink">{t(lang, 'calendar.custom.color')}</legend>
           <div className="flex flex-wrap gap-2.5">
             {colors.map((c) => (
               <button
@@ -153,7 +153,7 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
                 aria-label={c}
                 onClick={() => setColor(c)}
                 className={cx(
-                  'size-9 rounded-full border-2 border-white transition-shadow duration-150',
+                  'size-10 rounded-tag border-2 border-white transition-shadow duration-150',
                   focusRing,
                   color === c ? 'ring-2 ring-ink' : 'ring-1 ring-line',
                 )}

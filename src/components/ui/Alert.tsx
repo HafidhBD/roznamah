@@ -21,7 +21,7 @@ export function Alert({ tone = 'danger', children, onDismiss, dismissLabel = '×
     <div
       role="alert"
       data-testid={testId}
-      className={cx('flex items-start gap-3 rounded-lg border px-4 py-3 text-sm', TONE[tone], className)}
+      className={cx('flex items-start gap-3 rounded-ctl border px-4 py-3 text-sm', TONE[tone], className)}
     >
       <div className="min-w-0 flex-1 leading-relaxed">{children}</div>
       {onDismiss && (

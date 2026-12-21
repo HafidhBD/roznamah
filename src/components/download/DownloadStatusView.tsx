@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, buttonClass, cx, focusRing } from '@/components/ui';
+import { Alert, Button, buttonClass, Container, cx, focusRing } from '@/components/ui';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { DownloadStatus } from '@/lib/downloads';
 import type { DownloadFile } from '@/db/schema';
@@ -34,7 +34,9 @@ function useDownloadStatus(token: string, initial: DownloadStatus | null) {
     let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
       try {
-        const res = await fetch(`/api/downloads/${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/downloads/${encodeURIComponent(token)}`, {
+          cache: 'no-store',
+        });
         if (res.ok && !stop) setStatus(await res.json());
         if (res.status === 404 && !stop) setStatus(null);
       } catch {
@@ -121,23 +123,27 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     );
   }
 
+  /** The page's title band: a squared status mark, the state's title at poster scale, the explanation. */
   const header = (tone: string, icon: Parameters<typeof Icon>[0]['kind'], title: MessageKey, body?: MessageKey) => (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <span className={cx('flex size-14 items-center justify-center rounded-full p-3.5', tone)}>
-        <Icon kind={icon} />
-      </span>
-      <h1 className="font-display text-2xl leading-snug font-bold text-ink md:text-[28px]">{t(lang, title)}</h1>
-      {body && <p className="max-w-md text-[15px] leading-relaxed text-muted">{t(lang, body)}</p>}
-    </div>
+    <section className="rz-band">
+      <Container size="narrow" className="flex flex-col items-start gap-5 py-10 md:py-14">
+        <span className={cx('flex size-14 items-center justify-center rounded-panel p-3.5', tone)}>
+          <Icon kind={icon} />
+        </span>
+        <h1 className="font-display text-[36px] leading-[1.1] font-black text-white md:text-[52px]">
+          {t(lang, title)}
+        </h1>
+        {body && <p className="max-w-lg text-base leading-[1.8] text-on-brand-muted md:text-[17px]">{t(lang, body)}</p>}
+      </Container>
+    </section>
   );
 
-  const textLink = cx('rounded text-sm font-medium text-accent-ink underline-offset-4 hover:underline', focusRing);
+  const textLink = cx(
+    'rounded-tag font-label text-sm font-medium text-brand underline underline-offset-4 hover:text-brand-strong',
+    focusRing,
+  );
   const againButton = (
-    <Link
-      href={AGAIN_HREF}
-      data-testid="download-again"
-      className={cx(buttonClass('primary', 'md'), 'min-h-12 w-full')}
-    >
+    <Link href={AGAIN_HREF} data-testid="download-again" className={cx(buttonClass('primary', 'lg'), 'w-full')}>
       {t(lang, 'dlp.again')}
     </Link>
   );
@@ -146,24 +152,29 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     icon: 'clock' | 'alert',
     title: MessageKey,
     body: MessageKey,
-  ) => (
-    <>
-      {header(
-        tone === 'warning'
-          ? 'bg-warning-soft text-warning'
-          : tone === 'danger'
-            ? 'bg-danger-soft text-danger'
-            : 'bg-bg-subtle text-muted',
-        icon,
-        title,
-      )}
-      <Alert tone={tone}>{t(lang, body)}</Alert>
-      {againButton}
-    </>
-  );
+  ) => ({
+    head: header(
+      tone === 'warning'
+        ? 'bg-warning-soft text-warning'
+        : tone === 'danger'
+          ? 'bg-danger-soft text-danger'
+          : 'bg-white text-brand',
+      icon,
+      title,
+    ),
+    body: (
+      <>
+        <Alert tone={tone}>{t(lang, body)}</Alert>
+        {againButton}
+      </>
+    ),
+  });
 
   const steps: { key: MessageKey; state: 'done' | 'active' | 'todo' }[] = [
-    { key: 'dlp.step.queued', state: status?.status === 'queued' ? 'active' : 'done' },
+    {
+      key: 'dlp.step.queued',
+      state: status?.status === 'queued' ? 'active' : 'done',
+    },
     {
       key: 'dlp.step.rendering',
       state: status?.status === 'rendering' ? 'active' : status?.status === 'queued' ? 'todo' : 'done',
@@ -171,12 +182,23 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     { key: 'dlp.step.ready', state: view === 'ready' ? 'done' : 'todo' },
   ];
 
+  const problemView =
+    view === 'expired'
+      ? problem('warning', 'clock', 'dlp.expired.title', 'dlp.expired.body')
+      : view === 'failed'
+        ? problem('danger', 'alert', 'dlp.failed.title', 'dlp.failed.body')
+        : view === 'notFound'
+          ? problem('info', 'alert', 'dlp.notFound.title', 'dlp.notFound.body')
+          : null;
+
   return (
-    <div className="mx-auto flex max-w-[560px] flex-col gap-6 py-4" data-testid="download-page" data-state={view}>
-      <div className="flex flex-col gap-7 rounded-2xl border border-line bg-surface px-5 py-8 shadow-raised sm:px-10 sm:py-10">
+    <div className="flex flex-col pb-16" data-testid="download-page" data-state={view}>
+      {view === 'preparing' && header('bg-white text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
+      {view === 'ready' && header('bg-white text-brand', 'check', 'dlp.ready.title', 'dlp.ready.body')}
+      {problemView?.head}
+      <Container size="narrow" className="flex flex-col gap-7 pt-8 md:pt-10">
         {view === 'preparing' && (
           <>
-            {header('bg-brand-soft text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
             <div className="flex flex-col gap-5">
               <div
                 role="progressbar"
@@ -184,30 +206,30 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress)}
-                className="h-1.5 overflow-hidden rounded-full bg-line"
+                className="h-1.5 overflow-hidden bg-line"
               >
                 <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                  className="h-full bg-accent transition-[width] duration-500 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <ol className="grid grid-cols-3 gap-2 text-center text-xs">
+              <ol className="grid grid-cols-3 gap-2 text-center font-label text-sm">
                 {steps.map((s) => (
                   <li key={s.key} className="flex flex-col items-center gap-1.5" data-step-state={s.state}>
                     <span
                       className={cx(
-                        'flex size-6 items-center justify-center rounded-full p-1',
+                        'flex size-7 items-center justify-center rounded-tag p-1',
                         s.state === 'done'
                           ? 'bg-brand text-white'
                           : s.state === 'active'
-                            ? 'bg-brand-soft text-brand ring-2 ring-brand/40'
-                            : 'bg-bg-subtle text-muted ring-1 ring-line',
+                            ? 'bg-brand-wash text-brand ring-2 ring-brand'
+                            : 'bg-surface text-muted ring-1 ring-line-strong',
                       )}
                     >
                       {s.state === 'done' ? (
                         <Icon kind="check" />
                       ) : (
-                        <span className="size-1.5 rounded-full bg-current" />
+                        <span className="size-1.5 rounded-[1px] bg-current" />
                       )}
                     </span>
                     <span className={s.state === 'todo' ? 'text-muted' : 'font-medium text-ink'}>{t(lang, s.key)}</span>
@@ -220,21 +242,17 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
 
         {view === 'ready' && (
           <>
-            {header('bg-success-soft text-success', 'check', 'dlp.ready.title', 'dlp.ready.body')}
-            <ul
-              className="flex flex-col divide-y divide-line rounded-xl border border-line"
-              data-testid="download-files"
-            >
+            <ul className="flex flex-col divide-y divide-line border-y-2 border-y-ink" data-testid="download-files">
               {files.map((f) => {
                 const label = fileLabel(lang, f);
                 return (
-                  <li key={f.name} className="flex items-center gap-3 p-3 sm:p-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft p-2.5 text-brand">
+                  <li key={f.name} className="flex items-center gap-3 py-4">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-panel bg-brand p-2.5 text-white">
                       <Icon kind="file" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-sm font-semibold break-words text-ink">{label.title}</span>
-                      <span className="tabular text-xs text-muted" data-testid="file-details">
+                      <span className="font-display text-lg font-extrabold break-words text-ink">{label.title}</span>
+                      <span className="tabular text-[13px] text-muted" data-testid="file-details">
                         {label.sub}
                       </span>
                       <span className="truncate font-mono text-[11px] text-muted">
@@ -245,7 +263,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                       href={f.url}
                       download={f.name}
                       data-testid={`file-${f.name}`}
-                      className={cx(buttonClass('primary', 'sm'), 'shrink-0')}
+                      className={cx(buttonClass('primary', 'md'), 'shrink-0')}
                     >
                       <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
                         <path
@@ -264,25 +282,23 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
               })}
             </ul>
             {files.length > 1 && (
-              <Button variant="secondary" data-testid="download-all" onClick={downloadAll} className="min-h-12">
+              <Button variant="secondary" data-testid="download-all" onClick={downloadAll} size="lg">
                 {t(lang, 'dlp.downloadAll')}
               </Button>
             )}
           </>
         )}
 
-        {view === 'expired' && problem('warning', 'clock', 'dlp.expired.title', 'dlp.expired.body')}
-        {view === 'failed' && problem('danger', 'alert', 'dlp.failed.title', 'dlp.failed.body')}
-        {view === 'notFound' && problem('info', 'alert', 'dlp.notFound.title', 'dlp.notFound.body')}
-      </div>
-      <div className="flex items-center justify-center gap-5">
-        <Link href="/studio" className={textLink}>
-          {t(lang, 'dlp.studio')}
-        </Link>
-        <Link href="/" className={textLink}>
-          {t(lang, 'nav.home')}
-        </Link>
-      </div>
+        {problemView?.body}
+        <div className="flex items-center gap-6 border-t border-line pt-6">
+          <Link href="/studio" className={textLink}>
+            {t(lang, 'dlp.studio')}
+          </Link>
+          <Link href="/" className={textLink}>
+            {t(lang, 'nav.home')}
+          </Link>
+        </div>
+      </Container>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import { getDraft, listEventViews } from '@/lib/draft';
 import { defaultDesign } from '@/lib/design';
 import { getLang, t } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
-import { Container } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +27,7 @@ export default async function Page() {
   const events = draft ? await listEventViews(draft, lang) : [];
 
   return (
-    <Container>
+    <>
       <CalendarApp
         key={lang}
         lang={lang}
@@ -39,6 +38,6 @@ export default async function Page() {
         selections={draft?.selections ?? emptySelections}
         initialEvents={events}
       />
-    </Container>
+    </>
   );
 }

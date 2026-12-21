@@ -28,6 +28,38 @@
   --danger-soft: #fdecea;
   --font-ui: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  /* Shape and voice of the shared ui primitives. The values here are the admin's; the public site
+     re-sets them under .rz-poster, so one primitive serves both without a className override. */
+  --font-label-face: var(--font-ui);
+  --r-ctl: 0.5rem;
+  --r-card: 0.75rem;
+  --r-tag: 0.375rem;
+  --r-panel: 1rem;
+  --ctl-shadow: 0 1px 2px rgb(26 21 35 / 0.12);
+}
+
+/*
+ * The public site's world: «The Poster». Only the site layout's <body> carries .rz-poster, so the admin
+ * (its own root layout, same :root tokens) never sees these values. Waves Purple drenches whole bands;
+ * working surfaces are white with hard ink-tinted rules; Alexandria sets the display and the labels.
+ */
+.rz-poster {
+  --line: #e6e1ec;
+  --line-strong: #cbc2d7;
+  --bg-subtle: #f6f3f9;
+  --font-heading: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-label-face: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --r-ctl: 6px;
+  --r-card: 6px;
+  --r-tag: 3px;
+  --r-panel: 6px;
+  --ctl-shadow: none;
+  /* On the purple field */
+  --on-brand-muted: #dccdea;
+  --on-brand-faint: #b99ad2;
+  --brand-rule: rgb(255 255 255 / 0.2);
+  --brand-outline: #9466bd;
+  --brand-wash: #efe7f6;
 }
 
 @theme inline {
@@ -51,6 +83,17 @@
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-ui);
   --font-display: var(--font-heading);
+  --font-label: var(--font-label-face);
+  --color-on-brand-muted: var(--on-brand-muted);
+  --color-on-brand-faint: var(--on-brand-faint);
+  --color-brand-rule: var(--brand-rule);
+  --color-brand-outline: var(--brand-outline);
+  --color-brand-wash: var(--brand-wash);
+  --radius-ctl: var(--r-ctl);
+  --radius-card: var(--r-card);
+  --radius-tag: var(--r-tag);
+  --radius-panel: var(--r-panel);
+  --shadow-ctl: var(--ctl-shadow);
   --shadow-raised: 0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06),
     0 12px 28px -8px rgb(26 21 35 / 0.14);
   --shadow-paper: 0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28);
@@ -99,6 +142,104 @@ a {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---- The Poster: browser surfaces ---- */
+.rz-poster {
+  font-size: 15px;
+  line-height: 1.7;
+  scrollbar-color: #c8bdd6 transparent;
+}
+.rz-poster ::selection {
+  background: var(--brand);
+  color: #ffffff;
+}
+.rz-poster .rz-band ::selection {
+  background: #ffffff;
+  color: var(--brand-strong);
+}
+/* On the purple field the focus ring turns Waves Blue (3:1 on purple), drawn a little heavier. */
+.rz-poster .rz-band :focus-visible {
+  outline-color: var(--accent);
+  outline-width: 3px;
+}
+.rz-poster :is(input, select, textarea) {
+  accent-color: var(--brand);
+}
+
+/* A purple band, full-bleed. Text on it is white or lavender-tinted white, never gray. */
+.rz-band {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+/* Outlined poster numerals: a stroke with no visible fill, which fills solid when the step is answered.
+   Alexandria's digits are built from overlapping contours, so the stroke is painted under a fill in the
+   ground colour (paint-order) and twice as wide: the inner overlaps disappear, the outer half shows. */
+.rz-outline,
+.rz-outline-on-brand,
+.rz-outline-light {
+  paint-order: stroke fill;
+}
+.rz-outline {
+  color: var(--surface);
+  -webkit-text-stroke: 3px var(--brand);
+  transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rz-outline[data-filled='true'] {
+  color: var(--brand);
+}
+.rz-outline-on-brand {
+  color: var(--brand);
+  -webkit-text-stroke: 4px var(--brand-outline);
+}
+.rz-outline-light {
+  color: var(--brand);
+  -webkit-text-stroke: 3px var(--on-brand-faint);
+}
+
+/* The hero's one orchestrated entrance: the headline clip-reveals upward, the rest follows 80ms apart,
+   the printed sheet rises 24px. Only when motion is welcome; otherwise everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .rz-enter-clip {
+    animation: rz-clip-up 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .rz-enter-rise {
+    animation: rz-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .rz-enter-sheet {
+    animation: rz-sheet 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes rz-clip-up {
+  from {
+    clip-path: inset(100% -0.5em -0.5em -0.5em);
+    transform: translateY(0.35em);
+  }
+  to {
+    clip-path: inset(-0.5em -0.5em -0.5em -0.5em);
+    transform: none;
+  }
+}
+@keyframes rz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rz-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

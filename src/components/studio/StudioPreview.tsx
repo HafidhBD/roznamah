@@ -70,8 +70,8 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
   };
 
   const navBtn = cx(
-    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
-    'hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40',
+    'flex size-11 items-center justify-center rounded-ctl border border-line-strong bg-surface text-ink transition-colors duration-150',
+    'hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-35',
     focusRing,
   );
 
@@ -92,12 +92,12 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
           <p
             data-testid="preview-index"
             data-index={index}
-            className="font-display font-semibold text-ink"
+            className="font-display text-xl font-black text-ink md:text-2xl"
             aria-live="polite"
           >
             {label(index)}
           </p>
-          <p className="tabular text-xs text-muted">
+          <p className="tabular font-label text-xs text-muted">
             {index + 1} / {PAGES} · {t(lang, 'studio.preview.format')}
           </p>
         </div>
@@ -140,11 +140,11 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
             aria-current={i === index ? 'page' : undefined}
             onClick={() => setIndex(i)}
             className={cx(
-              'min-h-8 shrink-0 rounded-lg border px-3 text-xs transition-colors duration-150',
+              'min-h-9 shrink-0 rounded-tag border px-3 font-label text-xs font-medium transition-colors duration-150',
               focusRing,
               i === index
-                ? 'border-brand bg-brand-soft font-semibold text-brand'
-                : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
+                ? 'border-brand bg-brand font-semibold text-white'
+                : 'border-line-strong bg-surface text-ink hover:border-brand hover:text-brand',
             )}
           >
             {short(i)}

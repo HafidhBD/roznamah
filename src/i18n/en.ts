@@ -410,4 +410,8 @@ export const en: Messages = {
   'email.download.validity': 'This download link is valid for 7 days.',
   'email.download.fallback': 'If the button does not work, paste this link into your browser:',
   'email.download.footer': 'Roznamah · designed and prepared by Waves',
+  'plan.hero.secondary': 'or open your calendar',
+  'plan.title': 'Four answers make your calendar',
+  'plan.progress': '{n} of 4 answered',
+  'plan.results.rank': 'Rank',
 };

@@ -19,6 +19,13 @@ export function monthLabel(lang: Lang, year: number, month0: number, style: 'lon
   }).format(new Date(Date.UTC(year, month0, 1, 12)));
 }
 
+/** The month's name alone (no year), for the poster-scale month heading. */
+export function monthOnly(lang: Lang, year: number, month0: number) {
+  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', month: 'long' }).format(
+    new Date(Date.UTC(year, month0, 1, 12)),
+  );
+}
+
 export function dayLabel(lang: Lang, iso: string) {
   return new Intl.DateTimeFormat(locale(lang), {
     timeZone: 'UTC',
@@ -30,7 +37,9 @@ export function dayLabel(lang: Lang, iso: string) {
 }
 
 export function shortDate(lang: Lang, iso: string) {
-  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(parseIso(iso));
+  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(
+    parseIso(iso),
+  );
 }
 
 export function weekdayLabel(lang: Lang, dow: number, style: 'short' | 'long' = 'short') {

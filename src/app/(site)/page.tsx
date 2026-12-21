@@ -11,7 +11,7 @@ import { HowItWorks } from '@/components/home/HowItWorks';
 import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
-import { buttonClass, Container } from '@/components/ui';
+import { buttonClass, Container, cx, focusRing } from '@/components/ui';
 
 /** Waves brand colours, for the hero before the visitor has a design. */
 const WAVES_PALETTE = { primary: '#662D91', secondary: '#3399D6' };
@@ -84,43 +84,59 @@ export default async function Page() {
   ];
 
   return (
-    <Container className="flex flex-col gap-16 md:gap-24">
-      <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
-        <div className="flex flex-col items-start gap-6">
-          <p data-testid="hero-eyebrow" className="-mb-2 text-[15px] font-semibold text-brand md:text-base">
-            {t(lang, 'plan.hero.eyebrow')}
-          </p>
-          <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-            {t(lang, 'plan.hero.title')}
-          </h1>
-          <div className="flex max-w-xl flex-col gap-3">
-            <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
-              {t(lang, 'plan.hero.subtitle')}
-            </p>
-            <p data-testid="hero-body" className="text-[15px] leading-relaxed text-muted md:text-[17px]">
-              {t(lang, 'plan.hero.body')}
-            </p>
-          </div>
-          <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
-            {stats.map((s, i) => (
-              <span key={s.label} className="flex items-baseline gap-1.5">
-                {i > 0 && (
-                  <span aria-hidden className="me-1.5 text-line-strong">
-                    ·
+    <>
+      <section aria-labelledby="hero-title" className="rz-band relative overflow-hidden">
+        <Container className="grid items-center gap-12 pt-12 pb-14 md:pt-16 lg:min-h-[calc(80vh-4rem)] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:py-16">
+          <div className="relative z-10 flex flex-col items-start gap-8">
+            <h1
+              id="hero-title"
+              className="rz-enter-clip max-w-[12ch] font-display text-[56px] leading-[1.05] font-black text-white md:text-[72px] lg:text-[88px]"
+            >
+              {t(lang, 'plan.hero.title')}
+            </h1>
+            <div className="rz-enter-rise flex max-w-xl flex-col gap-3 [animation-delay:80ms]">
+              <p data-testid="hero-lead" className="text-[19px] leading-relaxed font-medium text-white md:text-[22px]">
+                {t(lang, 'plan.hero.subtitle')}
+              </p>
+              <p data-testid="hero-body" className="text-base leading-[1.8] text-on-brand-muted md:text-[17px]">
+                {t(lang, 'plan.hero.body')}
+              </p>
+            </div>
+            <p className="rz-enter-rise flex flex-wrap gap-x-10 gap-y-4 [animation-delay:160ms]">
+              {stats.map((s) => (
+                <span key={s.label} className="flex items-baseline gap-2.5">
+                  <span className="tabular font-display text-[40px] leading-none font-extrabold text-white md:text-5xl">
+                    {s.value}
                   </span>
+                  <span className="font-label text-sm font-medium text-on-brand-muted">{s.label}</span>
+                </span>
+              ))}
+            </p>
+            <div className="rz-enter-rise flex flex-wrap items-center gap-x-6 gap-y-4 [animation-delay:240ms]">
+              <Link href="#plan" data-testid="hero-cta" className={buttonClass('inverse', 'lg')}>
+                {t(lang, 'plan.hero.cta')}
+              </Link>
+              <Link
+                href="/calendar"
+                className={cx(
+                  'rounded-tag font-label text-[15px] font-medium text-white underline decoration-white/40 underline-offset-[6px] transition-colors duration-150 hover:decoration-white',
+                  focusRing,
                 )}
-                <span className="font-semibold text-ink">{s.value}</span>
-                {s.label}
-              </span>
-            ))}
-          </p>
-          <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'md')}>
-            {t(lang, 'plan.hero.cta')}
-          </Link>
-        </div>
-        <HeroPreview snapshot={snapshot} lang={lang} />
+              >
+                {t(lang, 'plan.hero.secondary')}
+              </Link>
+            </div>
+          </div>
+          <HeroPreview snapshot={snapshot} lang={lang} />
+        </Container>
+        <Container className="relative z-10">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-brand-rule py-4 font-label text-sm text-on-brand-muted">
+            <p data-testid="hero-eyebrow">{t(lang, 'plan.hero.eyebrow')}</p>
+            <p>{t(lang, 'brand.tagline')}</p>
+          </div>
+        </Container>
       </section>
-      <div id="plan">
+      <Container id="plan" className="py-16 md:py-24">
         <PlanBuilder
           key={lang}
           lang={lang}
@@ -132,8 +148,8 @@ export default async function Page() {
             events: views,
           }}
         />
-      </div>
+      </Container>
       <HowItWorks lang={lang} />
-    </Container>
+    </>
   );
 }
