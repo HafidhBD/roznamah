@@ -398,4 +398,8 @@ export const ar = {
   'email.download.validity': 'رابط التحميل صالح لمدة 7 أيام.',
   'email.download.fallback': 'إن لم يعمل الزر، انسخ هذا الرابط في المتصفح:',
   'email.download.footer': 'رَزنامة · تصميم وإعداد ويفز',
+  'home.slug.spec': 'A4 · 210×297 مم · نزف 3 مم · علامات قص',
+  'plan.proof.title': 'البروفة الحيّة',
+  'plan.proof.hint': 'كل مناسبة تضيفها تُطبع هنا على صفحة شهرها.',
+  'plan.proof.inMonth': 'مناسبة في هذا الشهر',
 } as const;

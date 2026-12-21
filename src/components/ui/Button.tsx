@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cx, focusRing } from './cx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'sm' | 'md';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white shadow-[0_1px_2px_rgb(26_21_35/0.12)] hover:bg-brand-strong',
@@ -12,6 +12,7 @@ const VARIANT: Record<ButtonVariant, string> = {
 const SIZE: Record<ButtonSize, string> = {
   sm: 'min-h-9 rounded-lg px-3.5 text-sm',
   md: 'min-h-11 rounded-lg px-5 text-[15px]',
+  lg: 'min-h-12 rounded-lg px-7 text-base',
 };
 
 /** Classes for a button-looking element (e.g. a next/link `<Link>`). */

@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className={cx('inline-grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-[#f1edf5] p-1', className)}
+      className={cx('inline-grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-table-edge p-1', className)}
     >
       {options.map((o) => {
         const on = o.value === value;

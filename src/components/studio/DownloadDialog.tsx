@@ -83,9 +83,11 @@ function FormatOption({
   return (
     <label
       className={cx(
-        'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors duration-150',
+        'flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors duration-150',
         'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
-        checked ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-line-strong hover:bg-bg-subtle',
+        checked
+          ? 'border-brand bg-brand-soft shadow-[inset_0_0_0_1px_var(--brand)]'
+          : 'border-line-strong bg-white hover:border-[#a99dbb] hover:bg-bg-subtle',
       )}
     >
       <input
@@ -235,9 +237,10 @@ export function DownloadDialog({
         closeLabel={t(lang, 'dl.close')}
         onClose={onClose}
         testId="download-dialog"
+        docket={<bdi dir="ltr">A4 · A3</bdi>}
       >
         <div data-testid="download-success" role="status" className="flex flex-col items-center gap-4 py-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-success-soft text-success">
+          <span className="flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand ring-1 ring-[#e3d6ee]">
             <svg viewBox="0 0 24 24" className="size-8" aria-hidden>
               <path
                 d="M3 7.5 12 13l9-5.5M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z"
@@ -252,7 +255,7 @@ export function DownloadDialog({
           <p
             dir="ltr"
             data-testid="download-success-email"
-            className="max-w-full rounded-lg bg-bg-subtle px-3 py-1.5 font-mono text-sm break-all text-ink ring-1 ring-line"
+            className="tabular max-w-full rounded-md bg-bg-subtle px-3 py-1.5 text-sm font-medium break-all text-ink ring-1 ring-line"
           >
             {sentTo}
           </p>
@@ -273,6 +276,7 @@ export function DownloadDialog({
       closeLabel={t(lang, 'dl.close')}
       onClose={onClose}
       testId="download-dialog"
+      docket={<bdi dir="ltr">A4 · A3</bdi>}
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-5" data-testid="download-form">
         <p className="text-sm text-muted">{t(lang, 'dl.intro')}</p>
@@ -388,7 +392,7 @@ export function DownloadDialog({
         )}
 
         <div className="flex flex-col gap-2">
-          <Button type="submit" data-testid="download-submit" loading={busy} className="min-h-12 text-base">
+          <Button type="submit" data-testid="download-submit" loading={busy} size="lg">
             {t(lang, busy ? 'dl.submitting' : 'dl.submit')}
           </Button>
           <p data-testid="download-notice" className="text-center text-xs leading-relaxed text-muted">

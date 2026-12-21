@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { cx, focusRing } from '@/components/ui';
+import { ColorBar } from '@/components/site/press';
 
 type Props = {
   title: string;
@@ -10,11 +11,13 @@ type Props = {
   closeLabel: string;
   onClose: () => void;
   testId: string;
+  /** A short spec line for a docket strip above the title (the download dialog). */
+  docket?: React.ReactNode;
   children: React.ReactNode;
 };
 
 /** Bottom sheet on phones, centered card from `sm` up. Escape and the backdrop close it. */
-export function Modal({ title, subtitle, closeLabel, onClose, testId, children }: Props) {
+export function Modal({ title, subtitle, closeLabel, onClose, testId, docket, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   const onCloseRef = useRef(onClose);
@@ -57,7 +60,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div aria-hidden className="absolute inset-0 bg-ink/40" onClick={onClose} />
+      <div aria-hidden className="absolute inset-0 bg-[#1a1523]/45" onClick={onClose} />
       <div
         ref={ref}
         role="dialog"
@@ -65,11 +68,17 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
         aria-label={title}
         tabIndex={-1}
         data-testid={testId}
-        className="relative flex max-h-[88vh] w-full flex-col rounded-t-2xl border border-line bg-surface shadow-raised outline-none sm:max-w-lg sm:rounded-2xl"
+        className="rz-lay relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-lg bg-white shadow-paper outline-none sm:max-w-lg sm:rounded-[3px]"
       >
+        {docket && (
+          <div className="flex items-center justify-between gap-3 border-b border-line bg-bg-subtle px-5 py-2">
+            <ColorBar />
+            <span className="tabular text-[12px] text-muted">{docket}</span>
+          </div>
+        )}
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex flex-col gap-1">
-            <h2 className="font-display text-lg leading-snug font-semibold text-ink">{title}</h2>
+            <h2 className="font-display text-lg leading-snug font-bold text-ink">{title}</h2>
             {subtitle && (
               <p data-testid="dialog-subtitle" className="text-[15px] font-medium text-brand">
                 {subtitle}

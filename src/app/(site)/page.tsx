@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
 import { buttonClass, Container } from '@/components/ui';
+import { ColorBar, Sheet, Slug } from '@/components/site/press';
 
 /** Waves brand colours, for the hero before the visitor has a design. */
 const WAVES_PALETTE = { primary: '#662D91', secondary: '#3399D6' };
@@ -76,7 +77,8 @@ export default async function Page() {
   const design = draft ? { ...newDraftDesign(lang), ...draft.design } : { ...newDraftDesign(lang), ...WAVES_PALETTE };
   const previewViews = views.length ? views : await listNationalEventViews(startMonth, lang, design.primary);
   const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
-  const snapshot = assembleSnapshot(design, startMonth, previewViews, logoPath ? logoUrlFor(logoPath) : null);
+  const logoUrl = logoPath ? logoUrlFor(logoPath) : null;
+  const snapshot = assembleSnapshot(design, startMonth, previewViews, logoUrl);
 
   const stats = [
     { value: total, label: t(lang, 'plan.stat.occasions') },
@@ -85,40 +87,69 @@ export default async function Page() {
 
   return (
     <Container className="flex flex-col gap-16 md:gap-24">
-      <section className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-6">
-        <div className="flex flex-col items-start gap-6">
-          <p data-testid="hero-eyebrow" className="-mb-2 text-[15px] font-semibold text-brand md:text-base">
-            {t(lang, 'plan.hero.eyebrow')}
-          </p>
-          <h1 className="max-w-[20ch] font-display text-balance text-[40px] leading-[1.15] font-bold text-ink md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-            {t(lang, 'plan.hero.title')}
-          </h1>
-          <div className="flex max-w-xl flex-col gap-3">
-            <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
-              {t(lang, 'plan.hero.subtitle')}
-            </p>
-            <p data-testid="hero-body" className="text-[15px] leading-relaxed text-muted md:text-[17px]">
-              {t(lang, 'plan.hero.body')}
-            </p>
+      <section aria-labelledby="hero-title" className="flex flex-col gap-6 pt-3 sm:gap-8 sm:pt-4">
+        <Sheet lay className="flex flex-col px-5 pt-7 pb-6 sm:px-10 sm:pt-8 sm:pb-7 lg:px-14">
+          <div className="grid gap-4 border-b border-line pb-6 sm:pb-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-end lg:gap-14">
+            <h1
+              id="hero-title"
+              className="font-display text-[40px] leading-[1.2] font-bold text-ink sm:text-5xl lg:text-[60px] lg:leading-[1.12]"
+            >
+              {t(lang, 'plan.hero.title')}
+            </h1>
+            <div className="flex flex-col gap-2.5 lg:pb-1.5">
+              <p data-testid="hero-lead" className="text-[17px] leading-relaxed font-medium text-ink md:text-[19px]">
+                {t(lang, 'plan.hero.subtitle')}
+              </p>
+              <p data-testid="hero-body" className="text-[15px] leading-[1.8] text-muted md:text-base">
+                {t(lang, 'plan.hero.body')}
+              </p>
+            </div>
           </div>
-          <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
-            {stats.map((s, i) => (
-              <span key={s.label} className="flex items-baseline gap-1.5">
-                {i > 0 && (
-                  <span aria-hidden className="me-1.5 text-line-strong">
-                    ·
-                  </span>
-                )}
-                <span className="font-semibold text-ink">{s.value}</span>
-                {s.label}
-              </span>
-            ))}
-          </p>
-          <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'md')}>
-            {t(lang, 'plan.hero.cta')}
-          </Link>
+
+          <div className="py-7 sm:py-8">
+            <HeroPreview snapshot={snapshot} lang={lang} />
+          </div>
+
+          <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between sm:pt-7">
+            <p className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-muted">
+              {stats.map((s, i) => (
+                <span key={s.label} className="flex items-baseline gap-1.5">
+                  {i > 0 && (
+                    <span aria-hidden className="me-1.5 text-line-strong">
+                      ·
+                    </span>
+                  )}
+                  <span className="font-display font-bold text-ink">{s.value}</span>
+                  {s.label}
+                </span>
+              ))}
+            </p>
+            <Link href="#plan" data-testid="hero-cta" className={buttonClass('primary', 'lg')}>
+              {t(lang, 'plan.hero.cta')}
+              <svg viewBox="0 0 20 20" aria-hidden className="size-4">
+                <path
+                  d="M10 4v11m0 0-4.5-4.5M10 15l4.5-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+          </div>
+        </Sheet>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1">
+          <Slug>
+            <span data-testid="hero-eyebrow" className="font-semibold text-ink">
+              {t(lang, 'plan.hero.eyebrow')}
+            </span>
+            <span aria-hidden>·</span>
+            <span>{t(lang, 'home.slug.spec')}</span>
+          </Slug>
+          <ColorBar />
         </div>
-        <HeroPreview snapshot={snapshot} lang={lang} />
       </section>
       <div id="plan">
         <PlanBuilder
@@ -126,6 +157,8 @@ export default async function Page() {
           lang={lang}
           taxonomy={taxonomy}
           months={monthOptions(lang, startMonth)}
+          design={design}
+          logoUrl={logoUrl}
           initial={{
             selections: draft?.selections ?? emptySelections,
             startMonth,

@@ -30,6 +30,25 @@
   --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
+:root {
+  /* Press-proof world (public site only; the admin never carries .rz-site). */
+  --table: #efedf3;
+  --table-edge: #e6e2ec;
+  --ink-lavender: #cdb8e0;
+  --font-kufi: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --ease-paper: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The public site sits on a cool violet-grey light table; sheets on it stay white. */
+.rz-site {
+  --bg: var(--table);
+  --bg-subtle: #f6f5f9;
+  --line: #dcd7e4;
+  --line-strong: #c9c1d6;
+  --font-heading: var(--font-kufi);
+  scrollbar-color: #c3bbd0 var(--table);
+}
+
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
@@ -51,6 +70,10 @@
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-ui);
   --font-display: var(--font-heading);
+  --color-table: var(--table);
+  --color-table-edge: var(--table-edge);
+  --color-lavender: var(--ink-lavender);
+  --ease-paper: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-raised: 0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06),
     0 12px 28px -8px rgb(26 21 35 / 0.14);
   --shadow-paper: 0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28);
@@ -111,4 +134,72 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   body:has([data-plan-bar]) [data-testid='site-footer'] {
     padding-bottom: 5rem;
   }
+}
+
+/* ---------- Press-proof world (site only) ---------- */
+.rz-site ::selection {
+  background: var(--ink-lavender);
+  color: var(--ink);
+}
+.rz-site :is(input, textarea) {
+  caret-color: var(--brand);
+}
+.rz-site ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.rz-site ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rz-site ::-webkit-scrollbar-thumb {
+  background: #c9c1d6;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+.rz-site ::-webkit-scrollbar-thumb:hover {
+  background-color: #a99dbb;
+}
+
+/* A sheet laid on the table: it slides 12px and its shadow grows, never fades or bounces. */
+@keyframes rz-lay {
+  from {
+    transform: translateY(12px);
+    box-shadow: 0 1px 1px rgb(26 21 35 / 0.06);
+  }
+}
+.rz-lay {
+  animation: rz-lay 400ms var(--ease-paper) both;
+}
+
+/* Crop marks and registration targets ink in: the stroke draws from nothing. */
+@keyframes rz-ink {
+  from {
+    stroke-dashoffset: var(--rz-ink-len, 24);
+  }
+}
+.rz-ink path,
+.rz-ink line,
+.rz-ink circle {
+  stroke-dasharray: var(--rz-ink-len, 24);
+  animation: rz-ink 500ms var(--ease-paper) both;
+}
+
+/* The proof mark that lands on the day of an occasion just added (600 ms). */
+@keyframes rz-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+.rz-pulse {
+  animation: rz-pulse 600ms var(--ease-paper) both;
 }

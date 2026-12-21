@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { CalendarDocument, pageSizeMm } from '@/components/calendar-document/CalendarDocument';
 import { DEFAULT_FORMAT, monthName } from '@/components/calendar-document/doc';
 import { cx, focusRing } from '@/components/ui';
+import { CropMarks, Slug } from '@/components/site/press';
 import { t, type Lang } from '@/i18n/core';
 import type { CalendarSnapshot } from '@/lib/snapshot-core';
 
@@ -42,7 +43,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
     const fit = () => {
       const byWidth = el.clientWidth / wPx;
       const wide = window.matchMedia('(min-width: 1024px)').matches;
-      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 290) / hPx) : Infinity;
+      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 330) / hPx) : Infinity;
       setScale(Math.min(byWidth, byHeight, 1.2));
     };
     fit();
@@ -70,8 +71,8 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
   };
 
   const navBtn = cx(
-    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
-    'hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40',
+    'flex size-10 items-center justify-center rounded-lg border border-line-strong bg-white text-ink transition-colors duration-150',
+    'hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line-strong disabled:hover:text-ink',
     focusRing,
   );
 
@@ -92,13 +93,10 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
           <p
             data-testid="preview-index"
             data-index={index}
-            className="font-display font-semibold text-ink"
+            className="font-display font-bold text-ink"
             aria-live="polite"
           >
             {label(index)}
-          </p>
-          <p className="tabular text-xs text-muted">
-            {index + 1} / {PAGES} · {t(lang, 'studio.preview.format')}
           </p>
         </div>
         <button
@@ -113,20 +111,44 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
         </button>
       </div>
 
-      <div ref={box} className="w-full">
-        <div
-          data-testid="preview"
-          className="relative mx-auto overflow-hidden rounded-[3px] bg-white shadow-paper ring-1 ring-black/5"
-          style={{ width: wPx * scale, height: hPx * scale, visibility: scale ? 'visible' : 'hidden' }}
-        >
+      <div className="px-6 pt-4 pb-2 sm:px-8">
+        <div ref={box} className="w-full">
           <div
-            className="absolute left-0 top-0"
-            style={{ width: wPx, transform: `scale(${scale})`, transformOrigin: '0 0' }}
+            className="relative mx-auto"
+            style={{
+              width: wPx * scale,
+              visibility: scale ? 'visible' : 'hidden',
+            }}
           >
-            <CalendarDocument data={snapshot} format={format} mode="preview" pages={[index]} />
+            <CropMarks />
+            <div
+              key={index}
+              data-testid="preview"
+              className="rz-lay relative mx-auto overflow-hidden rounded-[3px] bg-white shadow-paper ring-1 ring-black/5"
+              style={{ width: wPx * scale, height: hPx * scale }}
+            >
+              <div
+                className="absolute left-0 top-0"
+                style={{
+                  width: wPx,
+                  transform: `scale(${scale})`,
+                  transformOrigin: '0 0',
+                }}
+              >
+                <CalendarDocument data={snapshot} format={format} mode="preview" pages={[index]} />
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      <Slug className="justify-center">
+        <span>
+          {index + 1} / {PAGES}
+        </span>
+        <span aria-hidden>·</span>
+        <span>{t(lang, 'studio.preview.format')}</span>
+      </Slug>
 
       <nav
         aria-label={t(lang, 'studio.preview.pages')}
@@ -144,7 +166,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
               focusRing,
               i === index
                 ? 'border-brand bg-brand-soft font-semibold text-brand'
-                : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
+                : 'border-line bg-white text-muted hover:border-line-strong hover:text-ink',
             )}
           >
             {short(i)}

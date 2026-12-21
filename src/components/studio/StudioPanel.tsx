@@ -91,7 +91,7 @@ function useDesignSaver() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 px-5 py-6">
-      <h2 className="font-display text-[15px] font-semibold text-ink">{title}</h2>
+      <h2 className="font-display text-[15px] font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -283,8 +283,14 @@ function TemplateThumb({
 
 const TEMPLATE_TEXT: Record<TemplateKey, { name: MessageKey; desc: MessageKey }> = {
   photo: { name: 'studio.template.photo', desc: 'studio.template.photo.desc' },
-  modern: { name: 'studio.template.modern', desc: 'studio.template.modern.desc' },
-  official: { name: 'studio.template.official', desc: 'studio.template.official.desc' },
+  modern: {
+    name: 'studio.template.modern',
+    desc: 'studio.template.modern.desc',
+  },
+  official: {
+    name: 'studio.template.official',
+    desc: 'studio.template.official.desc',
+  },
 };
 
 export function StudioPanel({
@@ -304,7 +310,10 @@ export function StudioPanel({
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
   const [palette, setPalette] = useState(initialPalette);
   const [paletteTarget, setPaletteTarget] = useState<'primary' | 'secondary'>('primary');
-  const [upload, setUpload] = useState<{ busy: boolean; error: MessageKey | null }>({ busy: false, error: null });
+  const [upload, setUpload] = useState<{
+    busy: boolean;
+    error: MessageKey | null;
+  }>({ busy: false, error: null });
   const fileInput = useRef<HTMLInputElement>(null);
   const saver = useDesignSaver();
 
@@ -325,7 +334,10 @@ export function StudioPanel({
     const form = new FormData();
     form.append('file', file);
     try {
-      const res = await fetch('/api/draft/logo', { method: 'POST', body: form });
+      const res = await fetch('/api/draft/logo', {
+        method: 'POST',
+        body: form,
+      });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
         setLogoUrl(body.logoUrl);
@@ -333,7 +345,10 @@ export function StudioPanel({
         setUpload({ busy: false, error: null });
       } else {
         const code = ['TOO_LARGE', 'BAD_TYPE', 'CORRUPT'].includes(body.error) ? body.error : 'generic';
-        setUpload({ busy: false, error: `studio.logo.err.${code}` as MessageKey });
+        setUpload({
+          busy: false,
+          error: `studio.logo.err.${code}` as MessageKey,
+        });
       }
     } catch {
       setUpload({ busy: false, error: 'studio.logo.err.generic' });
@@ -365,7 +380,7 @@ export function StudioPanel({
     <div className="flex flex-col gap-6 pb-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
+          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-[40px]">
             {t(lang, 'studio.title')}
           </h1>
           <p className="text-sm text-muted">{t(lang, 'studio.subtitle')}</p>
@@ -421,7 +436,7 @@ export function StudioPanel({
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-8">
-        <aside className="order-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:order-1">
+        <aside className="order-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-white lg:order-1">
           <Section title={t(lang, 'studio.section.identity')}>
             <Field label={t(lang, 'studio.orgNameAr')}>
               <input
@@ -444,7 +459,7 @@ export function StudioPanel({
               />
             </Field>
             <Labeled label={t(lang, 'studio.logo')}>
-              <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-bg-subtle p-3">
+              <div className="flex items-center gap-3 rounded-lg border border-dashed border-line-strong bg-bg-subtle p-3">
                 <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-line">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -512,7 +527,7 @@ export function StudioPanel({
 
           <Section title={t(lang, 'studio.section.colors')}>
             {palette.length > 0 && (
-              <div className="flex flex-col gap-3 rounded-xl bg-bg-subtle p-3 ring-1 ring-line">
+              <div className="flex flex-col gap-3 rounded-lg bg-bg-subtle p-3 ring-1 ring-line">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-ink">{t(lang, 'studio.palette')}</span>
                   <div className="flex items-center gap-1 text-xs">
@@ -723,7 +738,7 @@ export function StudioPanel({
           </Section>
         </aside>
 
-        <div className="order-1 min-w-0 rounded-2xl border border-line bg-bg-subtle p-4 sm:p-6 lg:sticky lg:top-[88px] lg:order-2">
+        <div className="order-1 min-w-0 lg:sticky lg:top-[88px] lg:order-2">
           <StudioPreview lang={lang} snapshot={snapshot} />
         </div>
       </div>

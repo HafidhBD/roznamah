@@ -6,6 +6,7 @@ import { Alert, Button, buttonClass, cx, focusRing } from '@/components/ui';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { DownloadStatus } from '@/lib/downloads';
 import type { DownloadFile } from '@/db/schema';
+import { ColorBar, CropMarks, Slug } from '@/components/site/press';
 
 const POLL_MS = 3000;
 const AGAIN_HREF = '/studio?download=1';
@@ -34,7 +35,9 @@ function useDownloadStatus(token: string, initial: DownloadStatus | null) {
     let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
       try {
-        const res = await fetch(`/api/downloads/${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/downloads/${encodeURIComponent(token)}`, {
+          cache: 'no-store',
+        });
         if (res.ok && !stop) setStatus(await res.json());
         if (res.status === 404 && !stop) setStatus(null);
       } catch {
@@ -126,18 +129,14 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
       <span className={cx('flex size-14 items-center justify-center rounded-full p-3.5', tone)}>
         <Icon kind={icon} />
       </span>
-      <h1 className="font-display text-2xl leading-snug font-bold text-ink md:text-[28px]">{t(lang, title)}</h1>
+      <h1 className="font-display text-2xl leading-snug font-bold text-ink md:text-[30px]">{t(lang, title)}</h1>
       {body && <p className="max-w-md text-[15px] leading-relaxed text-muted">{t(lang, body)}</p>}
     </div>
   );
 
   const textLink = cx('rounded text-sm font-medium text-accent-ink underline-offset-4 hover:underline', focusRing);
   const againButton = (
-    <Link
-      href={AGAIN_HREF}
-      data-testid="download-again"
-      className={cx(buttonClass('primary', 'md'), 'min-h-12 w-full')}
-    >
+    <Link href={AGAIN_HREF} data-testid="download-again" className={cx(buttonClass('primary', 'lg'), 'w-full')}>
       {t(lang, 'dlp.again')}
     </Link>
   );
@@ -163,7 +162,10 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
   );
 
   const steps: { key: MessageKey; state: 'done' | 'active' | 'todo' }[] = [
-    { key: 'dlp.step.queued', state: status?.status === 'queued' ? 'active' : 'done' },
+    {
+      key: 'dlp.step.queued',
+      state: status?.status === 'queued' ? 'active' : 'done',
+    },
     {
       key: 'dlp.step.rendering',
       state: status?.status === 'rendering' ? 'active' : status?.status === 'queued' ? 'todo' : 'done',
@@ -173,109 +175,120 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
 
   return (
     <div className="mx-auto flex max-w-[560px] flex-col gap-6 py-4" data-testid="download-page" data-state={view}>
-      <div className="flex flex-col gap-7 rounded-2xl border border-line bg-surface px-5 py-8 shadow-raised sm:px-10 sm:py-10">
-        {view === 'preparing' && (
-          <>
-            {header('bg-brand-soft text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
-            <div className="flex flex-col gap-5">
-              <div
-                role="progressbar"
-                aria-label={t(lang, 'dlp.preparing.title')}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(progress)}
-                className="h-1.5 overflow-hidden rounded-full bg-line"
-              >
+      <div className="rz-lay relative rounded-[3px] bg-white shadow-paper">
+        <CropMarks />
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2.5 sm:px-10">
+          <ColorBar />
+          <span className="tabular text-[12px] text-muted" dir="ltr">
+            A4 · A3 · PDF
+          </span>
+        </div>
+        <div className="flex flex-col gap-7 px-5 py-8 sm:px-10 sm:py-10">
+          {view === 'preparing' && (
+            <>
+              {header('bg-brand-soft text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
+              <div className="flex flex-col gap-5">
                 <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
-                  style={{ width: `${progress}%` }}
-                />
+                  role="progressbar"
+                  aria-label={t(lang, 'dlp.preparing.title')}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress)}
+                  className="h-1.5 overflow-hidden rounded-full bg-line"
+                >
+                  <div
+                    className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <ol className="grid grid-cols-3 gap-2 text-center text-xs">
+                  {steps.map((s) => (
+                    <li key={s.key} className="flex flex-col items-center gap-1.5" data-step-state={s.state}>
+                      <span
+                        className={cx(
+                          'flex size-6 items-center justify-center rounded-full p-1',
+                          s.state === 'done'
+                            ? 'bg-brand text-white'
+                            : s.state === 'active'
+                              ? 'bg-brand-soft text-brand ring-2 ring-brand/40'
+                              : 'bg-bg-subtle text-muted ring-1 ring-line',
+                        )}
+                      >
+                        {s.state === 'done' ? (
+                          <Icon kind="check" />
+                        ) : (
+                          <span className="size-1.5 rounded-full bg-current" />
+                        )}
+                      </span>
+                      <span className={s.state === 'todo' ? 'text-muted' : 'font-medium text-ink'}>
+                        {t(lang, s.key)}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-              <ol className="grid grid-cols-3 gap-2 text-center text-xs">
-                {steps.map((s) => (
-                  <li key={s.key} className="flex flex-col items-center gap-1.5" data-step-state={s.state}>
-                    <span
-                      className={cx(
-                        'flex size-6 items-center justify-center rounded-full p-1',
-                        s.state === 'done'
-                          ? 'bg-brand text-white'
-                          : s.state === 'active'
-                            ? 'bg-brand-soft text-brand ring-2 ring-brand/40'
-                            : 'bg-bg-subtle text-muted ring-1 ring-line',
-                      )}
-                    >
-                      {s.state === 'done' ? (
-                        <Icon kind="check" />
-                      ) : (
-                        <span className="size-1.5 rounded-full bg-current" />
-                      )}
-                    </span>
-                    <span className={s.state === 'todo' ? 'text-muted' : 'font-medium text-ink'}>{t(lang, s.key)}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </>
-        )}
+            </>
+          )}
 
-        {view === 'ready' && (
-          <>
-            {header('bg-success-soft text-success', 'check', 'dlp.ready.title', 'dlp.ready.body')}
-            <ul
-              className="flex flex-col divide-y divide-line rounded-xl border border-line"
-              data-testid="download-files"
-            >
-              {files.map((f) => {
-                const label = fileLabel(lang, f);
-                return (
-                  <li key={f.name} className="flex items-center gap-3 p-3 sm:p-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft p-2.5 text-brand">
-                      <Icon kind="file" />
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-sm font-semibold break-words text-ink">{label.title}</span>
-                      <span className="tabular text-xs text-muted" data-testid="file-details">
-                        {label.sub}
+          {view === 'ready' && (
+            <>
+              {header('bg-success-soft text-success', 'check', 'dlp.ready.title', 'dlp.ready.body')}
+              <ul
+                className="flex flex-col divide-y divide-line rounded-lg border border-line"
+                data-testid="download-files"
+              >
+                {files.map((f) => {
+                  const label = fileLabel(lang, f);
+                  return (
+                    <li key={f.name} className="flex items-center gap-3 p-3 sm:p-4">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft p-2.5 text-brand">
+                        <Icon kind="file" />
                       </span>
-                      <span className="truncate font-mono text-[11px] text-muted">
-                        <bdi>{f.name}</bdi>
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="text-sm font-semibold break-words text-ink">{label.title}</span>
+                        <span className="tabular text-xs text-muted" data-testid="file-details">
+                          {label.sub}
+                        </span>
+                        <span className="truncate font-mono text-[11px] text-muted">
+                          <bdi>{f.name}</bdi>
+                        </span>
                       </span>
-                    </span>
-                    <a
-                      href={f.url}
-                      download={f.name}
-                      data-testid={`file-${f.name}`}
-                      className={cx(buttonClass('primary', 'sm'), 'shrink-0')}
-                    >
-                      <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
-                        <path
-                          d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      {t(lang, 'dlp.download')}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            {files.length > 1 && (
-              <Button variant="secondary" data-testid="download-all" onClick={downloadAll} className="min-h-12">
-                {t(lang, 'dlp.downloadAll')}
-              </Button>
-            )}
-          </>
-        )}
+                      <a
+                        href={f.url}
+                        download={f.name}
+                        data-testid={`file-${f.name}`}
+                        className={cx(buttonClass('primary', 'sm'), 'shrink-0')}
+                      >
+                        <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
+                          <path
+                            d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        {t(lang, 'dlp.download')}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              {files.length > 1 && (
+                <Button variant="secondary" size="lg" data-testid="download-all" onClick={downloadAll}>
+                  {t(lang, 'dlp.downloadAll')}
+                </Button>
+              )}
+            </>
+          )}
 
-        {view === 'expired' && problem('warning', 'clock', 'dlp.expired.title', 'dlp.expired.body')}
-        {view === 'failed' && problem('danger', 'alert', 'dlp.failed.title', 'dlp.failed.body')}
-        {view === 'notFound' && problem('info', 'alert', 'dlp.notFound.title', 'dlp.notFound.body')}
+          {view === 'expired' && problem('warning', 'clock', 'dlp.expired.title', 'dlp.expired.body')}
+          {view === 'failed' && problem('danger', 'alert', 'dlp.failed.title', 'dlp.failed.body')}
+          {view === 'notFound' && problem('info', 'alert', 'dlp.notFound.title', 'dlp.notFound.body')}
+        </div>
       </div>
-      <div className="flex items-center justify-center gap-5">
+      <div className="flex items-center justify-center gap-5 pt-4">
         <Link href="/studio" className={textLink}>
           {t(lang, 'dlp.studio')}
         </Link>

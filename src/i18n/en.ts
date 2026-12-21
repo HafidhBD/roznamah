@@ -410,4 +410,8 @@ export const en: Messages = {
   'email.download.validity': 'This download link is valid for 7 days.',
   'email.download.fallback': 'If the button does not work, paste this link into your browser:',
   'email.download.footer': 'Roznamah · designed and prepared by Waves',
+  'home.slug.spec': 'A4 · 210×297 mm · 3 mm bleed · crop marks',
+  'plan.proof.title': 'Live proof',
+  'plan.proof.hint': 'Every occasion you add prints here, on its month.',
+  'plan.proof.inMonth': 'this month',
 };

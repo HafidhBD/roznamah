@@ -45,14 +45,14 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
   const isWeekend = (dow: number) => dow === 5 || dow === 6;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface" data-testid="month-grid">
+    <div className="overflow-hidden rounded-[3px] bg-white" data-testid="month-grid">
       <div
         role="row"
         aria-label={t(lang, 'calendar.weekdays')}
-        className="grid grid-cols-7 border-b border-line bg-bg-subtle"
+        className="grid grid-cols-7 border-b border-line bg-white"
       >
         {dows.map((dow) => (
-          <div key={dow} className="py-2.5 text-center text-xs font-medium text-muted">
+          <div key={dow} className="py-3 text-center text-xs font-semibold text-muted">
             <span className="sm:hidden">{weekdayLabel(lang, dow, 'short')}</span>
             <span className="hidden sm:inline">{weekdayLabel(lang, dow, 'long')}</span>
           </div>

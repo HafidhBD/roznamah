@@ -29,7 +29,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {items.map((n) => {
         const on = isActive(pathname, n.href);
