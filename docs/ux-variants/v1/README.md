@@ -51,3 +51,11 @@ Home, calendar (month, strip, list, day panel, custom form, empty state), studio
 - Empty calendar (fresh visitor, no draft cookie, count 0): `calendar-empty-desktop.png`, `calendar-empty-mobile.png`.
 - States: `day-panel-desktop.png`, `day-panel-mobile.png`, `dialog-errors-desktop.png`, `download-page-desktop.png`, `download-page-mobile.png` (ready, with the rendered PDF), `dl-notfound-desktop.png`, `privacy-desktop.png`.
 - English: `home-en-desktop.png`, `home-en-mobile.png`, `plan-en-desktop.png`, `calendar-en-desktop.png`.
+
+## المراجعة النهائية / Final review
+
+**بالعربية.** راجع مراجعٌ مستقلٌّ هذه النسخة: مراجعة أولى طلبت إعادة التقاط الصور (كانت بعض الصور غير صالحة)، ثم مراجعة كاملة بأربعة إصلاحات جوهرية، ثم جولة تصحيح واحدة. الحكم الأخير: **«اعتماد» (ship)**: حُلّت الإصلاحات الأربعة وبند السقف دون تراجعات. ملاحظة شكلية: على الجوال يلتف سطر «اختر ← عدّل ← حمّل» فينتهي سطر بسهم. التقويم ما زال يفتح على أول شهر في المدى (قد يكون فارغًا)، لأن تغييره يتطلب تعديل اختبار e2e قائم.
+
+**English.** An independent finish reviewer reviewed this version three times: a first pass that asked for recaptures (some captures were invalid), a full review with four material fixes, then one correction round. Final disposition: **ship**. All four fixes and the ceiling item are resolved, with no regressions. A cosmetic note: on mobile the «اختر ← عدّل ← حمّل» line wraps after an arrow. The calendar still opens on the span's first month, which can be empty; changing that means editing an existing e2e test.
+
+Gates on this branch: typecheck ✓, unit tests 189/189 ✓, build ✓, e2e home/plan/calendar/site-shell 30/30 ✓, download + journey + shell + studio 11/11 ✓.
