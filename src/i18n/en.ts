@@ -414,4 +414,6 @@ export const en: Messages = {
   'plan.title': 'Four answers make your calendar',
   'plan.progress': '{n} of 4 answered',
   'plan.results.rank': 'Rank',
+  'home.how.body':
+    'Pick your sector and fields, refine the occasions on the calendar and in the studio, then get a link to a print-ready PDF, A4 or A3, by email.',
 };

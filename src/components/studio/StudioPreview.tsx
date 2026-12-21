@@ -63,7 +63,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
   const short = (i: number) => {
     if (i === 0) return t(lang, 'studio.preview.cover');
     const m = snapshot.months[i - 1];
-    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', {
       timeZone: 'UTC',
       month: 'short',
     }).format(new Date(Date.UTC(m.year, m.month0, 1, 12)));

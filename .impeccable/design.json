@@ -347,7 +347,7 @@
       },
       "display": {
         "displayName": "Display",
-        "purpose": "Title-band page titles, closing band heading, month name (to 80px)."
+        "purpose": "Title-band page titles, the closing route line, month name (to 80px)."
       },
       "headline": {
         "displayName": "Headline",
@@ -363,7 +363,7 @@
       },
       "numeral": {
         "displayName": "Numeral",
-        "purpose": "Step rail, closing band, hero 12, ranks, stats, counts; tabular."
+        "purpose": "Step rail (outline to solid), hero 12 (desktop only), ranks, stats, counts; tabular."
       },
       "label": {
         "displayName": "Label",
@@ -562,7 +562,7 @@
   ],
   "narrative": {
     "northStar": "The Poster (الملصق)",
-    "overview": "**Creative North Star: \"The Poster\"** (الملصق)\n\nThe public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing \"how it works\" band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the floating plan bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page, the plan builder's 1–4 rail that fills solid as each step is answered, the rank column of the suggestions index, the month name set at 80px over the month grid.\n\nThe one object the site exists to show is still the real calendar, drawn by the print component (`CalendarDocument`) and set straight, as paper, on the purple field.\n\nArabic is the first reading direction; English is the same build mirrored through logical properties.\n\n**Scope of the world.** The poster world lives under `.rz-poster`, a class only the site layout's `<body>` carries. The admin panel (its own root layout) and the transactional email keep the incumbent `:root` values — the same Waves palette and Readex / Plex pairing with 8/12/16px radii — so this world never reaches them. The printed calendar wears the customer's palette, not this one.",
+    "overview": "**Creative North Star: \"The Poster\"** (الملصق)\n\nThe public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing colophon band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the floating plan bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page (desktop only), the plan builder's 1–4 rail that fills solid as each step is answered (the only outline-to-solid numerals on the site), the rank column of the suggestions index, the month name set at 80px over the month grid.\n\nThe one object the site exists to show is still the real calendar, drawn by the print component (`CalendarDocument`) and set straight, as paper, on the purple field.\n\nArabic is the first reading direction; English is the same build mirrored through logical properties.\n\n**Scope of the world.** The poster world lives under `.rz-poster`, a class only the site layout's `<body>` carries. The admin panel (its own root layout) and the transactional email keep the incumbent `:root` values — the same Waves palette and Readex / Plex pairing with 8/12/16px radii — so this world never reaches them. The printed calendar wears the customer's palette, not this one.",
     "keyCharacteristics": [
       "Purple bands drench whole regions; white working surfaces with hard rules between.",
       "Alexandria 900 display and numerals, Alexandria 500-600 labels, Plex Sans Arabic body.",

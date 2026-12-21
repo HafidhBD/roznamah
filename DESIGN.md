@@ -205,7 +205,7 @@ components:
 
 **Creative North Star: "The Poster"** (الملصق)
 
-The public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing "how it works" band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the floating plan bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page, the plan builder's 1–4 rail that fills solid as each step is answered, the rank column of the suggestions index, the month name set at 80px over the month grid.
+The public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing colophon band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the floating plan bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page (desktop only), the plan builder's 1–4 rail that fills solid as each step is answered (the only outline-to-solid numerals on the site), the rank column of the suggestions index, the month name set at 80px over the month grid.
 
 The one object the site exists to show is still the real calendar, drawn by the print component (`CalendarDocument`) and set straight, as paper, on the purple field.
 
@@ -227,7 +227,7 @@ Arabic is the first reading direction; English is the same build mirrored throug
 - **Waves Purple** (`brand`, #662d91): the bands, primary buttons, selected chips and segments, the active month in the strip, filled step numerals, rank numerals, fit bars, the active nav bar, text links.
 - **Deep Waves Purple** (`brand-strong`): primary hover.
 - **Lavender Wash** (`brand-wash`, #efe7f6): a chosen option card, an added suggestion row, the selected calendar day, the studio preview field, inverse-button hover.
-- **On-brand whites**: white for headings and numerals on purple; **Lavender White** (`on-brand-muted`, #dccdea, about 6:1 on purple) for secondary text on purple; **Lilac** (`on-brand-faint`) for the closing band's outlined numerals; **Outline Purple** (`brand-outline`) for the hero «12»; **Band Rule** (white 20%) for rules inside bands.
+- **On-brand whites**: white for headings and numerals on purple; **Lavender White** (`on-brand-muted`, #dccdea, about 6:1 on purple) for secondary text on purple; **Lilac** (`on-brand-faint`) for the closing band's drawn route arrows; **Outline Purple** (`brand-outline`) for the hero «12»; **Band Rule** (white 20%) for rules inside bands.
 
 ### Secondary
 - **Waves Blue** (`accent`, #3399d6): a fill or ring only, never text.
@@ -261,11 +261,11 @@ Alexandria's geometric Arabic holds together at 88px and stays crisp at 13px, so
 
 ### Hierarchy
 - **Poster** (900, 56 / 72 / 88px, line-height 1.05): the home H1 only, max 12ch.
-- **Display** (900, 44 → 64px): page titles in the title bands, the closing band's heading, the month name (44 → 80px) with the year at 24 → 40px in purple.
+- **Display** (900, 44 → 88px): page titles in the title bands, the closing band's route line «اختر ← عدّل ← حمّل», the month name (44 → 80px) with the year at 24 → 40px in purple.
 - **Headline** (900, 32 → 56px): plan builder title, results title, download status title, privacy title.
 - **Title** (800, 20–24px): step titles, privacy sections, dialog titles, list-view month heads (28 → 36px).
 - **Title Small** (800, 15–18px): occasion titles in the index, day panel and list.
-- **Numeral** (900, tabular): step numerals 56 → 128px, closing-band numerals 72 → 112px, hero «12» 340 → 500px, rank 28 → 36px, stats 40 → 48px, counts 26–40px.
+- **Numeral** (900, tabular): step numerals 56 → 128px, hero «12» 440px (hidden below 1024px), rank 28 → 36px, stats 40 → 48px, counts 26–40px.
 - **Label** (Alexandria 500–600, 12–16px): buttons, chips, nav, field labels, hints, badges.
 - **Body** (Plex 400, 15–17px, line-height 1.7–1.9): paragraphs; never below 15px for Arabic reading text. Form controls are 16px so phones do not zoom.
 
@@ -277,6 +277,9 @@ Alexandria's geometric Arabic holds together at 88px and stays crisp at 13px, so
 **The Balanced Heading Rule.** Site h1–h3 balance their lines, never inside `.rz-doc`.
 
 ## Layout
+
+Short English month names are three letters everywhere (`en-US` short month: «Sep», never «Sept»).
+
 
 One centred container: 1152px (`Container`), 760px for reading pages (`size="narrow"`: privacy, download status). Gutters 16px, 24px from 640px. The sticky white header is 64px with a 1px rule; anchors leave 88px.
 
@@ -319,11 +322,14 @@ A ruled 6px track; the active segment is solid purple with white text. Arrow key
 ### Toggle
 A 44×24 square-cornered track (3px) with an 18px square knob; purple when on.
 
+### Closing band
+The home page closes as the poster's colophon: the route as one display line («اختر ← عدّل ← حمّل» / "Choose → Refine → Download", arrows drawn in SVG and turned with direction), one sentence under a band rule that says what the product does today (PDF, A4 or A3, by email), and an inverse CTA. No numerals, no column grid.
+
 ### Plan Builder (signature)
 Header: Headline title, an "n of 4 answered" label, and a 3px Waves Blue progress rule that advances 25% per answered step (220ms). Each step's giant numeral is an outline that fills solid purple once that step has an answer (220ms; instant under reduced motion). The start-month select and the large primary "suggest" button sit on a Mist strip aligned to the content column.
 
 ### Suggestions index
-Rows, not cards: purple rank numeral, kind marker and label, Title Small occasion name, ruled reason tags, Gregorian date with confirmed/estimated badge and Hijri line, a square 6px fit bar with the score, and the add toggle (secondary "add", primary "added"). An added row takes the Lavender Wash.
+Rows, not cards, and no label above the title: purple rank numeral, Title Small occasion name, then a tag row led by the kind (square colour marker and kind name) followed by the reasons, minus any reason that only restates the kind, Gregorian date with confirmed/estimated badge and Hijri line, a square 6px fit bar with the score, and the add toggle (secondary "add", primary "added"). An added row takes the Lavender Wash.
 
 ### Floating Plan Bar
 A purple 560px bar (6px corners, Paper shadow) above the mobile nav: white tabular count at 26px, lavender suffix, inverse "open calendar" button.
@@ -338,7 +344,7 @@ A purple head band (title in Alexandria 800, white; subtitle lavender; white clo
 Title band with the save state and an inverse download button. Settings in one ruled panel of sections; the preview on a Lavender Wash field with the page as paper, square nav buttons and a chip row whose active page is solid purple.
 
 ### Download status
-A title band holding a squared status mark, the status title and explanation; below, the blue render progress bar with three squared steps, or the file rows (purple file tile, Title Small name, tabular details, primary download), or the alert and "request again" button.
+A title band holding a squared status mark, the status title and explanation; below, the blue render progress bar with three squared steps, or the file rows (purple file tile, Title Small name, the page count and size set in Alexandria 800 at 20–24px tabular purple, primary download), or the alert and "request again" button.
 
 ### Navigation
 Header: white, 1px rule; wordmark in Alexandria 900 purple with "من ويفز"; links Alexandria 500 muted, the current one purple with a square 3px bar on the header rule. Mobile: a white bottom bar, the current item purple under a 3px bar at its top edge. Footer: a white colophon with the Waves logo, a vertical rule, the service line, privacy and language.

@@ -12,7 +12,8 @@ export const pad = (n: number) => String(n).padStart(2, '0');
 const locale = (lang: Lang) => (lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB');
 
 export function monthLabel(lang: Lang, year: number, month0: number, style: 'long' | 'short' = 'long') {
-  return new Intl.DateTimeFormat(locale(lang), {
+  // en-GB abbreviates September as «Sept»; en-US keeps every short month at three letters.
+  return new Intl.DateTimeFormat(style === 'short' && lang === 'en' ? 'en-US' : locale(lang), {
     timeZone: 'UTC',
     month: style,
     year: style === 'long' ? 'numeric' : undefined,

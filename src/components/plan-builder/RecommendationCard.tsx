@@ -51,6 +51,8 @@ const Plus = () => (
  */
 export function RecommendationCard({ rec, rank, lang, added, busy, onToggle }: Props) {
   const title = lang === 'en' ? rec.titleEn : rec.titleAr;
+  // The kind leads the tag row; a reason that only restates it («مناسبة وطنية») is dropped.
+  const reasons = rec.reasons.filter((r) => r.en.toLowerCase() !== `${rec.kind} occasion`);
   return (
     <article
       data-testid="rec-card"
@@ -66,17 +68,17 @@ export function RecommendationCard({ rec, rank, lang, added, busy, onToggle }: P
       </span>
 
       <div className="flex min-w-0 flex-col gap-2">
-        <span data-testid="rec-kind" className="flex items-center gap-2 font-label text-xs font-medium text-muted">
-          <span
-            aria-hidden
-            className="size-2 shrink-0 rounded-[1px]"
-            style={{ background: rec.color ?? 'var(--brand)' }}
-          />
-          {t(lang, `doc.kind.${rec.kind}` as MessageKey)}
-        </span>
         <h3 className="font-display text-lg leading-snug font-extrabold text-ink md:text-xl">{title}</h3>
         <ul data-testid="rec-reasons" className="mt-1 flex flex-wrap gap-1.5">
-          {rec.reasons.map((r) => (
+          <li className="flex items-center gap-1.5 rounded-tag border border-line-strong px-2 py-0.5 font-label text-xs font-semibold text-ink">
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-[1px]"
+              style={{ background: rec.color ?? 'var(--brand)' }}
+            />
+            <span data-testid="rec-kind">{t(lang, `doc.kind.${rec.kind}` as MessageKey)}</span>
+          </li>
+          {reasons.map((r) => (
             <li key={r.ar} className="rounded-tag border border-line px-2 py-0.5 text-xs text-muted">
               {lang === 'en' ? r.en : r.ar}
             </li>

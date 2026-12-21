@@ -47,11 +47,11 @@ export function HeroPreview({ snapshot, lang }: { snapshot: CalendarSnapshot; la
           the numeral inside is forced LTR so it always reads «12». */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 flex items-center justify-center select-none lg:start-auto lg:end-[-10rem]"
+        className="pointer-events-none absolute inset-0 hidden items-center justify-center select-none lg:start-auto lg:end-[-10rem] lg:flex"
       >
         <span
           dir="ltr"
-          className="rz-outline-on-brand block font-display text-[340px] leading-none font-black tracking-[-0.06em] lg:text-[440px]"
+          className="rz-outline-on-brand block font-display text-[440px] leading-none font-black tracking-[-0.06em]"
         >
           12
         </span>

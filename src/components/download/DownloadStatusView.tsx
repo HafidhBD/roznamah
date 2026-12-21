@@ -250,9 +250,12 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                     <span className="flex size-12 shrink-0 items-center justify-center rounded-panel bg-brand p-2.5 text-white">
                       <Icon kind="file" />
                     </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="font-display text-lg font-extrabold break-words text-ink">{label.title}</span>
-                      <span className="tabular text-[13px] text-muted" data-testid="file-details">
+                      <span
+                        className="tabular font-display text-xl leading-tight font-extrabold text-brand md:text-2xl"
+                        data-testid="file-details"
+                      >
                         {label.sub}
                       </span>
                       <span className="truncate font-mono text-[11px] text-muted">
