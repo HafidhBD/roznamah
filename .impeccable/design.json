@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T10:50:51+00:00",
-  "title": "Design System: Roznamah (رَزنامة)",
+  "generatedAt": "2026-12-21T12:00:00+00:00",
+  "title": "Design System: Roznamah (رَزنامة) — The Poster",
   "extensions": {
     "colorMeta": {
       "brand": {
@@ -136,7 +136,7 @@
       "bg-subtle": {
         "role": "neutral",
         "displayName": "Mist",
-        "canonical": "#faf9fb",
+        "canonical": "#f6f3f9",
         "oklch": "oklch(98.3% 0.003 308.4)",
         "tonalRamp": [
           "#0b0b0c",
@@ -183,8 +183,8 @@
       },
       "line": {
         "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#e9e5ef",
+        "displayName": "Rule",
+        "canonical": "#e6e1ec",
         "oklch": "oklch(92.8% 0.014 304.1)",
         "tonalRamp": [
           "#0c0a0d",
@@ -199,8 +199,8 @@
       },
       "line-strong": {
         "role": "neutral",
-        "displayName": "Hairline Strong",
-        "canonical": "#d9d2e3",
+        "displayName": "Rule Strong",
+        "canonical": "#cbc2d7",
         "oklch": "oklch(87.4% 0.024 304.5)",
         "tonalRamp": [
           "#0c0a0f",
@@ -308,94 +308,107 @@
           "#d0c6c5",
           "#f4eceb"
         ]
+      },
+      "brand-wash": {
+        "role": "primary",
+        "displayName": "Lavender Wash",
+        "canonical": "#efe7f6"
+      },
+      "on-brand-muted": {
+        "role": "primary",
+        "displayName": "Lavender White",
+        "canonical": "#dccdea"
+      },
+      "on-brand-faint": {
+        "role": "primary",
+        "displayName": "Lilac",
+        "canonical": "#b99ad2"
+      },
+      "brand-outline": {
+        "role": "primary",
+        "displayName": "Outline Purple",
+        "canonical": "#9466bd"
+      },
+      "admin-line": {
+        "role": "neutral",
+        "displayName": "Admin Hairline",
+        "canonical": "#e9e5ef"
+      },
+      "admin-bg-subtle": {
+        "role": "neutral",
+        "displayName": "Admin Mist",
+        "canonical": "#faf9fb"
       }
     },
     "typographyMeta": {
+      "poster": {
+        "displayName": "Poster",
+        "purpose": "Home H1 only; Alexandria 900, 56/72/88px, line-height 1.05."
+      },
       "display": {
         "displayName": "Display",
-        "purpose": "Home hero headline only; 40px mobile, 48px tablet, 56px desktop; balanced, max ~20ch."
+        "purpose": "Title-band page titles, closing band heading, month name (to 80px)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Page titles on calendar, studio, privacy; 30px below 768px."
-      },
-      "title-lg": {
-        "displayName": "Title Large",
-        "purpose": "Section headings (How it works, results, download status); 24px below 768px."
+        "purpose": "Plan builder, results, download status, privacy titles."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Subsections, privacy section heads, month heading."
+        "purpose": "Step titles, dialog titles, privacy sections, list month heads."
       },
       "title-sm": {
         "displayName": "Title Small",
-        "purpose": "Plan-builder step titles, modal titles; 17px on recommendation cards."
+        "purpose": "Occasion names in index, day panel and list."
       },
-      "body-lg": {
-        "displayName": "Body Large",
-        "purpose": "Long-form reading at a 680px measure; ink at 85% opacity."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Buttons, nav links, option-card titles, date lines."
-      },
-      "body-sm": {
-        "displayName": "Body Small",
-        "purpose": "Chips, field labels (500), alerts, segmented controls, page subtitles."
-      },
-      "caption": {
-        "displayName": "Caption",
-        "purpose": "Field hints and errors, Hijri date lines."
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Step rail, closing band, hero 12, ranks, stats, counts; tabular."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Badges, kind lines, mobile nav labels, weekday headers."
+        "purpose": "Alexandria 500-600 for buttons, chips, nav, field labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "IBM Plex Sans Arabic 15-17px, line-height 1.7-1.9."
       }
     },
     "shadows": [
       {
-        "name": "raised",
-        "cssVar": "--shadow-raised",
-        "value": "0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06), 0 12px 28px -8px rgb(26 21 35 / 0.14)",
-        "purpose": "The page working surface and anything floating: plan builder, plan bar, modal, download status card, hero cover sheet, template thumbnails."
-      },
-      {
         "name": "paper",
         "cssVar": "--shadow-paper",
         "value": "0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28)",
-        "purpose": "The tilted printed month sheet in the hero preview."
+        "purpose": "Printed sheets, the floating plan bar, dialogs."
       },
       {
-        "name": "contact",
-        "value": "0 1px 2px rgb(26 21 35 / 0.12)",
-        "purpose": "Primary button and active segment; toggle knob at 0.25 alpha."
+        "name": "raised",
+        "cssVar": "--shadow-raised",
+        "value": "0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06), 0 12px 28px -8px rgb(26 21 35 / 0.14)",
+        "purpose": "Admin only (sign-in card)."
       },
       {
-        "name": "selected-ring",
-        "value": "inset 0 0 0 1px var(--brand)",
-        "purpose": "Selected option card: thickens the 1px brand border to 2px without resizing."
+        "name": "control",
+        "cssVar": "--ctl-shadow",
+        "value": "none under .rz-poster; 0 1px 2px rgb(26 21 35 / 0.12) on :root (admin)",
+        "purpose": "Primary button contact shadow."
       }
     ],
     "motion": [
       {
+        "name": "hero-entrance",
+        "value": "H1 clip-path reveal upward, lead/stats/actions rise 12px + fade, staggered 80ms; sheet rises 24px; 600-700ms cubic-bezier(0.16,1,0.3,1); prefers-reduced-motion: no-preference only",
+        "purpose": "The one authored moment."
+      },
+      {
+        "name": "numeral-fill",
+        "value": "color 220ms cubic-bezier(0.16,1,0.3,1); progress rule width 220ms",
+        "purpose": "Plan builder step numerals and progress rule."
+      },
+      {
         "name": "state-change",
-        "value": "150ms ease (Tailwind default) on color, border-color, background-color, box-shadow, inset-inline-start",
-        "purpose": "Every hover, selection and toggle transition."
-      },
-      {
-        "name": "smooth-scroll",
-        "value": "scroll-behavior: smooth; scroll-padding-top: 88px",
-        "purpose": "In-page anchors such as the hero CTA to #plan."
-      },
-      {
-        "name": "reduced-motion",
-        "value": "transitions and animations clamp to 0.01ms; scroll becomes auto",
-        "purpose": "Global prefers-reduced-motion guard."
-      },
-      {
-        "name": "busy",
-        "value": "spin (button loader), pulse (saving dot)",
-        "purpose": "Only loading indicators animate continuously."
+        "value": "150ms colour transitions",
+        "purpose": "Every hover and selection."
       }
     ],
     "breakpoints": [
@@ -421,19 +434,21 @@
       }
     ],
     "focusRing": {
-      "value": "outline: 2px solid var(--brand); outline-offset: 2px",
-      "purpose": "Every interactive element; offset -2px inside the month grid and the mobile nav."
+      "value": "outline: 2px solid var(--brand); outline-offset: 2px; inside .rz-band: 3px var(--accent)",
+      "purpose": "Every interactive element; -2px offset in grids, strips and nav."
     },
     "layout": {
-      "container": "1152px (max-w-6xl); studio 1280px (max-w-7xl)",
+      "container": "1152px (max-w-6xl); 760px narrow (privacy, download); studio and calendar on 1152px",
       "gutter": "16px, 24px from 640px",
       "header": "64px sticky; scroll-padding-top 88px",
       "mobileNav": "fixed bottom bar, 64px + safe-area inset, below 768px",
       "admin": "240px sticky Mist sidebar with Hairline end border from 768px; below 768px a top band with a 4-up tab grid; main padding 16px / 40px from 768px, max 1152px",
       "email": "560px-max white card on a full-width Mist table; 40px inline padding inside the card, 40px page padding (16px sides)",
-      "print": "month grids repeat var(--weeks) rows (4 to 6), set per month by the template"
+      "print": "month grids repeat var(--weeks) rows (4 to 6), set per month by the template",
+      "bands": "Full-bleed purple bands directly under the 64px header; main has no padding",
+      "scope": ".rz-poster on the site <body>; admin and email read :root unchanged"
     },
-    "sourceOfTruth": "src/app/globals.css (:root custom properties mapped through @theme inline); email restates them as the literal constant C in src/lib/email.ts; the calendar document takes --p, --s, --p-ink from src/components/calendar-document/CalendarDocument.tsx",
+    "sourceOfTruth": "src/app/globals.css: :root (admin, email values) and .rz-poster (site world) mapped through @theme inline; email restates :root literally in src/lib/email.ts; the calendar document takes --p, --s, --p-ink from CalendarDocument",
     "emailPalette": {
       "page": "#faf9fb",
       "card": "#ffffff",
@@ -460,9 +475,41 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one main action of an area; also used on links via buttonClass.",
-      "html": "<button class=\"ds-btn-primary\">ابدأ بناء التقويم</button>",
-      "css": ".ds-btn-primary{font-family:var(--font-ui);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgb(26 21 35/0.12);cursor:pointer;transition:background-color 150ms;} .ds-btn-primary:hover{background:var(--brand-strong);} .ds-btn-primary:focus-visible{outline:2px solid var(--brand);outline-offset:2px;} .ds-btn-primary:disabled{opacity:.55;cursor:not-allowed;}"
+      "description": "Main action on white; Alexandria 600, 6px.",
+      "html": "<button class=\"ds-btn-primary\">اقترح المناسبات</button>",
+      "css": ".ds-btn-primary{font-family:'Alexandria',var(--font-ui);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:6px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 150ms;} .ds-btn-primary:hover{background:var(--brand-strong);} .ds-btn-primary:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
+    },
+    {
+      "name": "Inverse Button",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "Main action on a purple band.",
+      "html": "<div style=\"background:#662d91;padding:24px\"><button class=\"ds-btn-inv\">خطّط تقويمك</button></div>",
+      "css": ".ds-btn-inv{font-family:'Alexandria',sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:6px;background:#fff;color:#662d91;font-size:16px;font-weight:600;cursor:pointer;} .ds-btn-inv:hover{background:#efe7f6;} .ds-btn-inv:focus-visible{outline:3px solid #3399d6;outline-offset:2px;}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Square multi-select; solid purple when chosen.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">الصحة</button> <button class=\"ds-chip on\" aria-pressed=\"true\">التعليم</button>",
+      "css": ".ds-chip{font-family:'Alexandria',sans-serif;min-height:40px;padding:0 14px;border:1px solid #cbc2d7;border-radius:3px;background:#fff;color:#1a1523;font-size:14px;font-weight:500;} .ds-chip.on{background:#662d91;border-color:#662d91;color:#fff;}"
+    },
+    {
+      "name": "Step Numeral",
+      "kind": "signature",
+      "refersTo": "step-numeral",
+      "description": "Outlined rail numeral that fills when the step is answered.",
+      "html": "<span class=\"ds-num\">1</span><span class=\"ds-num on\">2</span>",
+      "css": ".ds-num{font-family:'Alexandria',sans-serif;font-weight:900;font-size:128px;line-height:.85;color:#fff;-webkit-text-stroke:3px #662d91;paint-order:stroke fill;transition:color 220ms;} .ds-num.on{color:#662d91;}"
+    },
+    {
+      "name": "Purple Band",
+      "kind": "surface",
+      "refersTo": "band",
+      "description": "Full-bleed title band.",
+      "html": "<section class=\"ds-band\"><h1>التقويم</h1></section>",
+      "css": ".ds-band{background:#662d91;color:#fff;padding:56px 24px;} .ds-band h1{font-family:'Alexandria',sans-serif;font-weight:900;font-size:64px;margin:0;}"
     },
     {
       "name": "Secondary Button",
@@ -487,54 +534,6 @@
       "description": "Label, 44px control, hint or error.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">بداية التقويم</span><input class=\"ds-input\" placeholder=\"يناير 2027\"><span class=\"ds-field-hint\">يمكن تغييره لاحقًا</span></label>",
       "css": ".ds-field{font-family:var(--font-ui);display:flex;flex-direction:column;gap:6px;} .ds-field-label{font-size:14px;font-weight:500;color:var(--ink);} .ds-field-hint{font-size:13px;color:var(--ink-muted);} .ds-input{font-family:var(--font-ui);min-height:44px;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-size:16px;transition:border-color 150ms;} .ds-input::placeholder{color:var(--ink-muted);} .ds-input:hover{border-color:#c6bdd3;} .ds-input:focus{border-color:var(--brand);} .ds-input:focus-visible{outline:2px solid var(--brand);outline-offset:2px;} .ds-input[aria-invalid=true]{border-color:var(--danger);}"
-    },
-    {
-      "name": "Chip",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "Multi-select pill; selected gets Lavender Wash, purple border and a check.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"false\">الصحة</button><button class=\"ds-chip\" aria-pressed=\"true\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"m3.5 8.5 3 3 6-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>التعليم</button></div>",
-      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px;} .ds-chip{font-family:var(--font-ui);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer;transition:background-color 150ms,border-color 150ms;} .ds-chip:hover{border-color:var(--line-strong);background:var(--bg-subtle);} .ds-chip[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600;} .ds-chip:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
-    },
-    {
-      "name": "Option Card",
-      "kind": "custom",
-      "refersTo": "option-card",
-      "description": "Single-choice card for sector, font and template.",
-      "html": "<div class=\"ds-options\"><button class=\"ds-option\" aria-pressed=\"true\"><span class=\"ds-option-title\">حكومي</span></button><button class=\"ds-option\" aria-pressed=\"false\"><span class=\"ds-option-title\">خاص</span></button></div>",
-      "css": ".ds-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;} .ds-option{font-family:var(--font-ui);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:56px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:start;cursor:pointer;transition:border-color 150ms,background-color 150ms,box-shadow 150ms;} .ds-option:hover{border-color:var(--line-strong);background:var(--bg-subtle);} .ds-option[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand);} .ds-option-title{font-size:15px;font-weight:600;color:var(--ink);} .ds-option[aria-pressed=true] .ds-option-title{color:var(--brand);} .ds-option:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
-    },
-    {
-      "name": "Segmented Control",
-      "kind": "custom",
-      "refersTo": "segmented-item-active",
-      "description": "Radio group for calendar language and week start.",
-      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">عربي</button><button role=\"radio\" aria-checked=\"false\">English</button><button role=\"radio\" aria-checked=\"false\">ثنائي اللغة</button></div>",
-      "css": ".ds-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:8px;background:#f1edf5;} .ds-seg button{font-family:var(--font-ui);min-height:36px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink-muted);font-size:14px;font-weight:500;cursor:pointer;transition:color 150ms,background-color 150ms;} .ds-seg button:hover{color:var(--ink);} .ds-seg button[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(26 21 35/0.12);} .ds-seg button:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
-    },
-    {
-      "name": "Header Navigation",
-      "kind": "nav",
-      "refersTo": "nav-link-active",
-      "description": "Sticky 64px header; active link gets a 2px purple underline on the bottom border.",
-      "html": "<header class=\"ds-header\"><a class=\"ds-wordmark\">رَزنامة</a><nav class=\"ds-nav\"><a aria-current=\"page\">الرئيسية</a><a>التقويم</a><a>التصميم</a></nav></header>",
-      "css": ".ds-header{font-family:var(--font-ui);display:flex;align-items:stretch;gap:32px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:rgb(255 255 255/0.95);} .ds-wordmark{align-self:center;font-family:var(--font-heading);font-size:22px;font-weight:700;color:var(--brand);} .ds-nav{display:flex;gap:4px;} .ds-nav a{position:relative;display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--ink-muted);border-radius:6px;cursor:pointer;transition:color 150ms;} .ds-nav a:hover{color:var(--ink);} .ds-nav a[aria-current=page]{color:var(--ink);font-weight:600;} .ds-nav a[aria-current=page]::after{content:\"\";position:absolute;inset-inline:12px;bottom:-1px;height:2px;border-radius:9999px;background:var(--brand);} .ds-nav a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}"
-    },
-    {
-      "name": "Raised Working Surface",
-      "kind": "card",
-      "refersTo": "card-raised",
-      "description": "The page main tool panel (plan builder) with numbered steps.",
-      "html": "<section class=\"ds-raised\"><div class=\"ds-step\"><span class=\"ds-step-n\">1</span><span class=\"ds-step-title\">قطاع مؤسستك</span><span class=\"ds-step-hint\">اختيار واحد</span></div></section>",
-      "css": ".ds-raised{font-family:var(--font-ui);padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-raised,0 1px 1px rgb(26 21 35/0.04),0 2px 4px -1px rgb(26 21 35/0.06),0 12px 28px -8px rgb(26 21 35/0.14));} .ds-step{display:flex;align-items:center;gap:12px;} .ds-step-n{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:var(--brand-soft);color:var(--brand);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;} .ds-step-title{font-family:var(--font-heading);font-size:18px;font-weight:600;color:var(--ink);} .ds-step-hint{font-size:14px;color:var(--ink-muted);}"
-    },
-    {
-      "name": "Recommendation Card",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "Flat suggested-occasion card with status badge, reasons and fit meter.",
-      "html": "<article class=\"ds-rec\"><span class=\"ds-rec-kind\"><i></i>وطنية</span><h3>اليوم الوطني السعودي</h3><p class=\"ds-rec-date\">23 سبتمبر 2027 <span class=\"ds-badge-ok\">مؤكد</span></p><div class=\"ds-rec-fit\"><span>الملاءمة</span><b><i style=\"width:82%\"></i></b><em>82</em></div></article>",
-      "css": ".ds-rec{font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);} .ds-rec-kind{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ink-muted);} .ds-rec-kind i{width:8px;height:8px;border-radius:9999px;background:var(--brand);} .ds-rec h3{margin:0;font-family:var(--font-heading);font-size:17px;font-weight:600;color:var(--ink);} .ds-rec-date{margin:0;display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--ink);} .ds-badge-ok{padding:2px 8px;border-radius:6px;background:var(--success-soft);color:var(--success);font-size:12px;font-weight:600;} .ds-rec-fit{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-muted);} .ds-rec-fit b{flex:1;height:4px;border-radius:9999px;background:var(--line);overflow:hidden;} .ds-rec-fit b i{display:block;height:100%;border-radius:9999px;background:var(--brand);} .ds-rec-fit em{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;}"
     },
     {
       "name": "Admin Navigation",
@@ -562,108 +561,46 @@
     }
   ],
   "narrative": {
-    "northStar": "The Proof on the Desk",
-    "overview": "The site is a quiet, exact workbench laid around one object: the visitor's own calendar, drawn by the same component that prints it. Everything else steps back. White ground, purple-tinted neutrals, one brand purple that marks the action and the current choice, and hairline 1px lines doing the structural work. The category standard played straight, at the craft level of Stripe, Canva and Linear: no themed arrangement, no gradient SaaS dressing.\n\nDensity is medium and calm. Pages are a single column of generous blocks (64 to 96px apart on home), each block either flat on the page or, when it is the page's working surface or floats above the flow, lifted with one layered shadow. Arabic is the first reading direction; the English mirror is built from the same logical properties, so nothing is designed twice.\n\nThe only expressive gesture is the paper: printed sheets appear as real pages with a 3px corner, a hairline ring, a deep paper shadow and, in the hero, a 3 degree tilt that mirrors with direction.\n\nThe same system dresses four surfaces. The public site, the transactional emails and the Arabic-only admin panel all wear the Waves palette and the Readex / Plex pairing; the admin is the same workbench turned inward (a Mist sidebar, flat hairline tables), and email is the same white card on Mist, rebuilt in tables. The printed calendar is the exception by design: it wears the customer's palette and answers to the page, not the screen.",
+    "northStar": "The Poster (الملصق)",
+    "overview": "**Creative North Star: \"The Poster\"** (الملصق)\n\nThe public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing \"how it works\" band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the floating plan bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page, the plan builder's 1–4 rail that fills solid as each step is answered, the rank column of the suggestions index, the month name set at 80px over the month grid.\n\nThe one object the site exists to show is still the real calendar, drawn by the print component (`CalendarDocument`) and set straight, as paper, on the purple field.\n\nArabic is the first reading direction; English is the same build mirrored through logical properties.\n\n**Scope of the world.** The poster world lives under `.rz-poster`, a class only the site layout's `<body>` carries. The admin panel (its own root layout) and the transactional email keep the incumbent `:root` values — the same Waves palette and Readex / Plex pairing with 8/12/16px radii — so this world never reaches them. The printed calendar wears the customer's palette, not this one.",
     "keyCharacteristics": [
-      "White ground, purple-tinted neutrals, a single brand purple for action and selection.",
-      "Readex Pro for headings, IBM Plex Sans Arabic for everything else.",
-      "1px lines over fills; nested radii of 16, 12, 8 and 6px.",
-      "One raised shadow for working and floating surfaces; one paper shadow for printed sheets.",
-      "RTL-first, mirrored by logical properties; Western tabular digits for counts and dates.",
-      "One system across site, email and admin; the printed calendar wears the customer's palette."
+      "Purple bands drench whole regions; white working surfaces with hard rules between.",
+      "Alexandria 900 display and numerals, Alexandria 500-600 labels, Plex Sans Arabic body.",
+      "6px controls and panels, 3px tags and chips, square markers.",
+      "Waves Blue only as fill: progress, today ring, focus on purple.",
+      "Shadows only on paper and floating bars.",
+      "One orchestrated hero entrance."
     ],
     "rules": [
-      {
-        "name": "The Mark, Not Text Rule",
-        "body": "Waves Blue is a fill or ring, never a text color. Any blue text is Link Blue.",
-        "section": "colors"
-      },
-      {
-        "name": "The Quiet Selection Rule",
-        "body": "A selected choice is Lavender Wash plus a Waves Purple border and text, never a solid purple fill. Solid purple is reserved for the primary action and an on toggle.",
-        "section": "colors"
-      },
-      {
-        "name": "The Tinted Neutral Rule",
-        "body": "Neutrals are violet-tinted (Aubergine Ink, Dusk Muted, Hairline, Mist). Pure grays appear only inside miniature print thumbnails, which depict paper.",
-        "section": "colors"
-      },
-      {
-        "name": "The Literal Mail Rule",
-        "section": "colors",
-        "body": "Email clients do not read CSS custom properties, so emails carry one inline palette constant whose values are literal copies of the tokens: page Mist, card Paper White, Hairline, Aubergine Ink, Dusk Muted, Waves Purple and Link Blue. It is the only place token values are restated; when a token changes, the constant changes with it, and email uses nothing outside those seven."
-      },
-      {
-        "name": "The Customer Palette Rule",
-        "section": "colors",
-        "body": "The calendar document takes color only from three properties set on its root: the customer's primary (`--p`), secondary (`--s`) and a computed readable ink on the primary (`--p-ink`); occasion colors are passed per label the same way. Its tints are `color-mix` of those with white. The default calendar is Waves Purple with a warm gold secondary (#d8a54f)."
-      },
-      {
-        "name": "The Two Voices Rule",
-        "body": "Readex Pro is for headings, the wordmark, step numerals and the preview page label. Every button, label, chip and paragraph is Plex Sans Arabic.",
-        "section": "typography"
-      },
-      {
-        "name": "The Tabular Count Rule",
-        "body": "Every count, score, date numeral and step number uses tabular figures in Western digits, so numbers align and never jitter as they update.",
-        "section": "typography"
-      },
-      {
-        "name": "The Balanced Heading Rule",
-        "body": "Site headings (h1 to h3) balance their lines, but the rule must not reach inside the calendar document (`.rz-doc`): the print route loads no site stylesheet, and previews must wrap exactly like the PDF.",
-        "section": "typography"
-      },
-      {
-        "name": "The Mirror Rule",
-        "body": "Layout uses logical properties only (start/end, inline-start, ms/me, ps/pe). Anything with a physical direction, such as the hero sheet tilt, declares its RTL counterpart.",
-        "section": "layout"
-      },
-      {
-        "name": "The Lift Means Float Rule",
-        "body": "Only a page's main working surface or something above the flow is raised. An ordinary card stays flat with a Hairline border.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Paper Rule",
-        "body": "A printed sheet is shown as paper: 3px corners, a black 5% hairline ring, white fill, Raised or Paper shadow. No other surface uses the 3px corner.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Prop, Not Override Rule",
-        "body": "The class joiner concatenates without merging, and Tailwind resolves conflicts by stylesheet order, not by class order. A `className` passed to a primitive cannot reliably override a conflicting utility the primitive already sets. When a primitive needs a different look, add a prop (a variant, size or flag) to it; use `className` only for non-conflicting layout utilities such as width, margin or alignment.",
-        "section": "components"
-      },
-      {
-        "name": "The Document Boundary Rule",
-        "body": "Site-wide element rules (heading wrap and anything like it) exclude `.rz-doc`. The calendar document carries the visitor's palette and type, renders on a print route with no site stylesheet, and its on-site previews must match the PDF line for line.",
-        "section": "components"
-      }
+      "The Drench Rule",
+      "The Mark, Not Text Rule",
+      "The Admin Keeps Its Values Rule",
+      "The Literal Mail Rule",
+      "The Customer Palette Rule",
+      "The Tabular Count Rule",
+      "The Outline Numeral Rule",
+      "The Balanced Heading Rule",
+      "The Mirror Rule",
+      "The Prop, Not Override Rule",
+      "The Document Boundary Rule"
     ],
     "dos": [
-      "Do use Waves Purple for the one primary action per area and for selected borders and text; use Lavender Wash for selected fills.",
-      "Do give every resting surface a 1px Hairline border and keep it flat; raise only the working surface or something floating, with the Raised shadow and 16px corners.",
-      "Do nest radii 16 / 12 / 8 / 6px from panel to tag.",
-      "Do use Readex Pro for headings and Plex Sans Arabic for every control and paragraph.",
-      "Do set counts, scores and dates in tabular Western digits.",
-      "Do build direction with logical properties and give any physical transform an RTL counterpart.",
-      "Do show the real calendar, rendered by the print component, wherever the product is being shown.",
-      "Do use the shared focus ring (2px Waves Purple, 2px offset; inset inside grids and bars) on every interactive element.",
-      "Do add a prop to a ui primitive when it needs a different look.",
-      "Do put every admin list in the shared scroll frame with a minimum table width, and show state with a Badge tone.",
-      "Do build email with tables, inline styles, the literal palette constant and a `bgcolor` table-cell button.",
-      "Do size print grids to the month's weeks and fit occasions to the cell line budget."
+      "**Do** drench whole regions in Waves Purple and keep working surfaces white with rules.",
+      "**Do** set display type and numerals in Alexandria 900 at poster scale, and labels in Alexandria.",
+      "**Do** use `inverse` buttons and Waves Blue focus rings on purple.",
+      "**Do** put new site tokens under `.rz-poster` or under new names.",
+      "**Do** show the real calendar, straight, as paper.",
+      "**Do** keep counts, ranks, dates and scores tabular.",
+      "**Do** build email with tables, inline styles and the literal palette constant."
     ],
     "donts": [
-      "Don't set text in Waves Blue; use Link Blue for links.",
-      "Don't fill a selected chip or card with solid purple.",
-      "Don't use pure gray neutrals on site surfaces.",
-      "Don't put the Raised shadow on an ordinary in-flow card.",
-      "Don't pass a conflicting utility through `className` to override a primitive.",
-      "Don't let site-wide heading or element rules reach inside `.rz-doc`.",
-      "Don't apply the site palette to the calendar document; it wears the visitor's identity.",
-      "Don't use the 3px corner for anything but paper sheets.",
-      "Don't use CSS variables, flex or grid in email, or colors outside the email palette constant.",
-      "Don't decorate out-of-month print days (hatching, rings, occasions) or print empty week rows."
+      "**Don't** change a `:root` value for the site; the admin and email read it.",
+      "**Don't** put a shadow on in-flow content; paper and floating bars only.",
+      "**Don't** set text in Waves Blue.",
+      "**Don't** add eyebrow labels above headings, gradient text, glass, or side-stripe borders.",
+      "**Don't** draw outlined numerals with a bare text-stroke (overlap seams show).",
+      "**Don't** let site rules reach inside `.rz-doc`, or apply the site palette to the calendar document.",
+      "**Don't** mention or imply unbuilt outputs (ICS, Excel, social images, desk calendar)."
     ]
   }
 }
