@@ -19,6 +19,12 @@ type Props = {
 
 const MAX_PILLS = 3;
 
+const hijriMonth = (lang: Lang, iso: string) =>
+  new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-u-ca-islamic-umalqura-nu-latn', {
+    timeZone: 'UTC',
+    month: 'short',
+  }).format(parseIso(iso));
+
 /** An occasion on a day: neutral ground, a dot in the occasion's own colour; estimated dates are dashed. */
 export function Pill({ item, className = '' }: { item: CalendarItem; className?: string }) {
   const estimated = item.occ.status === 'estimated';
@@ -28,7 +34,7 @@ export function Pill({ item, className = '' }: { item: CalendarItem; className?:
       data-status={item.occ.status}
       title={item.event.title}
       className={cx(
-        'flex min-w-0 items-center gap-1.5 rounded-[5px] border bg-bg-subtle px-1.5 py-0.5 text-start text-[11px] leading-tight font-medium text-ink',
+        'flex min-w-0 items-center gap-1.5 rounded-full border bg-surface px-2 py-0.5 text-start text-[11px] leading-tight font-medium text-ink',
         estimated ? 'border-dashed border-line-strong' : 'border-line',
         className,
       )}
@@ -45,14 +51,14 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
   const isWeekend = (dow: number) => dow === 5 || dow === 6;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface" data-testid="month-grid">
+    <div className="overflow-hidden rounded-panel bg-surface ring-1 ring-line" data-testid="month-grid">
       <div
         role="row"
         aria-label={t(lang, 'calendar.weekdays')}
-        className="grid grid-cols-7 border-b border-line bg-bg-subtle"
+        className="grid grid-cols-7 border-b border-line bg-night text-white"
       >
         {dows.map((dow) => (
-          <div key={dow} className="py-2.5 text-center text-xs font-medium text-muted">
+          <div key={dow} className="py-3 text-center text-xs font-medium text-white/80">
             <span className="sm:hidden">{weekdayLabel(lang, dow, 'short')}</span>
             <span className="hidden sm:inline">{weekdayLabel(lang, dow, 'long')}</span>
           </div>
@@ -68,7 +74,7 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                 <div
                   key={`${wi}-${ci}`}
                   aria-hidden
-                  className={cx(border, 'min-h-[4.25rem] bg-bg-subtle sm:min-h-28')}
+                  className={cx(border, 'min-h-[4.25rem] bg-bg sm:min-h-28')}
                 />
               );
             }
@@ -76,7 +82,7 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
             const dayItems = items.filter((it) => covers(it.occ, iso));
             const isToday = iso === today;
             const isSelected = iso === selected;
-            const hijriDay = toHijri(parseIso(iso)).day;
+            const hijri = toHijri(parseIso(iso));
             return (
               <button
                 key={iso}
@@ -102,12 +108,22 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                   <span
                     className={cx(
                       'tabular flex size-6 items-center justify-center rounded-full text-sm font-bold text-ink sm:size-7',
-                      isToday && 'ring-2 ring-accent',
+                      isToday && 'bg-night text-white',
                     )}
                   >
                     {day}
                   </span>
-                  <span className="tabular pt-1 text-[10px] leading-none text-muted sm:text-[11px]">{hijriDay}</span>
+                  {hijri.day === 1 ? (
+                    <span className="flex items-center gap-0.5 pt-1 text-[10px] leading-none font-semibold text-accent-ink sm:text-[11px]">
+                      <svg viewBox="0 0 12 12" aria-hidden className="size-2.5 shrink-0">
+                        <path d="M7.6 1.4a4.8 4.8 0 1 0 3 7.9A4 4 0 0 1 7.6 1.4Z" fill="currentColor" />
+                      </svg>
+                      <span className="max-sm:hidden">{hijriMonth(lang, iso)}</span>
+                      <span className="tabular sm:hidden">1</span>
+                    </span>
+                  ) : (
+                    <span className="tabular pt-1 text-[10px] leading-none text-accent-ink sm:text-[11px]">{hijri.day}</span>
+                  )}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   {dayItems.slice(0, MAX_PILLS).map((it) => (

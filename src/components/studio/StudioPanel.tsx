@@ -90,8 +90,8 @@ function useDesignSaver() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 px-5 py-6">
-      <h2 className="font-display text-[15px] font-semibold text-ink">{title}</h2>
+    <section className="flex flex-col gap-4 px-5 py-6 md:px-7">
+      <h2 className="font-display text-base font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -133,7 +133,7 @@ function ColorField({
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-ink">{label}</span>
-      <div className="flex items-center gap-2 rounded-lg border border-line-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+      <div className="flex items-center gap-2 rounded-ctl border border-line-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
         <input
           type="color"
           aria-label={label}
@@ -365,22 +365,30 @@ export function StudioPanel({
     <div className="flex flex-col gap-6 pb-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
+          <h1 className="font-display text-[32px] leading-snug font-extrabold text-ink md:text-[40px]">
             {t(lang, 'studio.title')}
           </h1>
-          <p className="text-sm text-muted">{t(lang, 'studio.subtitle')}</p>
+          <p className="text-[15px] text-muted">{t(lang, 'studio.subtitle')}</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span
             data-testid="save-state"
             data-state={saver.state}
             role="status"
-            className={cx('flex items-center gap-1.5 text-sm', saver.state === 'error' ? 'text-danger' : 'text-muted')}
+            className={cx(
+              'flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm ring-1 ring-line',
+              saver.state === 'error' ? 'text-danger' : 'text-muted',
+            )}
           >
             <span aria-hidden className={cx('size-2 rounded-full', saveDot[saver.state])} />
             {t(lang, saveLabel[saver.state])}
           </span>
-          <Button data-testid="download" aria-haspopup="dialog" onClick={() => setDownloadOpen(true)}>
+          <Button
+            data-testid="download"
+            aria-haspopup="dialog"
+            onClick={() => setDownloadOpen(true)}
+            className="min-h-12 rounded-full px-5 text-base sm:px-7"
+          >
             <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
               <path
                 d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
@@ -421,7 +429,7 @@ export function StudioPanel({
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-8">
-        <aside className="order-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:order-1">
+        <aside className="order-2 divide-y divide-line overflow-hidden rounded-panel bg-surface ring-1 ring-line lg:order-1">
           <Section title={t(lang, 'studio.section.identity')}>
             <Field label={t(lang, 'studio.orgNameAr')}>
               <input
@@ -444,8 +452,8 @@ export function StudioPanel({
               />
             </Field>
             <Labeled label={t(lang, 'studio.logo')}>
-              <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-bg-subtle p-3">
-                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-line">
+              <div className="flex items-center gap-3 rounded-card border border-dashed border-line-strong bg-bg-subtle p-3">
+                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-ctl bg-white ring-1 ring-line">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -470,7 +478,7 @@ export function StudioPanel({
                   <div className="flex flex-wrap items-center gap-2">
                     <label
                       className={cx(
-                        'inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
+                        'inline-flex min-h-9 cursor-pointer items-center rounded-full border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
                         'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand',
                       )}
                     >
@@ -512,7 +520,7 @@ export function StudioPanel({
 
           <Section title={t(lang, 'studio.section.colors')}>
             {palette.length > 0 && (
-              <div className="flex flex-col gap-3 rounded-xl bg-bg-subtle p-3 ring-1 ring-line">
+              <div className="flex flex-col gap-3 rounded-card bg-bg-subtle p-3 ring-1 ring-line">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-ink">{t(lang, 'studio.palette')}</span>
                   <div className="flex items-center gap-1 text-xs">
@@ -525,7 +533,7 @@ export function StudioPanel({
                         aria-pressed={paletteTarget === target}
                         onClick={() => setPaletteTarget(target)}
                         className={cx(
-                          'min-h-7 rounded-md px-2 font-medium transition-colors duration-150',
+                          'min-h-7 rounded-full px-2.5 font-medium transition-colors duration-150',
                           focusRing,
                           paletteTarget === target
                             ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(26_21_35/0.12)]'
@@ -717,13 +725,13 @@ export function StudioPanel({
                 />
               )}
             </div>
-            <p className="rounded-lg bg-bg-subtle px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-line">
+            <p className="rounded-card bg-bg-subtle px-3.5 py-3 text-xs leading-relaxed text-muted">
               {t(lang, 'studio.stampNote')}
             </p>
           </Section>
         </aside>
 
-        <div className="order-1 min-w-0 rounded-2xl border border-line bg-bg-subtle p-4 sm:p-6 lg:sticky lg:top-[88px] lg:order-2">
+        <div className="order-1 min-w-0 overflow-hidden rounded-panel bg-night bg-[radial-gradient(70%_60%_at_50%_0%,rgb(102_45_145/0.7),transparent_75%)] p-4 sm:p-6 lg:sticky lg:top-[88px] lg:order-2">
           <StudioPreview lang={lang} snapshot={snapshot} />
         </div>
       </div>

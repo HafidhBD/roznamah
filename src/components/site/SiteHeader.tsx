@@ -14,7 +14,7 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
         data-testid={testId}
         aria-label={t(lang, 'lang.toggleLabel')}
         className={cx(
-          'min-h-9 rounded-lg border border-line px-3 text-sm text-ink transition-colors duration-150 hover:border-line-strong hover:bg-bg-subtle',
+          'min-h-9 rounded-full border border-line-strong px-4 text-sm text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
           focusRing,
         )}
       >
@@ -26,14 +26,14 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
 
 export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
       <Container className="flex h-16 items-stretch justify-between gap-4">
         <div className="flex items-stretch gap-8">
           <div className="flex items-baseline gap-2 self-center">
             <Link
               href="/"
               data-testid="brand"
-              className={cx('rounded-md font-display text-[22px] font-bold leading-none text-brand', focusRing)}
+              className={cx('rounded-tag font-display text-[22px] font-extrabold leading-none text-brand', focusRing)}
             >
               {t(lang, 'brand.name')}
             </Link>
@@ -44,7 +44,11 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
         <div className="flex items-center gap-2">
           <LangToggle lang={lang} testId="lang-toggle" />
           <div className="hidden md:block">
-            <Link href="/#plan" data-testid="header-start" className={buttonClass('primary', 'sm')}>
+            <Link
+              href="/#plan"
+              data-testid="header-start"
+              className={cx(buttonClass('primary', 'sm'), 'rounded-full bg-night px-5 hover:bg-brand')}
+            >
               {t(lang, 'nav.start')}
             </Link>
           </div>

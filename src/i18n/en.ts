@@ -410,4 +410,13 @@ export const en: Messages = {
   'email.download.validity': 'This download link is valid for 7 days.',
   'email.download.fallback': 'If the button does not work, paste this link into your browser:',
   'email.download.footer': 'Roznamah · designed and prepared by Waves',
+  'hilal.band.caption': 'Your year in both calendars: Gregorian months above, Umm al-Qura months below, and a dot for each occasion where it falls.',
+  'hilal.band.label': 'Your year in the Gregorian and Hijri calendars',
+  'hilal.stats': '{total} occasions, {national} of them national, dated by Umm al-Qura',
+  'hilal.results.band': 'Where your suggestions fall across the year. A filled dot is in your calendar.',
+  'hilal.results.lead': 'Ranked by how well they fit your choices.',
+  'hilal.calendar.lead': 'Select any day to add or remove an occasion.',
+  'hilal.calendar.hijriStart': 'Start of',
+  'hilal.plan.title': 'Plan your year',
+  'hilal.plan.lead': 'Four short questions, then we suggest occasions and say why. No sign-up needed.',
 };

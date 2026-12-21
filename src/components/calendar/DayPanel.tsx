@@ -41,7 +41,12 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
 
   return (
     <Modal title={dayLabel(lang, iso)} closeLabel={t(lang, 'calendar.day.close')} onClose={onClose} testId="day-panel">
-      <p className="-mt-1 mb-5 text-sm text-muted">{formatHijri(parseIso(iso), lang)}</p>
+      <p className="-mt-1 mb-5 flex items-center gap-1.5 text-sm text-accent-ink">
+        <svg viewBox="0 0 12 12" aria-hidden className="size-3">
+          <path d="M7.6 1.4a4.8 4.8 0 1 0 3 7.9A4 4 0 0 1 7.6 1.4Z" fill="currentColor" />
+        </svg>
+        {formatHijri(parseIso(iso), lang)}
+      </p>
       {error && (
         <Alert tone="danger" testId="day-error" className="mb-4">
           {error}
@@ -50,11 +55,11 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
 
       <h3 className="mb-2 text-xs font-semibold text-muted">{t(lang, 'calendar.day.added')}</h3>
       {items.length === 0 ? (
-        <p className="mb-6 rounded-lg bg-bg-subtle px-3 py-3 text-sm text-muted" data-testid="day-none">
+        <p className="mb-6 rounded-card bg-bg-subtle px-4 py-3 text-sm text-muted" data-testid="day-none">
           {t(lang, 'calendar.day.none')}
         </p>
       ) : (
-        <ul className="mb-6 flex flex-col divide-y divide-line rounded-xl border border-line">
+        <ul className="mb-6 flex flex-col divide-y divide-line rounded-card ring-1 ring-line">
           {items.map((it) => (
             <li
               key={`${it.event.id}-${it.occ.start}`}
@@ -96,7 +101,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
             <li
               key={r.eventId}
               data-testid="day-rec"
-              className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong py-2 ps-3 pe-2"
+              className="flex items-center gap-3 rounded-card border border-dashed border-line-strong py-2 ps-3.5 pe-2"
             >
               <Dot color={r.color ?? 'var(--brand)'} />
               <span className="min-w-0 flex-1 text-sm font-semibold break-words text-ink">
@@ -118,7 +123,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
         </ul>
       )}
 
-      <Button variant="secondary" onClick={onAddCustom} data-testid="day-add-custom" className="w-full">
+      <Button variant="secondary" onClick={onAddCustom} data-testid="day-add-custom" className="w-full rounded-full">
         <Plus />
         {t(lang, 'calendar.day.addCustomHere')}
       </Button>

@@ -24,11 +24,11 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
     <div className="flex flex-col gap-10" data-testid="list-view">
       {[...groups.entries()].map(([key, rows]) => (
         <section key={key} data-testid="list-month" aria-labelledby={`lm-${key}`}>
-          <h3 id={`lm-${key}`} className="mb-3 flex items-baseline gap-2 font-display text-lg font-semibold text-ink">
+          <h3 id={`lm-${key}`} className="mb-3 flex items-baseline gap-2 font-display text-xl font-extrabold text-ink">
             <span>{monthLabel(lang, Number(key.slice(0, 4)), Number(key.slice(5)) - 1)}</span>
             <span className="tabular font-sans text-sm font-normal text-muted">{rows.length}</span>
           </h3>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line">
             {rows.map((it) => {
               const range = it.occ.end !== it.occ.start;
               const estimated = it.occ.status === 'estimated';
@@ -41,10 +41,10 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                   <button
                     type="button"
                     onClick={() => onSelect(it.occ.start)}
-                    className={cx('-m-1 flex min-w-0 flex-1 items-center gap-4 rounded-lg p-1 text-start', focusRing)}
+                    className={cx('-m-1 flex min-w-0 flex-1 items-center gap-4 rounded-ctl p-1 text-start', focusRing)}
                   >
-                    <span className="tabular w-10 shrink-0 text-center">
-                      <span className="block font-display text-xl leading-none font-semibold text-ink">
+                    <span className="tabular flex size-12 shrink-0 items-center justify-center rounded-full bg-bg-subtle text-center">
+                      <span className="block font-display text-lg leading-none font-bold text-ink">
                         {Number(it.occ.start.slice(8))}
                       </span>
                     </span>
@@ -66,7 +66,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                           {estimated && <Badge tone="warning">{t(lang, 'plan.status.estimated')}</Badge>}
                           {it.event.custom && <Badge tone="brand">{t(lang, 'calendar.legend.custom')}</Badge>}
                         </span>
-                        <span>{formatHijri(parseIso(it.occ.start), lang)}</span>
+                        <span className="text-accent-ink">{formatHijri(parseIso(it.occ.start), lang)}</span>
                       </span>
                     </span>
                   </button>

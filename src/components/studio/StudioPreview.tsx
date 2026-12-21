@@ -70,8 +70,8 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
   };
 
   const navBtn = cx(
-    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
-    'hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40',
+    'flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150',
+    'hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-white/10 focus-visible:outline-moon',
     focusRing,
   );
 
@@ -92,12 +92,12 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
           <p
             data-testid="preview-index"
             data-index={index}
-            className="font-display font-semibold text-ink"
+            className="font-display font-bold text-white"
             aria-live="polite"
           >
             {label(index)}
           </p>
-          <p className="tabular text-xs text-muted">
+          <p className="tabular text-xs text-white/60">
             {index + 1} / {PAGES} · {t(lang, 'studio.preview.format')}
           </p>
         </div>
@@ -116,7 +116,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
       <div ref={box} className="w-full">
         <div
           data-testid="preview"
-          className="relative mx-auto overflow-hidden rounded-[3px] bg-white shadow-paper ring-1 ring-black/5"
+          className="relative mx-auto overflow-hidden rounded-[3px] bg-white shadow-[0_30px_60px_-24px_rgb(0_0_0/0.6)]"
           style={{ width: wPx * scale, height: hPx * scale, visibility: scale ? 'visible' : 'hidden' }}
         >
           <div
@@ -140,11 +140,10 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
             aria-current={i === index ? 'page' : undefined}
             onClick={() => setIndex(i)}
             className={cx(
-              'min-h-8 shrink-0 rounded-lg border px-3 text-xs transition-colors duration-150',
+              'min-h-8 shrink-0 rounded-full px-3.5 text-xs transition-colors duration-150',
               focusRing,
-              i === index
-                ? 'border-brand bg-brand-soft font-semibold text-brand'
-                : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
+              'focus-visible:outline-moon',
+              i === index ? 'bg-moon font-semibold text-night' : 'bg-white/10 text-white/75 hover:bg-white/20 hover:text-white',
             )}
           >
             {short(i)}

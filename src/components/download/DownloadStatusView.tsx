@@ -123,7 +123,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
 
   const header = (tone: string, icon: Parameters<typeof Icon>[0]['kind'], title: MessageKey, body?: MessageKey) => (
     <div className="flex flex-col items-center gap-4 text-center">
-      <span className={cx('flex size-14 items-center justify-center rounded-full p-3.5', tone)}>
+      <span className={cx('flex size-16 items-center justify-center rounded-full p-4', tone)}>
         <Icon kind={icon} />
       </span>
       <h1 className="font-display text-2xl leading-snug font-bold text-ink md:text-[28px]">{t(lang, title)}</h1>
@@ -136,7 +136,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     <Link
       href={AGAIN_HREF}
       data-testid="download-again"
-      className={cx(buttonClass('primary', 'md'), 'min-h-12 w-full')}
+      className={cx(buttonClass('primary', 'md'), 'min-h-12 w-full rounded-full')}
     >
       {t(lang, 'dlp.again')}
     </Link>
@@ -173,10 +173,10 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
 
   return (
     <div className="mx-auto flex max-w-[560px] flex-col gap-6 py-4" data-testid="download-page" data-state={view}>
-      <div className="flex flex-col gap-7 rounded-2xl border border-line bg-surface px-5 py-8 shadow-raised sm:px-10 sm:py-10">
+      <div className="flex flex-col gap-7 rounded-panel bg-surface px-5 py-9 shadow-[0_24px_60px_-28px_rgb(42_18_64/0.35)] ring-1 ring-line sm:px-10 sm:py-12">
         {view === 'preparing' && (
           <>
-            {header('bg-brand-soft text-brand', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
+            {header('bg-night text-moon', 'clock', 'dlp.preparing.title', 'dlp.preparing.body')}
             <div className="flex flex-col gap-5">
               <div
                 role="progressbar"
@@ -187,7 +187,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                 className="h-1.5 overflow-hidden rounded-full bg-line"
               >
                 <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                  className="wave-line h-full rounded-full transition-[width] duration-500 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -222,14 +222,14 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
           <>
             {header('bg-success-soft text-success', 'check', 'dlp.ready.title', 'dlp.ready.body')}
             <ul
-              className="flex flex-col divide-y divide-line rounded-xl border border-line"
+              className="flex flex-col divide-y divide-line rounded-card ring-1 ring-line"
               data-testid="download-files"
             >
               {files.map((f) => {
                 const label = fileLabel(lang, f);
                 return (
                   <li key={f.name} className="flex items-center gap-3 p-3 sm:p-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft p-2.5 text-brand">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-night p-2.5 text-moon">
                       <Icon kind="file" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -237,7 +237,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                       <span className="tabular text-xs text-muted" data-testid="file-details">
                         {label.sub}
                       </span>
-                      <span className="truncate font-mono text-[11px] text-muted">
+                      <span className="truncate text-[11px] text-muted">
                         <bdi>{f.name}</bdi>
                       </span>
                     </span>
@@ -245,7 +245,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                       href={f.url}
                       download={f.name}
                       data-testid={`file-${f.name}`}
-                      className={cx(buttonClass('primary', 'sm'), 'shrink-0')}
+                      className={cx(buttonClass('primary', 'sm'), 'shrink-0 rounded-full px-4')}
                     >
                       <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
                         <path

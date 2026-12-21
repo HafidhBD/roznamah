@@ -10,6 +10,7 @@ import { ChoiceChip } from './ChoiceChip';
 import { DraftFailureAlert } from './DraftFailureAlert';
 import { RecommendationCard } from './RecommendationCard';
 import { useDraftEvents } from './useDraftEvents';
+import { YearBand } from '@/components/calendar/YearBand';
 
 export type TaxonomyOption = { key: string; label: string };
 export type Taxonomy = Record<'sector' | 'field' | 'audience' | 'use', TaxonomyOption[]>;
@@ -109,16 +110,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   const hasHigh = (recs ?? []).some((r) => r.band === 'high');
 
   const step = (n: number, title: string, hint: string, children: React.ReactNode) => (
-    <fieldset className="flex flex-col gap-4 py-7 first:pt-0">
+    <fieldset className="flex flex-col gap-4 py-8 first:pt-0">
       <legend className="contents">
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span
             aria-hidden
-            className="tabular flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand"
+            className="tabular flex size-8 shrink-0 items-center justify-center rounded-full bg-night text-sm font-semibold text-white"
           >
             {n}
           </span>
-          <span className="font-display text-lg font-semibold text-ink">{title}</span>
+          <span className="font-display text-lg font-bold text-ink">{title}</span>
           {hint && <span className="text-sm text-muted">{hint}</span>}
         </span>
       </legend>
@@ -143,13 +144,19 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
 
   return (
     <>
-      <section className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-raised md:p-8">
+      <header className="mb-8 flex flex-col gap-2">
+        <h2 className="font-display text-[28px] leading-snug font-extrabold text-ink md:text-[36px]">
+          {t(lang, 'hilal.plan.title')}
+        </h2>
+        <p className="max-w-xl text-[15px] leading-relaxed text-muted md:text-[17px]">{t(lang, 'hilal.plan.lead')}</p>
+      </header>
+      <section className="flex flex-col rounded-panel bg-surface p-5 shadow-[0_1px_0_rgb(42_18_64/0.04),0_24px_60px_-28px_rgb(42_18_64/0.35)] ring-1 ring-line md:p-10">
         <div className="flex flex-col divide-y divide-line">
           {step(
             1,
             t(lang, 'plan.step.sector'),
             '',
-            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
               {taxonomy.sector.map((o) => (
                 <ChoiceChip
                   key={o.key}
@@ -178,7 +185,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
           )}
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-line pt-7 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-2 flex flex-col gap-4 rounded-card bg-bg-subtle p-4 sm:flex-row sm:items-end sm:justify-between md:p-5">
           <Field id="start-month" label={t(lang, 'plan.startMonth')} className="sm:w-72">
             <select
               id="start-month"
@@ -194,7 +201,12 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
               ))}
             </select>
           </Field>
-          <Button data-testid="recommend-btn" onClick={recommend} loading={loading} className="sm:min-w-56">
+          <Button
+            data-testid="recommend-btn"
+            onClick={recommend}
+            loading={loading}
+            className="min-h-12 rounded-full px-8 text-base sm:min-w-60"
+          >
             {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
           </Button>
         </div>
@@ -207,14 +219,17 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
       )}
 
       {recs && (
-        <section className="mt-12" aria-live="polite" data-testid="results">
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="flex flex-wrap items-baseline gap-x-2 font-display text-2xl font-semibold text-ink">
-              {t(lang, 'plan.results.title')}
-              <span className="tabular font-sans text-sm font-normal text-muted">
-                {recs.length} {t(lang, 'plan.results.count')}
-              </span>
-            </h2>
+        <section className="mt-16 scroll-mt-20" aria-live="polite" data-testid="results">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-1.5">
+              <h2 className="flex flex-wrap items-baseline gap-x-3 font-display text-2xl font-extrabold text-ink md:text-[30px]">
+                {t(lang, 'plan.results.title')}
+                <span className="tabular font-sans text-sm font-normal text-muted">
+                  {recs.length} {t(lang, 'plan.results.count')}
+                </span>
+              </h2>
+              <p className="text-[15px] text-muted">{t(lang, 'hilal.results.lead')}</p>
+            </div>
             <Button
               variant="secondary"
               data-testid="add-high"
@@ -224,8 +239,28 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
               {t(lang, hasHigh ? 'plan.addAllHigh' : 'plan.addAllHigh.none')}
             </Button>
           </div>
+          {recs.length > 0 && (
+            <figure className="m-0 mb-8 flex flex-col gap-2 rounded-card bg-surface px-4 pt-2 pb-3 ring-1 ring-line md:px-6">
+              <YearBand
+                lang={lang}
+                startMonth={startMonth}
+                marks={recs.flatMap((r) =>
+                  r.occurrences.map((o) => ({
+                    key: `${r.eventId}-${o.start}`,
+                    iso: o.start,
+                    color: r.color ?? 'var(--brand)',
+                    estimated: false,
+                    filled: draft.has(r.eventId),
+                  })),
+                )}
+              />
+              <figcaption className="text-[13px] text-muted">{t(lang, 'hilal.results.band')}</figcaption>
+            </figure>
+          )}
           {recs.length === 0 ? (
-            <p className="text-muted">{t(lang, 'plan.results.empty')}</p>
+            <p className="rounded-card bg-surface px-5 py-10 text-center text-muted ring-1 ring-line">
+              {t(lang, 'plan.results.empty')}
+            </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {recs.slice(0, visible).map((r) => (
@@ -259,15 +294,22 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
         {draft.count > 0 && (
           <div
             data-plan-bar
-            className="pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-2xl border border-line bg-surface py-2 ps-5 pe-2 shadow-raised"
+            className="pointer-events-auto flex w-full max-w-[520px] items-center justify-between gap-3 rounded-full bg-night py-2 ps-6 pe-2 text-white shadow-[0_20px_44px_-16px_rgb(42_18_64/0.7)]"
           >
-            <p className="text-sm text-ink" data-testid="plan-bar">
-              <span data-testid="plan-count" className="tabular font-semibold text-brand">
+            <p className="text-sm text-white/80" data-testid="plan-bar">
+              <span data-testid="plan-count" className="tabular font-display text-base font-bold text-moon">
                 {draft.count}
               </span>{' '}
               {t(lang, 'plan.bar.suffix')}
             </p>
-            <Link href="/calendar" data-testid="plan-bar-link" className={cx(buttonClass('primary', 'sm'), 'shrink-0')}>
+            <Link
+              href="/calendar"
+              data-testid="plan-bar-link"
+              className={cx(
+                buttonClass('primary', 'sm'),
+                'shrink-0 rounded-full bg-moon! px-5 text-night! hover:bg-white! focus-visible:outline-moon!',
+              )}
+            >
               {t(lang, 'plan.bar.open')}
             </Link>
           </div>

@@ -24,7 +24,7 @@ export function OptionCard({ title, description, selected, onSelect, testId, chi
       aria-checked={role ? selected : undefined}
       onClick={onSelect}
       className={cx(
-        'flex min-h-14 w-full cursor-pointer flex-col items-start gap-1 rounded-xl border px-4 py-3 text-start transition-[border-color,background-color,box-shadow] duration-150',
+        'flex min-h-14 w-full cursor-pointer flex-col items-start gap-1 rounded-card border px-4 py-3 text-start transition-[border-color,background-color,box-shadow] duration-150',
         focusRing,
         selected
           ? 'border-brand bg-brand-soft shadow-[inset_0_0_0_1px_var(--brand)]'

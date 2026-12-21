@@ -7,7 +7,7 @@ export function Card({ raised = false, className, ...rest }: HTMLAttributes<HTML
     <div
       className={cx(
         'bg-surface',
-        raised ? 'rounded-2xl border border-line shadow-raised' : 'rounded-xl border border-line',
+        raised ? 'rounded-panel border border-line shadow-raised' : 'rounded-card border border-line',
         className,
       )}
       {...rest}

@@ -5,7 +5,8 @@ import { LangToggle } from './SiteHeader';
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   return (
-    <footer data-testid="site-footer" className="mt-16 border-t border-line bg-bg-subtle">
+    <footer data-testid="site-footer" className="mt-16 bg-surface">
+      <div aria-hidden className="wave-line h-0.5" />
       <Container className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark, intrinsic size known */}
@@ -23,7 +24,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <Link
             href="/privacy"
             data-testid="footer-privacy"
-            className={cx('rounded-md text-sm text-muted underline-offset-4 hover:text-ink hover:underline', focusRing)}
+            className={cx('rounded-tag text-sm text-muted underline-offset-4 hover:text-ink hover:underline', focusRing)}
           >
             {t(lang, 'footer.privacy')}
           </Link>

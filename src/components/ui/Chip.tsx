@@ -11,7 +11,7 @@ export function Chip({ label, selected, onToggle, testId }: Props) {
       aria-pressed={selected}
       onClick={onToggle}
       className={cx(
-        'min-h-9 cursor-pointer select-none rounded-lg border px-3.5 text-sm transition-colors duration-150',
+        'min-h-9 cursor-pointer select-none rounded-chip border px-3.5 text-sm transition-colors duration-150',
         focusRing,
         selected
           ? 'border-brand bg-brand-soft font-semibold text-brand'

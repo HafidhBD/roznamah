@@ -12,6 +12,8 @@ import { CustomEventForm } from './CustomEventForm';
 import { DayPanel, Plus, type RecState } from './DayPanel';
 import { ListView } from './ListView';
 import { MonthView } from './MonthView';
+import { YearBand, type BandMark } from './YearBand';
+import { toHijri } from '@/lib/dates/hijri';
 import { covers, flattenItems, monthLabel, spanBounds, spanMonths } from './util';
 
 type Props = {
@@ -63,6 +65,31 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
     return c;
   }, [items]);
 
+  const bandMarks: BandMark[] = useMemo(
+    () =>
+      items.map((it) => ({
+        key: `${it.event.id}-${it.occ.start}`,
+        iso: it.occ.start,
+        color: it.event.color,
+        estimated: it.occ.status === 'estimated',
+      })),
+    [items],
+  );
+  const hijriSpan = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(
+      lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-u-ca-islamic-umalqura-nu-latn',
+      { timeZone: 'UTC', month: 'long' },
+    );
+    const first = new Date(Date.UTC(month.year, month.month0, 1, 12));
+    const last = new Date(Date.UTC(month.year, month.month0 + 1, 0, 12));
+    const [a, b] = [first, last].map((d) => ({ name: fmt.format(d), year: toHijri(d).year }));
+    return a.name === b.name
+      ? `${a.name} ${a.year}`
+      : a.year === b.year
+        ? `${a.name} – ${b.name} ${b.year}`
+        : `${a.name} ${a.year} – ${b.name} ${b.year}`;
+  }, [lang, month]);
+
   // Recommendations are fetched once, the first time a day is opened.
   useEffect(() => {
     if (!day || recsRequested.current) return;
@@ -102,8 +129,8 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
   };
 
   const navBtn = cx(
-    'flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors duration-150',
-    'hover:border-line-strong hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface',
+    'flex size-11 items-center justify-center rounded-full bg-surface text-ink ring-1 ring-line transition-colors duration-150',
+    'hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface disabled:hover:text-ink',
     focusRing,
   );
 
@@ -111,17 +138,18 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
     <div className="flex flex-col gap-6 pb-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
+          <h1 className="font-display text-[32px] leading-snug font-extrabold text-ink md:text-[40px]">
             {t(lang, 'calendar.title')}
           </h1>
-          <p className="text-sm text-muted">
-            <span data-testid="calendar-count" className="tabular font-semibold text-ink">
+          <p className="text-[15px] text-muted">
+            <span data-testid="calendar-count" className="tabular font-semibold text-brand">
               {draft.count}
             </span>{' '}
             {t(lang, 'calendar.count')}
+            {!empty && <span className="max-sm:hidden">. {t(lang, 'hilal.calendar.lead')}</span>}
           </p>
         </div>
-        <Button data-testid="add-custom" onClick={() => openCustom()}>
+        <Button data-testid="add-custom" onClick={() => openCustom()} className="rounded-full px-6">
           <Plus />
           {t(lang, 'calendar.addCustom')}
         </Button>
@@ -140,9 +168,9 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
       {empty ? (
         <section
           data-testid="calendar-empty"
-          className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-16 text-center"
+          className="flex flex-col items-center gap-4 rounded-panel bg-surface px-6 py-16 text-center ring-1 ring-line md:py-20"
         >
-          <span aria-hidden className="flex size-14 items-center justify-center rounded-xl bg-brand-soft text-brand">
+          <span aria-hidden className="flex size-16 items-center justify-center rounded-full bg-night text-moon">
             <svg
               viewBox="0 0 24 24"
               className="size-7"
@@ -158,7 +186,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
           </span>
           <h2 className="font-display text-xl font-semibold text-ink">{t(lang, 'calendar.empty.title')}</h2>
           <p className="max-w-md leading-relaxed text-muted">{t(lang, 'calendar.empty.body')}</p>
-          <Link href="/" data-testid="calendar-empty-cta" className={buttonClass('primary', 'md')}>
+          <Link href="/" data-testid="calendar-empty-cta" className={cx(buttonClass('primary', 'md'), 'rounded-full px-7')}>
             {t(lang, 'calendar.empty.cta')}
           </Link>
         </section>
@@ -177,7 +205,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
             <p className="flex items-center gap-2 text-xs text-muted">
               <span
                 aria-hidden
-                className="h-3 w-5 rounded-[3px] border border-dashed border-line-strong bg-bg-subtle"
+                className="h-3.5 w-6 rounded-full border border-dashed border-line-strong bg-surface"
               />
               {t(lang, 'calendar.legend.estimated')}
             </p>
@@ -187,45 +215,35 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
             <section aria-label={monthLabel(lang, month.year, month.month0)} className="flex flex-col gap-4">
               <nav
                 aria-label={t(lang, 'calendar.monthStrip')}
-                className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+                className="rounded-card bg-surface px-3 pt-3 pb-1 ring-1 ring-line md:px-5"
               >
-                <ol className="flex min-w-max gap-1">
-                  {months.map((m, i) => {
-                    const on = i === index;
-                    return (
-                      <li key={m.key}>
-                        <button
-                          type="button"
-                          data-testid={`strip-${m.key}`}
-                          aria-current={on ? 'true' : undefined}
-                          onClick={() => setIndex(i)}
-                          className={cx(
-                            'flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-lg border px-2.5 text-xs transition-colors duration-150',
-                            focusRing,
-                            on
-                              ? 'border-brand bg-brand-soft font-semibold text-brand'
-                              : 'border-transparent text-ink hover:bg-bg-subtle',
-                          )}
-                        >
-                          <span>{monthLabel(lang, m.year, m.month0, 'short')}</span>
-                          <span className={cx('tabular text-[11px] font-normal', on ? 'text-brand' : 'text-muted')}>
-                            {counts.get(m.key) ?? 0}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
+                <YearBand
+                  lang={lang}
+                  startMonth={startMonth}
+                  marks={bandMarks}
+                  current={index}
+                  onPick={setIndex}
+                  counts={counts}
+                  navLabel={t(lang, 'calendar.monthStrip')}
+                />
               </nav>
 
               <div className="flex items-center justify-between gap-3">
-                <h2
-                  data-testid="month-title"
-                  aria-live="polite"
-                  className="font-display text-xl font-semibold text-ink md:text-2xl"
-                >
-                  {monthLabel(lang, month.year, month.month0)}
-                </h2>
+                <div className="flex flex-col gap-0.5">
+                  <h2
+                    data-testid="month-title"
+                    aria-live="polite"
+                    className="font-display text-2xl font-extrabold text-ink md:text-[28px]"
+                  >
+                    {monthLabel(lang, month.year, month.month0)}
+                  </h2>
+                  <p className="flex items-center gap-1.5 text-sm text-accent-ink">
+                    <svg viewBox="0 0 12 12" aria-hidden className="size-3">
+                      <path d="M7.6 1.4a4.8 4.8 0 1 0 3 7.9A4 4 0 0 1 7.6 1.4Z" fill="currentColor" />
+                    </svg>
+                    {hijriSpan}
+                  </p>
+                </div>
                 <div className="flex gap-2">
                   <button
                     type="button"

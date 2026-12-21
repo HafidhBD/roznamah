@@ -49,7 +49,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
             <svg
               viewBox="0 0 24 24"
               aria-hidden
-              className="size-6"
+              className={cx('h-7 w-12 rounded-full px-3 py-0.5 transition-colors duration-150', on && 'bg-brand-soft')}
               fill="none"
               stroke="currentColor"
               strokeWidth={on ? 1.9 : 1.6}

@@ -28,6 +28,40 @@
   --danger-soft: #fdecea;
   --font-ui: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  /* Shape tokens. The admin panel keeps these defaults; the public site overrides them below. */
+  --r-tag: 0.375rem;
+  --r-chip: 0.5rem;
+  --r-ctl: 0.5rem;
+  --r-card: 0.75rem;
+  --r-panel: 1rem;
+  --night: #2a1240;
+  --moon: #f0dca6;
+}
+
+/*
+ * Public site, direction «هلال / Two calendars»: Roznamah's promise is that every date is right in
+ * both calendars, Gregorian and Umm al-Qura. The site shows the two side by side wherever a date
+ * appears, under a deep Waves-purple night with a pale moon colour for Hijri marks. Display type is
+ * geometric Kufi, echoing the geometric Arabic line of the Waves logo; shapes are soft and round.
+ */
+[data-site] {
+  --bg: #f6f3fa;
+  --bg-subtle: #f0ebf6;
+  --surface: #ffffff;
+  --ink: #22152f;
+  --ink-muted: #5f5370;
+  --line: #e6dfee;
+  --line-strong: #d1c5df;
+  --brand-soft: #efe5f8;
+  --night: #2a1240;
+  --night-2: #3f1a60;
+  --moon: #f0dca6;
+  --r-tag: 999px;
+  --r-chip: 999px;
+  --r-ctl: 12px;
+  --r-card: 18px;
+  --r-panel: 26px;
+  --font-heading: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 @theme inline {
@@ -51,6 +85,14 @@
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-ui);
   --font-display: var(--font-heading);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-moon: var(--moon);
+  --radius-tag: var(--r-tag);
+  --radius-chip: var(--r-chip);
+  --radius-ctl: var(--r-ctl);
+  --radius-card: var(--r-card);
+  --radius-panel: var(--r-panel);
   --shadow-raised: 0 1px 1px rgb(26 21 35 / 0.04), 0 2px 4px -1px rgb(26 21 35 / 0.06),
     0 12px 28px -8px rgb(26 21 35 / 0.14);
   --shadow-paper: 0 1px 2px rgb(26 21 35 / 0.08), 0 18px 40px -12px rgb(26 21 35 / 0.28);
@@ -110,5 +152,41 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 @media (min-width: 48rem) {
   body:has([data-plan-bar]) [data-testid='site-footer'] {
     padding-bottom: 5rem;
+  }
+}
+
+/* The Waves logo's gradient, blue into purple, used as a thin line only. */
+.wave-line {
+  background: linear-gradient(90deg, var(--accent), var(--brand));
+}
+[dir='rtl'] .wave-line {
+  background: linear-gradient(270deg, var(--accent), var(--brand));
+}
+
+/* One orchestrated moment: the year band's occasion marks rise onto the track in date order. */
+@keyframes rz-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.rz-rise {
+  animation: rz-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+[dir='rtl'] .rz-rise {
+  animation-name: rz-rise-rtl;
+}
+@keyframes rz-rise-rtl {
+  from {
+    opacity: 0;
+    transform: translate(50%, 6px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(50%, 0) scale(1);
   }
 }
