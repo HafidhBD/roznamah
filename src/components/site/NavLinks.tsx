@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { cx, focusRing } from '@/components/ui';
 import { isActive, type NavItem } from './nav';
 
-/** Desktop links in the header; the current page gets ink text and a 2px brand underline. */
+/** Desktop links in the header; the current page is purple with a square 3px bar on the header's rule. */
 export function NavLinks({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
@@ -19,10 +19,11 @@ export function NavLinks({ items, label }: { items: NavItem[]; label: string }) 
             data-testid={`nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'relative flex items-center rounded-md px-3 text-[15px] transition-colors duration-150',
+              'relative flex items-center px-3 font-label text-[15px] font-medium transition-colors duration-150',
               focusRing,
+              '-outline-offset-2',
               on
-                ? 'font-semibold text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-brand'
+                ? 'font-semibold text-brand after:absolute after:inset-x-3 after:-bottom-px after:h-[3px] after:bg-brand'
                 : 'text-muted hover:text-ink',
             )}
           >

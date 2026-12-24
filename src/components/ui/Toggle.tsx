@@ -18,11 +18,11 @@ export function Toggle({ label, checked, onChange, testId }: Props) {
         />
         <span
           className={cx(
-            'h-6 w-10 rounded-full bg-[#d8d1e2] transition-colors duration-150 peer-checked:bg-brand',
+            'h-6 w-11 rounded-tag bg-[#d6cde1] transition-colors duration-150 peer-checked:bg-brand',
             'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand',
           )}
         />
-        <span className="absolute top-0.5 size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(26_21_35/0.25)] transition-[inset-inline-start] duration-150 [inset-inline-start:2px] peer-checked:[inset-inline-start:18px]" />
+        <span className="pointer-events-none absolute top-[3px] size-[18px] rounded-[2px] bg-white transition-[inset-inline-start] duration-150 [inset-inline-start:3px] peer-checked:[inset-inline-start:23px]" />
       </span>
     </label>
   );

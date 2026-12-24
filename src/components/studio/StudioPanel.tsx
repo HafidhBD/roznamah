@@ -5,7 +5,17 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { docTitle, docLangs } from '@/components/calendar-document/doc';
 import { FONT_FAMILY } from '@/components/calendar-document/fonts';
 import { weekdayLabel } from '@/components/calendar/util';
-import { Alert, Button, cx, focusRing, inputClass, OptionCard, SegmentedControl, Toggle } from '@/components/ui';
+import {
+  Alert,
+  Button,
+  Container,
+  cx,
+  focusRing,
+  inputClass,
+  OptionCard,
+  SegmentedControl,
+  Toggle,
+} from '@/components/ui';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import { FONT_KEYS, HEX_COLOR, TEMPLATE_KEYS, type Design, type TemplateKey } from '@/lib/design';
 import type { CalendarEventView } from '@/lib/draft';
@@ -91,13 +101,13 @@ function useDesignSaver() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 px-5 py-6">
-      <h2 className="font-display text-[15px] font-semibold text-ink">{title}</h2>
+      <h2 className="font-display text-lg font-extrabold text-ink">{title}</h2>
       {children}
     </section>
   );
 }
 
-const fieldLabel = 'flex flex-col gap-1.5 text-[13px] font-medium text-ink';
+const fieldLabel = 'flex flex-col gap-1.5 font-label text-[13px] font-medium text-ink';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -111,7 +121,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-medium text-ink">{label}</span>
+      <span className="font-label text-[13px] font-medium text-ink">{label}</span>
       {children}
     </div>
   );
@@ -132,15 +142,15 @@ function ColorField({
   useEffect(() => setText(value), [value]);
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-medium text-ink">{label}</span>
-      <div className="flex items-center gap-2 rounded-lg border border-line-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+      <span className="font-label text-[13px] font-medium text-ink">{label}</span>
+      <div className="flex items-center gap-2 rounded-ctl border border-line-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
         <input
           type="color"
           aria-label={label}
           data-testid={`${testId}-input`}
           value={value}
           onChange={(e) => onChange(e.target.value.toLowerCase())}
-          className="size-8 shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+          className="size-8 shrink-0 cursor-pointer rounded-tag border-0 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-tag [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
         />
         <input
           dir="ltr"
@@ -170,11 +180,7 @@ function TemplateThumb({
 }) {
   if (template === 'photo') {
     return (
-      <svg
-        viewBox="0 0 60 84"
-        className="h-24 w-auto rounded-[3px] bg-white shadow-raised ring-1 ring-black/5"
-        aria-hidden
-      >
+      <svg viewBox="0 0 60 84" className="h-24 w-auto rounded-[3px] bg-white ring-1 ring-black/10" aria-hidden>
         <defs>
           <linearGradient id="rz-thumb-sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#c9d6e4" />
@@ -219,11 +225,7 @@ function TemplateThumb({
   }
   if (template === 'modern') {
     return (
-      <svg
-        viewBox="0 0 60 84"
-        className="h-24 w-auto rounded-[3px] bg-white shadow-raised ring-1 ring-black/5"
-        aria-hidden
-      >
+      <svg viewBox="0 0 60 84" className="h-24 w-auto rounded-[3px] bg-white ring-1 ring-black/10" aria-hidden>
         <rect width="60" height="18" fill={primary} />
         <circle cx="6" cy="20" r="9" fill={secondary} />
         <rect x="34" y="5" width="20" height="4" rx="1" fill="#fff" />
@@ -247,11 +249,7 @@ function TemplateThumb({
     );
   }
   return (
-    <svg
-      viewBox="0 0 60 84"
-      className="h-24 w-auto rounded-[3px] bg-white shadow-raised ring-1 ring-black/5"
-      aria-hidden
-    >
+    <svg viewBox="0 0 60 84" className="h-24 w-auto rounded-[3px] bg-white ring-1 ring-black/10" aria-hidden>
       <rect x="2.5" y="2.5" width="55" height="79" fill="none" stroke={primary} strokeWidth="0.9" />
       <rect x="3.6" y="3.6" width="52.8" height="76.8" fill="none" stroke={primary} strokeWidth="0.3" />
       <circle cx="30" cy="11" r="3.4" fill={primary} opacity=".25" />
@@ -283,8 +281,14 @@ function TemplateThumb({
 
 const TEMPLATE_TEXT: Record<TemplateKey, { name: MessageKey; desc: MessageKey }> = {
   photo: { name: 'studio.template.photo', desc: 'studio.template.photo.desc' },
-  modern: { name: 'studio.template.modern', desc: 'studio.template.modern.desc' },
-  official: { name: 'studio.template.official', desc: 'studio.template.official.desc' },
+  modern: {
+    name: 'studio.template.modern',
+    desc: 'studio.template.modern.desc',
+  },
+  official: {
+    name: 'studio.template.official',
+    desc: 'studio.template.official.desc',
+  },
 };
 
 export function StudioPanel({
@@ -304,7 +308,10 @@ export function StudioPanel({
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
   const [palette, setPalette] = useState(initialPalette);
   const [paletteTarget, setPaletteTarget] = useState<'primary' | 'secondary'>('primary');
-  const [upload, setUpload] = useState<{ busy: boolean; error: MessageKey | null }>({ busy: false, error: null });
+  const [upload, setUpload] = useState<{
+    busy: boolean;
+    error: MessageKey | null;
+  }>({ busy: false, error: null });
   const fileInput = useRef<HTMLInputElement>(null);
   const saver = useDesignSaver();
 
@@ -325,7 +332,10 @@ export function StudioPanel({
     const form = new FormData();
     form.append('file', file);
     try {
-      const res = await fetch('/api/draft/logo', { method: 'POST', body: form });
+      const res = await fetch('/api/draft/logo', {
+        method: 'POST',
+        body: form,
+      });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
         setLogoUrl(body.logoUrl);
@@ -333,7 +343,10 @@ export function StudioPanel({
         setUpload({ busy: false, error: null });
       } else {
         const code = ['TOO_LARGE', 'BAD_TYPE', 'CORRUPT'].includes(body.error) ? body.error : 'generic';
-        setUpload({ busy: false, error: `studio.logo.err.${code}` as MessageKey });
+        setUpload({
+          busy: false,
+          error: `studio.logo.err.${code}` as MessageKey,
+        });
       }
     } catch {
       setUpload({ busy: false, error: 'studio.logo.err.generic' });
@@ -355,378 +368,395 @@ export function StudioPanel({
     error: 'studio.save.error',
   };
 
+  /** On the purple band: a lit dot when saved, a pulsing one while saving, a white one with white text on error. */
   const saveDot: Record<SaveState, string> = {
-    saved: 'bg-success',
-    saving: 'animate-pulse bg-warning',
-    error: 'bg-danger',
+    saved: 'bg-[#7ee0a8]',
+    saving: 'animate-pulse bg-[#f5c66b]',
+    error: 'bg-white',
   };
 
   return (
-    <div className="flex flex-col gap-6 pb-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink md:text-4xl">
-            {t(lang, 'studio.title')}
-          </h1>
-          <p className="text-sm text-muted">{t(lang, 'studio.subtitle')}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <span
-            data-testid="save-state"
-            data-state={saver.state}
-            role="status"
-            className={cx('flex items-center gap-1.5 text-sm', saver.state === 'error' ? 'text-danger' : 'text-muted')}
-          >
-            <span aria-hidden className={cx('size-2 rounded-full', saveDot[saver.state])} />
-            {t(lang, saveLabel[saver.state])}
-          </span>
-          <Button data-testid="download" aria-haspopup="dialog" onClick={() => setDownloadOpen(true)}>
-            <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
-              <path
-                d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {t(lang, 'studio.download')}
-          </Button>
-        </div>
-      </header>
-
-      {downloadOpen && (
-        <DownloadDialog
-          lang={lang}
-          orgName={(lang === 'en' ? design.orgNameEn || design.orgNameAr : design.orgNameAr || design.orgNameEn) ?? ''}
-          sector={initialSector}
-          sectors={sectors}
-          turnstileSiteKey={turnstileSiteKey}
-          yearLabel={calendarYearLabel(startMonth)}
-          beforeSubmit={saver.settle}
-          onClose={() => setDownloadOpen(false)}
-        />
-      )}
-
-      {events.length === 0 && (
-        <Alert tone="info">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {t(lang, 'studio.empty')}
-            <Link href="/" className={cx('rounded font-semibold text-accent-ink hover:underline', focusRing)}>
-              {t(lang, 'studio.empty.cta')}
-            </Link>
-          </span>
-        </Alert>
-      )}
-
-      <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-8">
-        <aside className="order-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:order-1">
-          <Section title={t(lang, 'studio.section.identity')}>
-            <Field label={t(lang, 'studio.orgNameAr')}>
-              <input
-                data-testid="org-name-ar"
-                dir="rtl"
-                maxLength={120}
-                value={design.orgNameAr}
-                onChange={(e) => update({ orgNameAr: e.target.value })}
-                className={inputClass}
-              />
-            </Field>
-            <Field label={t(lang, 'studio.orgNameEn')}>
-              <input
-                data-testid="org-name-en"
-                dir="ltr"
-                maxLength={120}
-                value={design.orgNameEn}
-                onChange={(e) => update({ orgNameEn: e.target.value })}
-                className={inputClass}
-              />
-            </Field>
-            <Labeled label={t(lang, 'studio.logo')}>
-              <div className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-bg-subtle p-3">
-                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-line">
-                  {logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logoUrl}
-                      alt=""
-                      data-testid="logo-thumb"
-                      className="max-h-full max-w-full object-contain p-1"
-                    />
-                  ) : (
-                    <svg viewBox="0 0 24 24" className="size-6 text-muted" aria-hidden>
-                      <path
-                        d="M4 17l4.5-5 3.5 4 2.5-3L20 17M4 5h16v14H4z"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </div>
-                <div className="flex min-w-0 flex-col items-start gap-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label
-                      className={cx(
-                        'inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
-                        'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand',
-                      )}
-                    >
-                      {upload.busy
-                        ? t(lang, 'studio.logo.uploading')
-                        : t(lang, logoUrl ? 'studio.logo.replace' : 'studio.logo.choose')}
-                      <input
-                        ref={fileInput}
-                        type="file"
-                        data-testid="logo-input"
-                        accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"
-                        className="sr-only"
-                        disabled={upload.busy}
-                        onChange={(e) => void onFile(e.target.files?.[0])}
-                      />
-                    </label>
-                    {logoUrl && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        data-testid="logo-remove"
-                        onClick={() => void removeLogo()}
-                        className="text-muted hover:bg-danger-soft hover:text-danger"
-                      >
-                        {t(lang, 'studio.logo.remove')}
-                      </Button>
-                    )}
-                  </div>
-                  <p className="text-xs leading-relaxed text-muted">{t(lang, 'studio.logo.hint')}</p>
-                </div>
-              </div>
-              {upload.error && (
-                <p role="alert" data-testid="logo-error" className="text-[13px] text-danger">
-                  {t(lang, upload.error)}
-                </p>
+    <div className="flex flex-col pb-16">
+      <section className="rz-band">
+        <Container className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 py-10 md:py-14">
+          <div className="flex max-w-xl flex-col gap-3">
+            <h1 className="font-display text-[44px] leading-[1.05] font-black text-white md:text-[64px]">
+              {t(lang, 'studio.title')}
+            </h1>
+            <p className="text-base leading-[1.7] text-on-brand-muted">{t(lang, 'studio.subtitle')}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <span
+              data-testid="save-state"
+              data-state={saver.state}
+              role="status"
+              className={cx(
+                'flex items-center gap-2 font-label text-sm font-medium',
+                saver.state === 'error' ? 'text-white' : 'text-on-brand-muted',
               )}
-            </Labeled>
-          </Section>
-
-          <Section title={t(lang, 'studio.section.colors')}>
-            {palette.length > 0 && (
-              <div className="flex flex-col gap-3 rounded-xl bg-bg-subtle p-3 ring-1 ring-line">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium text-ink">{t(lang, 'studio.palette')}</span>
-                  <div className="flex items-center gap-1 text-xs">
-                    <span className="text-muted">{t(lang, 'studio.palette.applyTo')}</span>
-                    {(['primary', 'secondary'] as const).map((target) => (
-                      <button
-                        key={target}
-                        type="button"
-                        data-testid={`palette-target-${target}`}
-                        aria-pressed={paletteTarget === target}
-                        onClick={() => setPaletteTarget(target)}
-                        className={cx(
-                          'min-h-7 rounded-md px-2 font-medium transition-colors duration-150',
-                          focusRing,
-                          paletteTarget === target
-                            ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(26_21_35/0.12)]'
-                            : 'text-muted hover:text-ink',
-                        )}
-                      >
-                        {t(lang, target === 'primary' ? 'studio.primary' : 'studio.secondary')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {palette.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      data-testid="palette-swatch"
-                      data-color={c}
-                      aria-label={c}
-                      title={c}
-                      onClick={() => update({ [paletteTarget]: c })}
-                      className={cx(
-                        'size-9 rounded-full ring-2 ring-offset-2 transition-shadow duration-150',
-                        focusRing,
-                        design[paletteTarget] === c ? 'ring-ink' : 'ring-transparent hover:ring-line-strong',
-                      )}
-                      style={{ background: c }}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-            <div className="grid grid-cols-2 gap-3">
-              <ColorField
-                label={t(lang, 'studio.primary')}
-                value={design.primary}
-                onChange={(primary) => update({ primary })}
-                testId="primary"
-              />
-              <ColorField
-                label={t(lang, 'studio.secondary')}
-                value={design.secondary}
-                onChange={(secondary) => update({ secondary })}
-                testId="secondary"
-              />
-            </div>
-          </Section>
-
-          <Section title={t(lang, 'studio.section.font')}>
-            <div
-              role="radiogroup"
-              aria-label={t(lang, 'studio.section.font')}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
             >
-              {FONT_KEYS.map((key) => (
-                <OptionCard
-                  key={key}
-                  testId={`font-${key}`}
-                  role="radio"
-                  selected={design.font === key}
-                  onSelect={() => update({ font: key })}
-                  title={t(lang, `studio.font.${key}` as MessageKey)}
-                  className="min-h-0 py-2.5"
-                >
-                  <span className="text-lg leading-snug text-ink" style={{ fontFamily: FONT_FAMILY[key] }} dir="rtl">
-                    {t('ar', 'studio.font.sample')}
-                  </span>
-                </OptionCard>
-              ))}
-            </div>
-          </Section>
+              <span aria-hidden className={cx('size-2 rounded-[1px]', saveDot[saver.state])} />
+              {t(lang, saveLabel[saver.state])}
+            </span>
+            <Button
+              variant="inverse"
+              size="lg"
+              data-testid="download"
+              aria-haspopup="dialog"
+              onClick={() => setDownloadOpen(true)}
+            >
+              <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
+                <path
+                  d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {t(lang, 'studio.download')}
+            </Button>
+          </div>
+        </Container>
+      </section>
 
-          <Section title={t(lang, 'studio.section.template')}>
-            <div className="grid grid-cols-3 gap-2.5">
-              {TEMPLATE_KEYS.map((key) => (
-                <OptionCard
-                  key={key}
-                  testId={`template-${key}`}
-                  selected={design.template === key}
-                  onSelect={() => update({ template: key })}
-                  title={t(lang, TEMPLATE_TEXT[key].name)}
-                  description={t(lang, TEMPLATE_TEXT[key].desc)}
-                  className="items-center p-3 text-center"
-                >
-                  <TemplateThumb template={key} primary={design.primary} secondary={design.secondary} />
-                </OptionCard>
-              ))}
-            </div>
-          </Section>
+      <Container className="flex flex-col gap-6 pt-8 md:pt-10">
+        {downloadOpen && (
+          <DownloadDialog
+            lang={lang}
+            orgName={
+              (lang === 'en' ? design.orgNameEn || design.orgNameAr : design.orgNameAr || design.orgNameEn) ?? ''
+            }
+            sector={initialSector}
+            sectors={sectors}
+            turnstileSiteKey={turnstileSiteKey}
+            yearLabel={calendarYearLabel(startMonth)}
+            beforeSubmit={saver.settle}
+            onClose={() => setDownloadOpen(false)}
+          />
+        )}
 
-          <Section title={t(lang, 'studio.section.content')}>
-            <Field label={t(lang, 'studio.title.label')}>
-              <input
-                data-testid="doc-title"
-                maxLength={120}
-                value={design.title}
-                placeholder={defaultTitle}
-                onChange={(e) => update({ title: e.target.value })}
-                className={inputClass}
-              />
-            </Field>
-            <Field label={t(lang, 'studio.subtitle.label')}>
-              <input
-                data-testid="doc-subtitle"
-                maxLength={120}
-                value={design.subtitle}
-                onChange={(e) => update({ subtitle: e.target.value })}
-                className={inputClass}
-              />
-            </Field>
-          </Section>
+        {events.length === 0 && (
+          <Alert tone="info">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {t(lang, 'studio.empty')}
+              <Link
+                href="/"
+                className={cx('rounded-tag font-semibold text-brand underline underline-offset-4', focusRing)}
+              >
+                {t(lang, 'studio.empty.cta')}
+              </Link>
+            </span>
+          </Alert>
+        )}
 
-          <Section title={t(lang, 'studio.section.contacts')}>
-            <p className="-mt-2 text-xs leading-relaxed text-muted">{t(lang, 'studio.contacts.hint')}</p>
-            {(
-              [
-                ['website', 'website', 'example.com'],
-                ['xHandle', 'x', '@'],
-                ['instagram', 'instagram', '@'],
-                ['linkedin', 'linkedin', 'linkedin.com/company/…'],
-              ] as const
-            ).map(([field, key, placeholder]) => (
-              <Field key={field} label={t(lang, `studio.contact.${key}`)}>
+        <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-8">
+          <aside className="order-2 divide-y divide-line overflow-hidden rounded-panel border border-line-strong bg-surface lg:order-1">
+            <Section title={t(lang, 'studio.section.identity')}>
+              <Field label={t(lang, 'studio.orgNameAr')}>
                 <input
-                  data-testid={`contact-${key}`}
-                  maxLength={80}
-                  dir="ltr"
-                  value={design[field]}
-                  placeholder={placeholder}
-                  onChange={(e) => update({ [field]: e.target.value })}
+                  data-testid="org-name-ar"
+                  dir="rtl"
+                  maxLength={120}
+                  value={design.orgNameAr}
+                  onChange={(e) => update({ orgNameAr: e.target.value })}
                   className={inputClass}
                 />
               </Field>
-            ))}
-          </Section>
-
-          <Section title={t(lang, 'studio.section.options')}>
-            <Labeled label={t(lang, 'studio.language')}>
-              <SegmentedControl
-                label={t(lang, 'studio.language')}
-                value={design.language}
-                onChange={(language) => update({ language })}
-                className="w-full"
-                options={(['ar', 'en', 'bi'] as const).map((v) => ({
-                  value: v,
-                  label: t(lang, `studio.language.${v}`),
-                  testId: `language-${v}`,
-                }))}
-              />
-            </Labeled>
-            <Labeled label={t(lang, 'studio.weekStart')}>
-              <SegmentedControl
-                label={t(lang, 'studio.weekStart')}
-                value={String(design.weekStart) as '6' | '0' | '1'}
-                onChange={(v) => update({ weekStart: Number(v) as 0 | 1 | 6 })}
-                className="w-full"
-                options={(['6', '0', '1'] as const).map((d) => ({
-                  value: d,
-                  label: weekdayLabel(lang, Number(d), 'long'),
-                  testId: `weekstart-${d}`,
-                }))}
-              />
-            </Labeled>
-            <div className="flex flex-col">
-              <Toggle
-                label={t(lang, 'studio.hijri')}
-                checked={design.showHijri}
-                onChange={(showHijri) => update({ showHijri })}
-                testId="toggle-hijri"
-              />
-              <Toggle
-                label={t(lang, 'studio.descriptions')}
-                checked={design.showDescriptions}
-                onChange={(showDescriptions) => update({ showDescriptions })}
-                testId="toggle-descriptions"
-              />
-              <Toggle
-                label={t(lang, 'studio.colorByKind')}
-                checked={design.colorByKind}
-                onChange={(colorByKind) => update({ colorByKind })}
-                testId="toggle-color-by-kind"
-              />
-              {design.template !== 'photo' && (
-                <Toggle
-                  label={t(lang, 'studio.notesArea')}
-                  checked={design.notesArea}
-                  onChange={(notesArea) => update({ notesArea })}
-                  testId="toggle-notes"
+              <Field label={t(lang, 'studio.orgNameEn')}>
+                <input
+                  data-testid="org-name-en"
+                  dir="ltr"
+                  maxLength={120}
+                  value={design.orgNameEn}
+                  onChange={(e) => update({ orgNameEn: e.target.value })}
+                  className={inputClass}
                 />
-              )}
-            </div>
-            <p className="rounded-lg bg-bg-subtle px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-line">
-              {t(lang, 'studio.stampNote')}
-            </p>
-          </Section>
-        </aside>
+              </Field>
+              <Labeled label={t(lang, 'studio.logo')}>
+                <div className="flex items-center gap-3 rounded-ctl border border-dashed border-line-strong bg-bg-subtle p-3">
+                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-tag bg-white ring-1 ring-line">
+                    {logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={logoUrl}
+                        alt=""
+                        data-testid="logo-thumb"
+                        className="max-h-full max-w-full object-contain p-1"
+                      />
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="size-6 text-muted" aria-hidden>
+                        <path
+                          d="M4 17l4.5-5 3.5 4 2.5-3L20 17M4 5h16v14H4z"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-col items-start gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label
+                        className={cx(
+                          'inline-flex min-h-9 cursor-pointer items-center rounded-ctl border border-line-strong bg-surface px-3 font-label text-sm font-semibold text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
+                          'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand',
+                        )}
+                      >
+                        {upload.busy
+                          ? t(lang, 'studio.logo.uploading')
+                          : t(lang, logoUrl ? 'studio.logo.replace' : 'studio.logo.choose')}
+                        <input
+                          ref={fileInput}
+                          type="file"
+                          data-testid="logo-input"
+                          accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"
+                          className="sr-only"
+                          disabled={upload.busy}
+                          onChange={(e) => void onFile(e.target.files?.[0])}
+                        />
+                      </label>
+                      {logoUrl && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          data-testid="logo-remove"
+                          onClick={() => void removeLogo()}
+                          className="text-muted hover:bg-danger-soft hover:text-danger"
+                        >
+                          {t(lang, 'studio.logo.remove')}
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-xs leading-relaxed text-muted">{t(lang, 'studio.logo.hint')}</p>
+                  </div>
+                </div>
+                {upload.error && (
+                  <p role="alert" data-testid="logo-error" className="text-[13px] text-danger">
+                    {t(lang, upload.error)}
+                  </p>
+                )}
+              </Labeled>
+            </Section>
 
-        <div className="order-1 min-w-0 rounded-2xl border border-line bg-bg-subtle p-4 sm:p-6 lg:sticky lg:top-[88px] lg:order-2">
-          <StudioPreview lang={lang} snapshot={snapshot} />
+            <Section title={t(lang, 'studio.section.colors')}>
+              {palette.length > 0 && (
+                <div className="flex flex-col gap-3 rounded-ctl bg-bg-subtle p-3 ring-1 ring-line">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[13px] font-medium text-ink">{t(lang, 'studio.palette')}</span>
+                    <div className="flex items-center gap-1 text-xs">
+                      <span className="text-muted">{t(lang, 'studio.palette.applyTo')}</span>
+                      {(['primary', 'secondary'] as const).map((target) => (
+                        <button
+                          key={target}
+                          type="button"
+                          data-testid={`palette-target-${target}`}
+                          aria-pressed={paletteTarget === target}
+                          onClick={() => setPaletteTarget(target)}
+                          className={cx(
+                            'min-h-7 rounded-tag px-2 font-label font-medium transition-colors duration-150',
+                            focusRing,
+                            paletteTarget === target ? 'bg-brand text-white' : 'text-muted hover:text-brand',
+                          )}
+                        >
+                          {t(lang, target === 'primary' ? 'studio.primary' : 'studio.secondary')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {palette.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        data-testid="palette-swatch"
+                        data-color={c}
+                        aria-label={c}
+                        title={c}
+                        onClick={() => update({ [paletteTarget]: c })}
+                        className={cx(
+                          'size-9 rounded-tag ring-2 ring-offset-2 transition-shadow duration-150',
+                          focusRing,
+                          design[paletteTarget] === c ? 'ring-ink' : 'ring-transparent hover:ring-line-strong',
+                        )}
+                        style={{ background: c }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-3">
+                <ColorField
+                  label={t(lang, 'studio.primary')}
+                  value={design.primary}
+                  onChange={(primary) => update({ primary })}
+                  testId="primary"
+                />
+                <ColorField
+                  label={t(lang, 'studio.secondary')}
+                  value={design.secondary}
+                  onChange={(secondary) => update({ secondary })}
+                  testId="secondary"
+                />
+              </div>
+            </Section>
+
+            <Section title={t(lang, 'studio.section.font')}>
+              <div
+                role="radiogroup"
+                aria-label={t(lang, 'studio.section.font')}
+                className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
+              >
+                {FONT_KEYS.map((key) => (
+                  <OptionCard
+                    key={key}
+                    testId={`font-${key}`}
+                    role="radio"
+                    selected={design.font === key}
+                    onSelect={() => update({ font: key })}
+                    title={t(lang, `studio.font.${key}` as MessageKey)}
+                    className="min-h-0 py-2.5"
+                  >
+                    <span className="text-lg leading-snug text-ink" style={{ fontFamily: FONT_FAMILY[key] }} dir="rtl">
+                      {t('ar', 'studio.font.sample')}
+                    </span>
+                  </OptionCard>
+                ))}
+              </div>
+            </Section>
+
+            <Section title={t(lang, 'studio.section.template')}>
+              <div className="grid grid-cols-3 gap-2.5">
+                {TEMPLATE_KEYS.map((key) => (
+                  <OptionCard
+                    key={key}
+                    testId={`template-${key}`}
+                    selected={design.template === key}
+                    onSelect={() => update({ template: key })}
+                    title={t(lang, TEMPLATE_TEXT[key].name)}
+                    description={t(lang, TEMPLATE_TEXT[key].desc)}
+                    className="items-center p-3 text-center"
+                  >
+                    <TemplateThumb template={key} primary={design.primary} secondary={design.secondary} />
+                  </OptionCard>
+                ))}
+              </div>
+            </Section>
+
+            <Section title={t(lang, 'studio.section.content')}>
+              <Field label={t(lang, 'studio.title.label')}>
+                <input
+                  data-testid="doc-title"
+                  maxLength={120}
+                  value={design.title}
+                  placeholder={defaultTitle}
+                  onChange={(e) => update({ title: e.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+              <Field label={t(lang, 'studio.subtitle.label')}>
+                <input
+                  data-testid="doc-subtitle"
+                  maxLength={120}
+                  value={design.subtitle}
+                  onChange={(e) => update({ subtitle: e.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            </Section>
+
+            <Section title={t(lang, 'studio.section.contacts')}>
+              <p className="-mt-2 text-xs leading-relaxed text-muted">{t(lang, 'studio.contacts.hint')}</p>
+              {(
+                [
+                  ['website', 'website', 'example.com'],
+                  ['xHandle', 'x', '@'],
+                  ['instagram', 'instagram', '@'],
+                  ['linkedin', 'linkedin', 'linkedin.com/company/…'],
+                ] as const
+              ).map(([field, key, placeholder]) => (
+                <Field key={field} label={t(lang, `studio.contact.${key}`)}>
+                  <input
+                    data-testid={`contact-${key}`}
+                    maxLength={80}
+                    dir="ltr"
+                    value={design[field]}
+                    placeholder={placeholder}
+                    onChange={(e) => update({ [field]: e.target.value })}
+                    className={inputClass}
+                  />
+                </Field>
+              ))}
+            </Section>
+
+            <Section title={t(lang, 'studio.section.options')}>
+              <Labeled label={t(lang, 'studio.language')}>
+                <SegmentedControl
+                  label={t(lang, 'studio.language')}
+                  value={design.language}
+                  onChange={(language) => update({ language })}
+                  className="w-full"
+                  options={(['ar', 'en', 'bi'] as const).map((v) => ({
+                    value: v,
+                    label: t(lang, `studio.language.${v}`),
+                    testId: `language-${v}`,
+                  }))}
+                />
+              </Labeled>
+              <Labeled label={t(lang, 'studio.weekStart')}>
+                <SegmentedControl
+                  label={t(lang, 'studio.weekStart')}
+                  value={String(design.weekStart) as '6' | '0' | '1'}
+                  onChange={(v) => update({ weekStart: Number(v) as 0 | 1 | 6 })}
+                  className="w-full"
+                  options={(['6', '0', '1'] as const).map((d) => ({
+                    value: d,
+                    label: weekdayLabel(lang, Number(d), 'long'),
+                    testId: `weekstart-${d}`,
+                  }))}
+                />
+              </Labeled>
+              <div className="flex flex-col">
+                <Toggle
+                  label={t(lang, 'studio.hijri')}
+                  checked={design.showHijri}
+                  onChange={(showHijri) => update({ showHijri })}
+                  testId="toggle-hijri"
+                />
+                <Toggle
+                  label={t(lang, 'studio.descriptions')}
+                  checked={design.showDescriptions}
+                  onChange={(showDescriptions) => update({ showDescriptions })}
+                  testId="toggle-descriptions"
+                />
+                <Toggle
+                  label={t(lang, 'studio.colorByKind')}
+                  checked={design.colorByKind}
+                  onChange={(colorByKind) => update({ colorByKind })}
+                  testId="toggle-color-by-kind"
+                />
+                {design.template !== 'photo' && (
+                  <Toggle
+                    label={t(lang, 'studio.notesArea')}
+                    checked={design.notesArea}
+                    onChange={(notesArea) => update({ notesArea })}
+                    testId="toggle-notes"
+                  />
+                )}
+              </div>
+              <p className="rounded-ctl bg-bg-subtle px-3 py-2.5 text-xs leading-relaxed text-muted ring-1 ring-line">
+                {t(lang, 'studio.stampNote')}
+              </p>
+            </Section>
+          </aside>
+
+          <div className="order-1 min-w-0 rounded-panel bg-brand-wash p-4 sm:p-6 lg:sticky lg:top-[88px] lg:order-2">
+            <StudioPreview lang={lang} snapshot={snapshot} />
+          </div>
         </div>
-      </div>
+      </Container>
     </div>
   );
 }

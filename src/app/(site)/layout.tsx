@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import '@fontsource/ibm-plex-sans-arabic/400.css';
 import '@fontsource/ibm-plex-sans-arabic/600.css';
 import '@fontsource/ibm-plex-sans-arabic/500.css';
-import '@fontsource/readex-pro/600.css';
-import '@fontsource/readex-pro/700.css';
+import '@fontsource/alexandria/500.css';
+import '@fontsource/alexandria/600.css';
+import '@fontsource/alexandria/800.css';
+import '@fontsource/alexandria/900.css';
 import '../globals.css';
 import { getLang, t, type MessageKey } from '@/i18n';
 import { MobileNav } from '@/components/site/MobileNav';
@@ -40,9 +42,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={lang} dir={dir} data-scroll-behavior="smooth">
-      <body className="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <body className="rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader lang={lang} items={items} />
-        <main className="flex-1 py-8 md:py-12">{children}</main>
+        <main className="flex-1">{children}</main>
         <SiteFooter lang={lang} />
         <MobileNav items={items} label={t(lang, 'nav.mobile')} />
       </body>

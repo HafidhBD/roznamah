@@ -1,23 +1,30 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { cx, focusRing } from './cx';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'sm' | 'md';
+/**
+ * `primary` / `secondary` / `ghost` sit on white. `inverse` (white fill, purple text) and `outline-inverse`
+ * (white rule, white text) sit on a purple band.
+ */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse' | 'outline-inverse';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-white shadow-[0_1px_2px_rgb(26_21_35/0.12)] hover:bg-brand-strong',
+  primary: 'bg-brand text-white shadow-ctl hover:bg-brand-strong',
   secondary: 'border border-line-strong bg-surface text-ink hover:border-brand hover:text-brand',
   ghost: 'text-brand hover:bg-brand-soft',
+  inverse: 'bg-white text-brand hover:bg-brand-wash',
+  'outline-inverse': 'border border-white/45 text-white hover:border-white hover:bg-white/10',
 };
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-9 rounded-lg px-3.5 text-sm',
-  md: 'min-h-11 rounded-lg px-5 text-[15px]',
+  sm: 'min-h-9 rounded-ctl px-3.5 text-sm',
+  md: 'min-h-11 rounded-ctl px-5 text-[15px]',
+  lg: 'min-h-13 rounded-ctl px-7 text-base',
 };
 
 /** Classes for a button-looking element (e.g. a next/link `<Link>`). */
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md') =>
   cx(
-    'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors duration-150',
+    'inline-flex items-center justify-center gap-2 font-label font-semibold whitespace-nowrap transition-colors duration-150',
     'disabled:cursor-not-allowed disabled:opacity-55',
     focusRing,
     VARIANT[variant],

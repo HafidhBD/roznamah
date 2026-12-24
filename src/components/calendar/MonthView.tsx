@@ -28,12 +28,12 @@ export function Pill({ item, className = '' }: { item: CalendarItem; className?:
       data-status={item.occ.status}
       title={item.event.title}
       className={cx(
-        'flex min-w-0 items-center gap-1.5 rounded-[5px] border bg-bg-subtle px-1.5 py-0.5 text-start text-[11px] leading-tight font-medium text-ink',
-        estimated ? 'border-dashed border-line-strong' : 'border-line',
+        'flex min-w-0 items-center gap-1.5 rounded-[3px] border bg-surface px-1.5 py-0.5 text-start text-[11px] leading-tight font-medium text-ink',
+        estimated ? 'border-dashed border-ink/45' : 'border-line-strong',
         className,
       )}
     >
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: item.event.color }} />
+      <span aria-hidden className="size-1.5 shrink-0 rounded-[1px]" style={{ background: item.event.color }} />
       <span className="truncate">{item.event.title}</span>
     </span>
   );
@@ -45,14 +45,14 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
   const isWeekend = (dow: number) => dow === 5 || dow === 6;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface" data-testid="month-grid">
+    <div className="overflow-hidden rounded-panel border border-line-strong bg-surface" data-testid="month-grid">
       <div
         role="row"
         aria-label={t(lang, 'calendar.weekdays')}
-        className="grid grid-cols-7 border-b border-line bg-bg-subtle"
+        className="grid grid-cols-7 border-b-2 border-ink bg-surface"
       >
         {dows.map((dow) => (
-          <div key={dow} className="py-2.5 text-center text-xs font-medium text-muted">
+          <div key={dow} className="py-3 text-center font-label text-[11px] font-semibold text-ink sm:text-xs">
             <span className="sm:hidden">{weekdayLabel(lang, dow, 'short')}</span>
             <span className="hidden sm:inline">{weekdayLabel(lang, dow, 'long')}</span>
           </div>
@@ -92,16 +92,16 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                   'group relative flex min-h-[4.25rem] min-w-0 flex-col gap-1 p-1 text-start transition-colors duration-150 sm:min-h-28 sm:p-1.5',
                   'focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand',
                   isSelected
-                    ? 'bg-brand-soft'
+                    ? 'bg-brand-wash shadow-[inset_0_0_0_2px_var(--brand)]'
                     : isWeekend(dow)
-                      ? 'bg-bg-subtle hover:bg-brand-soft/60'
-                      : 'bg-surface hover:bg-brand-soft/60',
+                      ? 'bg-bg-subtle hover:bg-brand-wash'
+                      : 'bg-surface hover:bg-brand-wash',
                 )}
               >
                 <span className="flex items-start justify-between gap-1">
                   <span
                     className={cx(
-                      'tabular flex size-6 items-center justify-center rounded-full text-sm font-bold text-ink sm:size-7',
+                      'tabular flex size-6 items-center justify-center rounded-full font-display text-sm font-extrabold text-ink sm:size-8 sm:text-base',
                       isToday && 'ring-2 ring-accent',
                     )}
                   >
@@ -114,7 +114,7 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                     <Pill key={`${it.event.id}-${it.occ.start}`} item={it} className="max-sm:hidden" />
                   ))}
                   {dayItems.length > MAX_PILLS && (
-                    <span className="px-1 text-[11px] font-semibold text-brand max-sm:hidden">
+                    <span className="px-1 font-label text-[11px] font-semibold text-brand max-sm:hidden">
                       +{dayItems.length - MAX_PILLS} {t(lang, 'calendar.more')}
                     </span>
                   )}
@@ -123,7 +123,7 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                       {dayItems.slice(0, 4).map((it) => (
                         <span
                           key={`${it.event.id}-${it.occ.start}`}
-                          className="size-1.5 rounded-full"
+                          className="size-1.5 rounded-[1px]"
                           style={{
                             background: it.occ.status === 'estimated' ? 'transparent' : it.event.color,
                             boxShadow: `inset 0 0 0 1.5px ${it.event.color}`,

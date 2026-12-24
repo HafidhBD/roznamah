@@ -13,7 +13,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Bottom sheet on phones, centered card from `sm` up. Escape and the backdrop close it. */
+/** A purple title band over a white body: bottom sheet on phones, centered from `sm` up. Escape and the backdrop close it. */
 export function Modal({ title, subtitle, closeLabel, onClose, testId, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -57,7 +57,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div aria-hidden className="absolute inset-0 bg-ink/40" onClick={onClose} />
+      <div aria-hidden className="absolute inset-0 bg-ink/55" onClick={onClose} />
       <div
         ref={ref}
         role="dialog"
@@ -65,13 +65,13 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
         aria-label={title}
         tabIndex={-1}
         data-testid={testId}
-        className="relative flex max-h-[88vh] w-full flex-col rounded-t-2xl border border-line bg-surface shadow-raised outline-none sm:max-w-lg sm:rounded-2xl"
+        className="relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-panel bg-surface shadow-paper outline-none sm:max-w-lg sm:rounded-panel"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="font-display text-lg leading-snug font-semibold text-ink">{title}</h2>
+        <header className="rz-band flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pb-5 sm:px-6">
+          <div className="flex flex-col gap-1.5">
+            <h2 className="font-display text-xl leading-snug font-extrabold text-white sm:text-2xl">{title}</h2>
             {subtitle && (
-              <p data-testid="dialog-subtitle" className="text-[15px] font-medium text-brand">
+              <p data-testid="dialog-subtitle" className="font-label text-[15px] font-medium text-on-brand-muted">
                 {subtitle}
               </p>
             )}
@@ -82,7 +82,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
             aria-label={closeLabel}
             data-testid="modal-close"
             className={cx(
-              '-me-1.5 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-bg-subtle hover:text-ink',
+              '-me-1.5 flex size-10 shrink-0 items-center justify-center rounded-ctl text-white transition-colors duration-150 hover:bg-white/15',
               focusRing,
             )}
           >
@@ -91,7 +91,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
             </svg>
           </button>
         </header>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
       </div>
     </div>
   );

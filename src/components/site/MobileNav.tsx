@@ -23,13 +23,13 @@ const ICON: Record<NavItem['id'], React.ReactNode> = {
   ),
 };
 
-/** Bottom bar on small screens: a stroke icon above each label, the current page in brand. */
+/** Bottom bar on small screens: a stroke icon above each label; the current page is purple under a square bar. */
 export function MobileNav({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {items.map((n) => {
         const on = isActive(pathname, n.href);
@@ -40,10 +40,12 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
             data-testid={`bottom-nav-${n.id}`}
             aria-current={on ? 'page' : undefined}
             className={cx(
-              'flex flex-col items-center gap-1 py-2 text-xs transition-colors duration-150',
+              'relative flex flex-col items-center gap-1 py-2 font-label text-xs font-medium transition-colors duration-150',
               focusRing,
               '-outline-offset-2',
-              on ? 'font-semibold text-brand' : 'text-muted hover:text-ink',
+              on
+                ? 'font-semibold text-brand before:absolute before:inset-x-6 before:-top-px before:h-[3px] before:bg-brand'
+                : 'text-muted hover:text-ink',
             )}
           >
             <svg

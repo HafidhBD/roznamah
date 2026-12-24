@@ -8,7 +8,6 @@ import { getDraft, listEventViews, newDraftDesign } from '@/lib/draft';
 import { logoUrlFor, storedPalette } from '@/lib/logo';
 import { ownLogoPath } from '@/lib/snapshot';
 import { turnstileSiteKey } from '@/lib/turnstile';
-import { Container } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,20 +44,18 @@ export default async function Page({
   }));
 
   return (
-    <Container>
-      <StudioPanel
-        key={lang}
-        lang={lang}
-        sectors={sectors}
-        initialSector={draft?.selections.sector ?? null}
-        turnstileSiteKey={turnstileSiteKey()}
-        openDownload={(await searchParams).download === '1'}
-        startMonth={startMonth}
-        initialDesign={design}
-        initialLogoUrl={logoPath ? logoUrlFor(logoPath) : null}
-        initialPalette={await storedPalette(logoPath)}
-        events={events}
-      />
-    </Container>
+    <StudioPanel
+      key={lang}
+      lang={lang}
+      sectors={sectors}
+      initialSector={draft?.selections.sector ?? null}
+      turnstileSiteKey={turnstileSiteKey()}
+      openDownload={(await searchParams).download === '1'}
+      startMonth={startMonth}
+      initialDesign={design}
+      initialLogoUrl={logoPath ? logoUrlFor(logoPath) : null}
+      initialPalette={await storedPalette(logoPath)}
+      events={events}
+    />
   );
 }

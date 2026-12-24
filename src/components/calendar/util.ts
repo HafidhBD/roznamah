@@ -12,11 +12,19 @@ export const pad = (n: number) => String(n).padStart(2, '0');
 const locale = (lang: Lang) => (lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB');
 
 export function monthLabel(lang: Lang, year: number, month0: number, style: 'long' | 'short' = 'long') {
-  return new Intl.DateTimeFormat(locale(lang), {
+  // en-GB abbreviates September as «Sept»; en-US keeps every short month at three letters.
+  return new Intl.DateTimeFormat(style === 'short' && lang === 'en' ? 'en-US' : locale(lang), {
     timeZone: 'UTC',
     month: style,
     year: style === 'long' ? 'numeric' : undefined,
   }).format(new Date(Date.UTC(year, month0, 1, 12)));
+}
+
+/** The month's name alone (no year), for the poster-scale month heading. */
+export function monthOnly(lang: Lang, year: number, month0: number) {
+  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', month: 'long' }).format(
+    new Date(Date.UTC(year, month0, 1, 12)),
+  );
 }
 
 export function dayLabel(lang: Lang, iso: string) {
@@ -30,7 +38,9 @@ export function dayLabel(lang: Lang, iso: string) {
 }
 
 export function shortDate(lang: Lang, iso: string) {
-  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(parseIso(iso));
+  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(
+    parseIso(iso),
+  );
 }
 
 export function weekdayLabel(lang: Lang, dow: number, style: 'short' | 'long' = 'short') {

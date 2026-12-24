@@ -398,4 +398,10 @@ export const ar = {
   'email.download.validity': 'رابط التحميل صالح لمدة 7 أيام.',
   'email.download.fallback': 'إن لم يعمل الزر، انسخ هذا الرابط في المتصفح:',
   'email.download.footer': 'رَزنامة · تصميم وإعداد ويفز',
+  'plan.hero.secondary': 'أو افتح تقويمك',
+  'plan.title': 'أربع إجابات تصنع تقويمك',
+  'plan.progress': 'أجبت عن {n} من 4',
+  'plan.results.rank': 'الترتيب',
+  'home.how.body':
+    'اختر قطاعك ومجالك، وعدّل المناسبات على التقويم وفي الاستوديو، ثم يصلك على بريدك رابط ملف PDF جاهز للطباعة بمقاس A4 أو A3.',
 } as const;

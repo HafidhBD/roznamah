@@ -14,7 +14,7 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
         data-testid={testId}
         aria-label={t(lang, 'lang.toggleLabel')}
         className={cx(
-          'min-h-9 rounded-lg border border-line px-3 text-sm text-ink transition-colors duration-150 hover:border-line-strong hover:bg-bg-subtle',
+          'min-h-9 rounded-ctl border border-line-strong px-3 font-label text-sm font-medium text-ink transition-colors duration-150 hover:border-brand hover:text-brand',
           focusRing,
         )}
       >
@@ -26,18 +26,18 @@ export function LangToggle({ lang, testId }: { lang: Lang; testId: string }) {
 
 export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <Container className="flex h-16 items-stretch justify-between gap-4">
         <div className="flex items-stretch gap-8">
           <div className="flex items-baseline gap-2 self-center">
             <Link
               href="/"
               data-testid="brand"
-              className={cx('rounded-md font-display text-[22px] font-bold leading-none text-brand', focusRing)}
+              className={cx('rounded-tag font-display text-2xl leading-none font-black text-brand', focusRing)}
             >
               {t(lang, 'brand.name')}
             </Link>
-            <span className="text-xs text-muted">{t(lang, 'brand.byWaves')}</span>
+            <span className="font-label text-xs font-medium text-muted">{t(lang, 'brand.byWaves')}</span>
           </div>
           <NavLinks items={items} label={t(lang, 'nav.primary')} />
         </div>
