@@ -978,10 +978,11 @@
   font-variant-numeric: lining-nums;
   text-shadow: 0 0.4mm 3mm rgb(0 0 0 / 0.14);
 }
+/* The stamp closes the panel: bottom right, under the contact line. */
 .rzp-stamp {
   position: absolute;
   right: 9mm;
-  bottom: 13mm;
+  bottom: 6mm;
 }
 /* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
 .rz-stamp--on-photo {
@@ -991,7 +992,7 @@
 .rz-stamp--on-photo .rz-stamp-logo {
   filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
 }
-/* The partner logo sits centred at the foot of the photo, as in the reference; the stamp steps down beneath it. */
+/* The partner logo sits centred at the foot of the photo, as in the reference. */
 .rzp-partner {
   position: absolute;
   left: 50%;
@@ -1000,9 +1001,6 @@
   max-height: 42mm;
   object-fit: contain;
   transform: translateX(-50%);
-}
-.rzp-page[data-logo] .rzp-stamp {
-  bottom: 5mm;
 }
 .rzp-panel {
   position: absolute;
