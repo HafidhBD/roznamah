@@ -158,7 +158,7 @@ function PhotoSide({ ctx, year, logo = null }: { ctx: DocContext; year: number; 
         <img className="rzp-partner" src={logo.src} alt={logo.name} style={{ width: `${logo.width}mm` }} />
       )}
       <div className="rzp-stamp">
-        <WavesStamp lang={ctx.langs.main} />
+        <WavesStamp lang={ctx.langs.main} onPhoto />
       </div>
     </>
   );

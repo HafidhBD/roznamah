@@ -29,8 +29,7 @@ test('footer shows Waves logo and privacy link', async ({ page }) => {
 
 test('brand text is exact', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('brand')).toHaveText('رَزنامة');
-  await expect(page.getByText('من ويفز').first()).toBeVisible();
+  await expect(page.getByTestId('brand')).toHaveText('تقويم ويفز السنوي');
 });
 
 test('no horizontal overflow at 360px on every public page in ar and en', async ({ page }) => {

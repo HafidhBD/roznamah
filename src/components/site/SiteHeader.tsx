@@ -29,15 +29,17 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <Container className="flex h-16 items-stretch justify-between gap-4">
         <div className="flex items-stretch gap-8">
-          <div className="flex items-baseline gap-2 self-center">
+          <div className="flex items-baseline self-center">
             <Link
               href="/"
               data-testid="brand"
-              className={cx('rounded-tag font-display text-2xl leading-none font-black text-brand', focusRing)}
+              className={cx(
+                'rounded-tag font-display text-lg leading-none font-black whitespace-nowrap text-brand md:text-2xl',
+                focusRing,
+              )}
             >
               {t(lang, 'brand.name')}
             </Link>
-            <span className="font-label text-xs font-medium text-muted">{t(lang, 'brand.byWaves')}</span>
           </div>
           <NavLinks items={items} label={t(lang, 'nav.primary')} />
         </div>
