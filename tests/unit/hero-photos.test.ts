@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { HERO_PHOTOS, takeNext, type HeroPhoto } from "@/lib/hero-photos";
+import { describe, expect, it } from 'vitest';
+import { HERO_PHOTOS, takeNext, type HeroPhoto } from '@/lib/hero-photos';
 
 /** Runs the hero rotation (outer left, outer right, inner left, inner right) and records each column. */
 function run(turns: number) {
@@ -22,13 +22,13 @@ function run(turns: number) {
   return seen;
 }
 
-describe("hero photo rotation", () => {
-  it("shows all twelve photos", () => {
+describe('hero photo rotation', () => {
+  it('shows all twelve photos', () => {
     expect(HERO_PHOTOS).toHaveLength(12);
     expect(new Set(run(40).map((s) => s.photo.src)).size).toBe(12);
   });
 
-  it("keeps the royal portraits to the two big columns", () => {
+  it('keeps the royal portraits to the two big columns', () => {
     const royal = run(200).filter((s) => s.photo.big);
     expect(royal.length).toBeGreaterThan(4);
     for (const s of royal) expect([0, 3]).toContain(s.col);

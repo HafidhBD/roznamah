@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { cx, focusRing } from "@/components/ui";
-import { HERO_PHOTOS, takeNext } from "@/lib/hero-photos";
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { cx, focusRing } from '@/components/ui';
+import { HERO_PHOTOS, takeNext } from '@/lib/hero-photos';
 
 /** The four columns, placed on the 2000×789 artboard of the reference design (lengths in cqw of the stage). */
 const SLOTS = [
-  { id: "lb", size: "big" },
-  { id: "ls", size: "small" },
-  { id: "rs", size: "small" },
-  { id: "rb", size: "big" },
+  { id: 'lb', size: 'big' },
+  { id: 'ls', size: 'small' },
+  { id: 'rs', size: 'small' },
+  { id: 'rb', size: 'big' },
 ] as const;
 /** Which column changes next: outer left, outer right, inner left, inner right, so the sides alternate. */
 const ORDER = [0, 3, 1, 2];
@@ -39,7 +39,7 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
   useEffect(() => {
     const el = root.current;
     if (!el || HERO_PHOTOS.length <= SLOTS.length) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let visible = true;
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(el);
@@ -53,18 +53,14 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
       const slot = ORDER[turn % ORDER.length];
       turn++;
       if (hovered.current.has(slot)) return;
-      const photo = takeNext(queue, onScreen[slot], SLOTS[slot].size === "big");
+      const photo = takeNext(queue, onScreen[slot], SLOTS[slot].size === 'big');
       if (!photo) return;
       onScreen[slot] = photo;
       const next = photo.src;
       const img = new Image();
       img.onload = () => {
         if (!alive) return;
-        setSlots((all) =>
-          all.map((s, i) =>
-            i === slot ? { cur: next, prev: s.cur, n: s.n + 1 } : s,
-          ),
-        );
+        setSlots((all) => all.map((s, i) => (i === slot ? { cur: next, prev: s.cur, n: s.n + 1 } : s)));
       };
       img.src = next;
     };
@@ -81,12 +77,7 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (
-      !window.matchMedia(
-        "(pointer: fine) and (prefers-reduced-motion: no-preference)",
-      ).matches
-    )
-      return;
+    if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
     let tx = 0;
     let ty = 0;
     let x = 0;
@@ -95,12 +86,9 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
     const step = () => {
       x += (tx - x) * 0.07;
       y += (ty - y) * 0.07;
-      el.style.setProperty("--mx", x.toFixed(4));
-      el.style.setProperty("--my", y.toFixed(4));
-      raf =
-        Math.abs(tx - x) + Math.abs(ty - y) > 0.0005
-          ? requestAnimationFrame(step)
-          : 0;
+      el.style.setProperty('--mx', x.toFixed(4));
+      el.style.setProperty('--my', y.toFixed(4));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(step) : 0;
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(step);
@@ -116,33 +104,22 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
       ty = 0;
       kick();
     };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
     return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
       cancelAnimationFrame(raf);
     };
   }, []);
 
   return (
-    <section
-      ref={root}
-      aria-labelledby="hero-title"
-      data-testid="hero"
-      className="rz-hero"
-    >
+    <section ref={root} aria-labelledby="hero-title" data-testid="hero" className="rz-hero">
       <h1 id="hero-title" className="sr-only">
         {labels.title}
       </h1>
       <div className="rz-hero__logo">
-        <img
-          src="/hero/alhay-yuhayik.png"
-          alt={labels.logo}
-          width={423}
-          height={216}
-          data-testid="hero-logo"
-        />
+        <img src="/hero/alhay-yuhayik.png" alt={labels.logo} width={423} height={216} data-testid="hero-logo" />
       </div>
 
       <div className="rz-hero__stage" aria-hidden>
@@ -158,16 +135,9 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
             >
               <div className="rz-col__float">
                 <div className={`rz-col__frame rz-col__frame--${slot.size}`}>
-                  {s.prev && (
-                    <img
-                      className="rz-col__img rz-col__img--out"
-                      key={`p${s.n}`}
-                      src={s.prev}
-                      alt=""
-                    />
-                  )}
+                  {s.prev && <img className="rz-col__img rz-col__img--out" key={`p${s.n}`} src={s.prev} alt="" />}
                   <img
-                    className={cx("rz-col__img", s.n > 0 && "rz-col__img--in")}
+                    className={cx('rz-col__img', s.n > 0 && 'rz-col__img--in')}
                     key={`c${s.n}`}
                     src={s.cur}
                     alt=""
@@ -211,18 +181,10 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
       </div>
 
       <div className="rz-hero__actions">
-        <Link
-          href="#plan"
-          data-testid="hero-cta"
-          className={cx("rz-hero__btn", focusRing)}
-        >
+        <Link href="#plan" data-testid="hero-cta" className={cx('rz-hero__btn', focusRing)}>
           {labels.cta}
         </Link>
-        <Link
-          href="/calendar"
-          data-testid="hero-open"
-          className={cx("rz-hero__btn", focusRing)}
-        >
+        <Link href="/calendar" data-testid="hero-open" className={cx('rz-hero__btn', focusRing)}>
           {labels.open}
         </Link>
       </div>
