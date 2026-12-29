@@ -1,6 +1,9 @@
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
 import { signIn } from '@/lib/auth';
+import { clientIp } from '@/lib/client-ip';
+import { allowSignIn } from '@/lib/rate-limit';
 import { t } from '@/i18n/core';
 import { Alert, buttonClass, cx, inputClass } from '@/components/ui';
 import { AdminBrand } from '@/components/admin/AdminBrand';
@@ -10,6 +13,8 @@ async function requestLink(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim();
   const callbackUrl = String(formData.get('callbackUrl') ?? '/admin');
   const redirectTo = callbackUrl.startsWith('/admin') ? callbackUrl : '/admin';
+  const ip = clientIp({ headers: await headers() });
+  if (process.env.NODE_ENV === 'production' && !allowSignIn(ip)) redirect('/admin/sign-in?error=1');
   try {
     // Same answer for admins and non-admins, so the page never reveals who is authorized.
     await signIn('resend', { email, redirectTo, redirect: false });

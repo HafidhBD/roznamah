@@ -226,7 +226,7 @@ export const en: Messages = {
   'admin.signin.sent': 'If your email is authorized, a sign-in link is on its way. Check your inbox.',
   'admin.signin.error': 'Sign-in failed. Please try again.',
   'admin.email.subject': 'Your Roznamah admin sign-in link',
-  'admin.email.body': 'Click the button below to sign in. The link works once.',
+  'admin.email.body': 'Use the button below to sign in. The link works once, for 30 minutes. If you did not ask for it, ignore this email.',
   'admin.email.cta': 'Sign in',
   'admin.overview.title': 'Overview',
   'admin.overview.events': 'Total occasions',
@@ -417,6 +417,7 @@ export const en: Messages = {
   'privacy.delete.title': 'Deleting your data',
   'privacy.delete.body': 'To request deletion of your data, email us at',
   'privacy.delete.unset': '[contact address not set yet]',
+  'email.download.yourOrg': 'organisation',
   'email.download.subject': 'Your {orgName} calendar is ready to download',
   'email.download.heading': 'Your {orgName} calendar is ready',
   'email.download.body':

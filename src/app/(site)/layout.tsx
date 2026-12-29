@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '../globals.css';
 import { thmanyah } from '../fonts/thmanyah';
+import { ContentPolicy } from '@/components/ContentPolicy';
 import { getLang, t, type MessageKey } from '@/i18n';
 import { BottomSteps } from '@/components/site/JourneyNav';
 import { JourneyProvider } from '@/components/site/JourneyProvider';
@@ -40,6 +41,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={lang} dir={dir} data-scroll-behavior="smooth">
+      <head>
+        <ContentPolicy />
+      </head>
       <body
         className={`${thmanyah.variable} rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}
       >

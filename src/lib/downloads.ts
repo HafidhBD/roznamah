@@ -14,6 +14,7 @@ import { pageFormatSchema } from '@/lib/print-sizes';
 import { enqueueRender } from '@/lib/queue';
 import { buildSnapshot } from '@/lib/snapshot';
 
+export { clientIp } from '@/lib/client-ip';
 export type { FormatRequest };
 
 export const LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -21,11 +22,13 @@ export const REUSE_WINDOW_MS = 2 * 60 * 1000;
 export const RATE_WINDOW_MS = 60 * 60 * 1000;
 export const MAX_PER_EMAIL = 5;
 export const MAX_PER_IP = 20;
+/** Every visitor together: a ceiling on what the company mailbox can be made to send, whatever the source. */
+export const MAX_TOTAL = 200;
 /** A download still queued/rendering after this long is reported (and treated) as failed. */
 export const STALE_AFTER_MS = 15 * 60 * 1000;
 
 export class RateLimitError extends Error {
-  constructor(public readonly scope: 'email' | 'ip') {
+  constructor(public readonly scope: 'email' | 'ip' | 'total') {
     super(`rate limited (${scope})`);
     this.name = 'RateLimitError';
   }
@@ -82,32 +85,6 @@ const appUrl = () => (process.env.APP_URL || 'http://localhost:3000').replace(/\
 export const downloadLink = (token: string) => `${appUrl()}/download/${token}`;
 const newToken = () => randomBytes(32).toString('base64url');
 const TOKEN = /^[A-Za-z0-9_-]{16,100}$/;
-
-const IP_LIKE = /^[0-9A-Fa-f:.]{2,45}$/;
-const ipOrNull = (v: string | null | undefined) => {
-  const ip = v?.trim();
-  return ip && IP_LIKE.test(ip) ? ip : null;
-};
-
-/**
- * Client IP. Behind Traefik (which appends the peer address to X-Forwarded-For) the entries on
- * the left are client-controlled, so count from the right: with TRUSTED_PROXY_HOPS = n (default 1)
- * the n-th entry from the right. Fallback X-Real-IP, then 'unknown'. With
- * TRUST_CF_CONNECTING_IP=true (only when Cloudflare is in front), CF-Connecting-IP wins.
- */
-export function clientIp(req: Request): string {
-  if (process.env.TRUST_CF_CONNECTING_IP === 'true') {
-    const cf = ipOrNull(req.headers.get('cf-connecting-ip'));
-    if (cf) return cf;
-  }
-  const hops = Math.max(1, Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? '1', 10) || 1);
-  const xff = (req.headers.get('x-forwarded-for') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (xff.length >= hops) return ipOrNull(xff[xff.length - hops]) ?? 'unknown';
-  return ipOrNull(req.headers.get('x-real-ip')) ?? 'unknown';
-}
 
 /** Same set of output files, whatever the order. */
 const formatKey = (formats: FormatRequest[]) => [...new Set(formats.map(fileName))].sort().join('|');
@@ -176,6 +153,11 @@ export async function createDownload(input: CreateDownloadInput): Promise<{ toke
       .from(leads)
       .where(and(eq(leads.ip, input.ip), gt(leads.createdAt, since)));
     if (byIp >= MAX_PER_IP) throw new RateLimitError('ip');
+    const [{ n: total }] = await tx.select({ n: count() }).from(leads).where(gt(leads.createdAt, since));
+    if (total >= MAX_TOTAL) {
+      console.error(`[downloads] ${total} requests in the last hour: refusing more (MAX_TOTAL)`);
+      throw new RateLimitError('total');
+    }
 
     const [lead] = await tx
       .insert(leads)

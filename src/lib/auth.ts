@@ -8,6 +8,7 @@ import { db } from '@/db/client';
 import { accounts, sessions, users, verificationTokens } from '@/db/schema';
 import { sendEmail, signInEmail } from '@/lib/email';
 import { mailDriver } from '@/lib/mail/env';
+import { allow } from '@/lib/rate-limit';
 
 export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? '')
@@ -41,10 +42,21 @@ export function appOrigin(): string {
 
 if (process.env.APP_URL || process.env.NODE_ENV !== 'production') process.env.AUTH_URL = appOrigin();
 
+/** A sign-in link works once and for this long; a session lasts a week. */
+export const LINK_MAX_AGE = 30 * 60;
+const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
+/** Links one admin mailbox can be sent per hour, from any source, so it cannot be flooded.
+ *  More than one address may ask for (allowSignIn), so no single visitor can use it up and lock the admin out. */
+const LINKS_PER_HOUR = 60;
+
 async function sendVerificationRequest({ identifier, url: rawUrl }: { identifier: string; url: string }) {
   // Never trust the origin the request arrived with (Host / X-Forwarded-Host): keep path+query only.
   const parsed = new URL(rawUrl);
   const url = `${appOrigin()}${parsed.pathname}${parsed.search}`;
+  if (!allow(`link:${identifier.toLowerCase()}`, LINKS_PER_HOUR, 60 * 60_000)) {
+    console.warn('[auth] sign-in link not sent: too many requested in the last hour');
+    return; // the page answers as if it was sent
+  }
   const dev = process.env.NODE_ENV !== 'production';
   const driver = mailDriver();
   if (dev && (driver === 'memory' || driver === null)) {
@@ -63,12 +75,12 @@ export const { handlers, signIn, signOut } = NextAuth({
     sessionsTable: sessions,
     verificationTokensTable: verificationTokens,
   }),
-  session: { strategy: 'database' },
+  session: { strategy: 'database', maxAge: SESSION_MAX_AGE },
   trustHost: true,
   // Auth.js's Resend provider is only the email-provider shell (id 'resend' keeps the existing
   // /api/auth/{signin,callback}/resend URLs): sendVerificationRequest replaces its Resend call, so the
   // apiKey below is never used and sign-in works with any driver, Microsoft Graph included.
-  providers: [Resend({ apiKey: 'unused', from: process.env.EMAIL_FROM, sendVerificationRequest })],
+  providers: [Resend({ apiKey: 'unused', from: process.env.EMAIL_FROM, maxAge: LINK_MAX_AGE, sendVerificationRequest })],
   pages: { signIn: '/admin/sign-in', verifyRequest: '/admin/sign-in?sent=1', error: '/admin/sign-in?error=1' },
   callbacks: {
     // Runs before any user/account row is created: non-admins never get one.
