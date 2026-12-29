@@ -121,6 +121,38 @@ test('contact fields print at the foot of every page, and only when filled', asy
   await expect(page.getByTestId('contact-website')).toHaveValue('example.com');
 });
 
+test('the Waves stamp closes the panel: bottom right, under the contact line, with no plate', async ({ page }) => {
+  await seed(page, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/studio');
+  await page.getByTestId('contact-website').fill('example.com');
+  await page.getByTestId('contact-instagram').fill('@example');
+  await goToPage(page, 5);
+  const month = preview(page).locator('[data-page="month"]');
+  await expect(month.locator('[data-contacts] [data-contact]')).toHaveCount(2);
+  const geo = await month.evaluate((sheet) => {
+    const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
+    const mm = (px: number) => (px / art.width) * 210;
+    const s = sheet.querySelector('.rzp-stamp')!;
+    const b = s.getBoundingClientRect();
+    const c = sheet.querySelector('[data-contacts]')!.getBoundingClientRect();
+    return {
+      inPanel: !!s.closest('.rzp-panel'),
+      right: mm(art.right - b.right),
+      bottom: mm(art.bottom - b.bottom),
+      belowContacts: b.top >= c.bottom,
+      plate: getComputedStyle(s).backgroundColor,
+      logo: s.querySelector('img')!.getAttribute('src'),
+    };
+  });
+  expect(geo.inPanel).toBe(true);
+  expect(geo.right).toBeLessThan(12);
+  expect(geo.bottom).toBeLessThan(9);
+  expect(geo.belowContacts).toBe(true);
+  expect(geo.plate).toBe('rgba(0, 0, 0, 0)');
+  expect(geo.logo).toBe('/brand/waves-white.png');
+});
+
 test('the photo cover: stacked year, title and the twelve months at a glance', async ({ page }) => {
   await seed(page, []);
   await page.goto('/studio');

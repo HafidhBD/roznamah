@@ -31,11 +31,13 @@ import { WavesStamp } from '../WavesStamp';
 function Backdrop({
   kind,
   theme,
+  lang,
   onPhoto,
   children,
 }: {
   kind: 'cover' | 'month';
   theme: MonthTheme;
+  lang: Lang;
   onPhoto: ReactNode;
   children: ReactNode;
 }) {
@@ -65,7 +67,12 @@ function Backdrop({
         <div className="rzp-frost" aria-hidden>
           {!theme.photo && <div className="rzp-frost-img is-fallback" />}
         </div>
-        <div className="rzp-panel-body">{children}</div>
+        <div className="rzp-panel-body">
+          {children}
+          <div className="rzp-stamp">
+            <WavesStamp lang={lang} onPhoto />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -148,8 +155,8 @@ function Contacts({ ctx }: { ctx: DocContext }) {
   );
 }
 
-/** The sharp half: the stacked year at the top, the month's partner logo (if any) and the Waves stamp at the foot. */
-function PhotoSide({ ctx, year, logo = null }: { ctx: DocContext; year: number; logo?: MonthTheme['logo'] }) {
+/** The sharp half: the stacked year at the top and the month's partner logo (if any) at the foot. */
+function PhotoSide({ year, logo = null }: { year: number; logo?: MonthTheme['logo'] }) {
   return (
     <>
       <StackedYear year={year} />
@@ -157,9 +164,6 @@ function PhotoSide({ ctx, year, logo = null }: { ctx: DocContext; year: number; 
         // eslint-disable-next-line @next/next/no-img-element
         <img className="rzp-partner" src={logo.src} alt={logo.name} style={{ width: `${logo.width}mm` }} />
       )}
-      <div className="rzp-stamp">
-        <WavesStamp lang={ctx.langs.main} onPhoto />
-      </div>
     </>
   );
 }
@@ -277,7 +281,12 @@ function Month({ ctx, month }: MonthProps) {
   const dows = weekDows(design.weekStart);
   const weeks = gridDays(month);
   return (
-    <Backdrop kind="month" theme={theme} onPhoto={<PhotoSide ctx={ctx} year={month.year} logo={theme.logo} />}>
+    <Backdrop
+      kind="month"
+      theme={theme}
+      lang={ctx.langs.main}
+      onPhoto={<PhotoSide year={month.year} logo={theme.logo} />}
+    >
       <Brand ctx={ctx} />
       <MonthNames ctx={ctx} year={month.year} month0={month.month0} />
       {design.showHijri && langs.main === 'ar' && (
@@ -363,7 +372,12 @@ function Cover({ ctx }: CoverProps) {
   const { design, langs, snap } = ctx;
   const first = snap.months[0];
   return (
-    <Backdrop kind="cover" theme={monthTheme(first.month0)} onPhoto={<PhotoSide ctx={ctx} year={first.year} />}>
+    <Backdrop
+      kind="cover"
+      theme={monthTheme(first.month0)}
+      lang={ctx.langs.main}
+      onPhoto={<PhotoSide year={first.year} />}
+    >
       <Brand ctx={ctx} />
       <div className="rzp-cover-text">
         {ctx.logo && ctx.org && <p className="rzp-cover-org">{ctx.org}</p>}
