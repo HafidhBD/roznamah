@@ -42,7 +42,8 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
     const fit = () => {
       const byWidth = el.clientWidth / wPx;
       const wide = window.matchMedia('(min-width: 1024px)').matches;
-      const byHeight = wide ? Math.max(0.45, (window.innerHeight - 290) / hPx) : Infinity;
+      // 346px: the header, the preview's own controls, and the floating journey bar under them.
+      const byHeight = wide ? Math.max(0.36, (window.innerHeight - 346) / hPx) : Infinity;
       setScale(Math.min(byWidth, byHeight, 1.2));
     };
     fit();

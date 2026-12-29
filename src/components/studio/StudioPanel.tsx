@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { docTitle, docLangs } from '@/components/calendar-document/doc';
 import { FONT_FAMILY } from '@/components/calendar-document/fonts';
@@ -16,6 +17,9 @@ import {
   SegmentedControl,
   Toggle,
 } from '@/components/ui';
+import { JourneyBar } from '@/components/site/JourneyBar';
+import { useReportCount } from '@/components/site/JourneyProvider';
+import { closeDownload, openDownload } from '@/components/site/nav';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import { FONT_KEYS, HEX_COLOR, TEMPLATE_KEYS, type Design, type TemplateKey } from '@/lib/design';
 import type { CalendarEventView } from '@/lib/draft';
@@ -29,8 +33,6 @@ type Props = {
   sectors: SectorOption[];
   initialSector: string | null;
   turnstileSiteKey: string | null;
-  /** Open the download dialog on load (the download page's «اطلب مرة أخرى» link). */
-  openDownload?: boolean;
   startMonth: string;
   initialDesign: Design;
   initialLogoUrl: string | null;
@@ -296,14 +298,24 @@ export function StudioPanel({
   sectors,
   initialSector,
   turnstileSiteKey,
-  openDownload = false,
   startMonth,
   initialDesign,
   initialLogoUrl,
   initialPalette,
   events,
 }: Props) {
-  const [downloadOpen, setDownloadOpen] = useState(openDownload);
+  // The dialog's open state is its address (/studio?download=1), so the steps mark it and Back closes it.
+  const downloadOpen = useSearchParams().get('download') === '1';
+  const closing = useRef(false);
+  useEffect(() => {
+    closing.current = false;
+  }, [downloadOpen]);
+  const onCloseDownload = () => {
+    if (closing.current) return;
+    closing.current = true;
+    closeDownload();
+  };
+  useReportCount(events.length);
   const [design, setDesign] = useState<Design>(initialDesign);
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
   const [palette, setPalette] = useState(initialPalette);
@@ -378,45 +390,12 @@ export function StudioPanel({
   return (
     <div className="flex flex-col pb-16">
       <section className="rz-band">
-        <Container className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 py-10 md:py-14">
+        <Container className="py-10 md:py-14">
           <div className="flex max-w-xl flex-col gap-3">
             <h1 className="font-display text-[44px] leading-[1.05] font-black text-white md:text-[64px]">
               {t(lang, 'studio.title')}
             </h1>
             <p className="text-base leading-[1.7] text-on-brand-muted">{t(lang, 'studio.subtitle')}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <span
-              data-testid="save-state"
-              data-state={saver.state}
-              role="status"
-              className={cx(
-                'flex items-center gap-2 font-label text-sm font-medium',
-                saver.state === 'error' ? 'text-white' : 'text-on-brand-muted',
-              )}
-            >
-              <span aria-hidden className={cx('size-2 rounded-[1px]', saveDot[saver.state])} />
-              {t(lang, saveLabel[saver.state])}
-            </span>
-            <Button
-              variant="inverse"
-              size="lg"
-              data-testid="download"
-              aria-haspopup="dialog"
-              onClick={() => setDownloadOpen(true)}
-            >
-              <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
-                <path
-                  d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {t(lang, 'studio.download')}
-            </Button>
           </div>
         </Container>
       </section>
@@ -433,7 +412,7 @@ export function StudioPanel({
             turnstileSiteKey={turnstileSiteKey}
             yearLabel={calendarYearLabel(startMonth)}
             beforeSubmit={saver.settle}
-            onClose={() => setDownloadOpen(false)}
+            onClose={onCloseDownload}
           />
         )}
 
@@ -442,7 +421,7 @@ export function StudioPanel({
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {t(lang, 'studio.empty')}
               <Link
-                href="/"
+                href="/#plan"
                 className={cx('rounded-tag font-semibold text-brand underline underline-offset-4', focusRing)}
               >
                 {t(lang, 'studio.empty.cta')}
@@ -757,6 +736,45 @@ export function StudioPanel({
           </div>
         </div>
       </Container>
+
+      <JourneyBar
+        back={{ href: '/calendar', label: t(lang, 'journey.back.calendar') }}
+        next={
+          <Button
+            variant="inverse"
+            size="sm"
+            data-testid="download"
+            aria-haspopup="dialog"
+            onClick={openDownload}
+            className="shrink-0"
+          >
+            <svg viewBox="0 0 20 20" className="size-4 max-[400px]:hidden" aria-hidden>
+              <path
+                d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {t(lang, 'studio.download')}
+          </Button>
+        }
+      >
+        <span
+          data-testid="save-state"
+          data-state={saver.state}
+          role="status"
+          className={cx(
+            'flex items-center gap-2 font-label text-sm leading-tight font-medium',
+            saver.state === 'error' ? 'text-white' : 'text-on-brand-muted',
+          )}
+        >
+          <span aria-hidden className={cx('size-2 shrink-0 rounded-[1px]', saveDot[saver.state])} />
+          {t(lang, saveLabel[saver.state])}
+        </span>
+      </JourneyBar>
     </div>
   );
 }

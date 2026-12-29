@@ -2,7 +2,7 @@ import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { PlanBuilder, type MonthOption, type Taxonomy } from '@/components/plan-builder/PlanBuilder';
-import { getDraft, listEventViews } from '@/lib/draft';
+import { draftKey, getDraft, listEventViews } from '@/lib/draft';
 import { HeroStage } from '@/components/home/HeroStage';
 import { HowItWorks } from '@/components/home/HowItWorks';
 import { getLang, t, type Lang } from '@/i18n';
@@ -74,7 +74,7 @@ export default async function Page() {
       />
       <Container id="plan" className="py-16 md:py-24">
         <PlanBuilder
-          key={lang}
+          key={draftKey(lang, draft)}
           lang={lang}
           taxonomy={taxonomy}
           months={monthOptions(lang, startMonth)}

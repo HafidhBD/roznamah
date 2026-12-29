@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CalendarApp } from '@/components/calendar/CalendarApp';
-import { getDraft, listEventViews } from '@/lib/draft';
+import { draftKey, getDraft, listEventViews } from '@/lib/draft';
 import { defaultDesign } from '@/lib/design';
 import { getLang, t } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
@@ -29,7 +29,7 @@ export default async function Page() {
   return (
     <>
       <CalendarApp
-        key={lang}
+        key={draftKey(lang, draft)}
         lang={lang}
         startMonth={startMonth}
         weekStart={design.weekStart}

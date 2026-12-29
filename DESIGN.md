@@ -205,7 +205,7 @@ components:
 
 **Creative North Star: "The Poster"** (الملصق)
 
-The public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing colophon band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the floating plan bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page (desktop only), the plan builder's 1–4 rail that fills solid as each step is answered (the only outline-to-solid numerals on the site), the rank column of the suggestions index, the month name set at 80px over the month grid.
+The public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing colophon band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the journey bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page (desktop only), the plan builder's 1–4 rail that fills solid as each step is answered (the only outline-to-solid numerals on the site), the rank column of the suggestions index, the month name set at 80px over the month grid.
 
 The one object the site exists to show is still the real calendar, drawn by the print component (`CalendarDocument`) and set straight, as paper, on the purple field.
 
@@ -224,7 +224,7 @@ Arabic is the first reading direction; English is the same build mirrored throug
 ## Colors
 
 ### Primary
-- **Waves Purple** (`brand`, #662d91): the bands, primary buttons, selected chips and segments, the active month in the strip, filled step numerals, rank numerals, fit bars, the active nav bar, text links.
+- **Waves Purple** (`brand`, #662d91): the bands, primary buttons, selected chips and segments, the active month in the strip, filled step numerals, rank numerals, fit bars, the current stage, text links.
 - **Deep Waves Purple** (`brand-strong`): primary hover.
 - **Lavender Wash** (`brand-wash`, #efe7f6): a chosen option card, an added suggestion row, the selected calendar day, the studio preview field, inverse-button hover.
 - **On-brand whites**: white for headings and numerals on purple; **Lavender White** (`on-brand-muted`, #dccdea, about 6:1 on purple) for secondary text on purple; **Lilac** (`on-brand-faint`) for the closing band's drawn route arrows; **Outline Purple** (`brand-outline`) for the hero «12»; **Band Rule** (white 20%) for rules inside bands.
@@ -294,7 +294,7 @@ Breakpoints: 480 (sector cards two-up), 640, 768 (desktop nav, bottom bar hidden
 ## Elevation & Depth
 
 Flat by default. Depth comes from purple versus white and from rules. Shadows are reserved for things that are paper or float:
-- **Paper** (`--shadow-paper`): printed sheets (hero, studio preview), the floating plan bar, dialogs.
+- **Paper** (`--shadow-paper`): printed sheets (hero, studio preview), the journey bar, dialogs.
 - **Raised** stays defined for the admin only.
 - Controls carry no contact shadow under `.rz-poster` (`--ctl-shadow: none`).
 
@@ -331,8 +331,8 @@ Header: Headline title, an "n of 4 answered" label, and a 3px Waves Blue progres
 ### Suggestions index
 Rows, not cards, and no label above the title: purple rank numeral, Title Small occasion name, then a tag row led by the kind (square colour marker and kind name) followed by the reasons, minus any reason that only restates the kind, Gregorian date with confirmed/estimated badge and Hijri line, a square 6px fit bar with the score, and the add toggle (secondary "add", primary "added"). An added row takes the Lavender Wash.
 
-### Floating Plan Bar
-A purple 560px bar (6px corners, Paper shadow) above the mobile nav: white tabular count at 26px, lavender suffix, inverse "open calendar" button.
+### Journey Bar
+A purple 560px bar (6px corners, Paper shadow), floating above the phone's bottom steps, in the same place on all three working stages: the way back at the start (an arrow, with its label from 640px), where you stand in the middle (the white tabular count at 26px with a lavender suffix; in the studio, the save state), and the one next action at the end as an inverse button. It is the only place the next step lives, so a stage never needs a second one. Hidden while the calendar is empty, except in the studio.
 
 ### Calendar
 Title band with the count and an inverse "add occasion" button. A ruled month strip whose active month is a solid purple cell with its count. The month name at poster scale with the year in purple, square prev/next buttons. The grid: 6px outer corner, a 2px ink rule under the weekday row, Mist weekends and blanks, Alexandria day numerals, the Hijri day small at the end side, today ringed in Waves Blue, the selected day Lavender Wash with a 2px purple inset frame. Pills are 3px, white with a Rule Strong border and a square colour marker; estimated pills are dashed. The empty state is a giant outlined «0» between two rules. The list view sets each month as a Title head over a 2px ink rule with purple day numerals.
@@ -341,13 +341,13 @@ Title band with the count and an inverse "add occasion" button. A ruled month st
 A purple head band (title in Alexandria 800, white; subtitle lavender; white close button) over a white body; Paper shadow; bottom sheet on phones.
 
 ### Studio
-Title band with the save state and an inverse download button. Settings in one ruled panel of sections; the preview on a Lavender Wash field with the page as paper, square nav buttons and a chip row whose active page is solid purple.
+Title band; the save state and the download button live in the Journey Bar. Settings in one ruled panel of sections; the preview on a Lavender Wash field with the page as paper, square nav buttons and a chip row whose active page is solid purple.
 
 ### Download status
 A title band holding a squared status mark, the status title and explanation; below, the blue render progress bar with three squared steps, or the file rows (purple file tile, Title Small name, the page count and size set in Alexandria 800 at 20–24px tabular purple, primary download), or the alert and "request again" button.
 
 ### Navigation
-Header: white, 1px rule; wordmark in Alexandria 900 purple with "من ويفز"; links Alexandria 500 muted, the current one purple with a square 3px bar on the header rule. Mobile: a white bottom bar, the current item purple under a 3px bar at its top edge. Footer: a white colophon with the Waves logo, a vertical rule, the service line, privacy and language.
+Header: white, 1px rule; the wordmark in purple, then the journey as the only navigation: four numbered stages (occasions, calendar, studio, download), each a 24px square numeral and a label. The current stage is a solid purple square under a 3px bar on the header rule; a stage behind you shows a tick in a purple outline once the calendar holds an occasion; a stage ahead is a ruled square in muted ink. From 1024px a short rule joins them, purple once passed. «ابدأ» shows only before the first occasion is added. Mobile: the same four stages along the bottom, numeral over label. Footer: a white colophon with the Waves logo, a vertical rule, the service line, privacy and language.
 
 ### Admin Panel
 Unchanged by this world: the incumbent system on `:root` (Mist sidebar, 8/12/16px radii, Readex headings, raised sign-in card). Shared primitives read `--r-ctl`, `--r-card`, `--r-tag`, `--r-panel`, `--font-label-face` and `--ctl-shadow`, whose `:root` values are the admin's.

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, buttonClass, cx, Field, inputClass } from '@/components/ui';
+import { JourneyBar, JourneyCount } from '@/components/site/JourneyBar';
 import { t, type Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
@@ -30,10 +31,12 @@ const SAVE_DELAY_MS = 500;
 const toggleIn = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
 export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
+  const returning = Boolean(initial.selections.sector || initial.selections.fields.length);
   const [sel, setSel] = useState(initial.selections);
   const [startMonth, setStartMonth] = useState(initial.startMonth);
   const [recs, setRecs] = useState<Recommendation[] | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Saved answers are suggested for straight away (below), so the first paint already says so.
+  const [loading, setLoading] = useState(returning);
   const [failed, setFailed] = useState(false);
   const draft = useDraftEvents(initial.events);
 
@@ -78,6 +81,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
     return () => window.removeEventListener('pagehide', flush);
   }, []);
 
+  /** Set when the visitor asked for suggestions, so the page takes them there once they arrive. */
+  const goToResults = useRef(false);
+  const resultsTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!recs || !goToResults.current) return;
+    goToResults.current = false;
+    resultsTitle.current?.focus({ preventScroll: true });
+    resultsTitle.current?.scrollIntoView();
+  }, [recs]);
+
   const recommend = async () => {
     setLoading(true);
     setFailed(false);
@@ -102,12 +115,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   useEffect(() => {
     if (autoRan.current) return;
     autoRan.current = true;
-    if (initial.selections.sector || initial.selections.fields.length) void recommend();
+    if (returning) void recommend();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const highNotAdded = (recs ?? []).filter((r) => r.band === 'high' && !draft.has(r.eventId));
   const hasHigh = (recs ?? []).some((r) => r.band === 'high');
+
+  const failure = draft.failure && (
+    <DraftFailureAlert lang={lang} failure={draft.failure} onDismiss={draft.clearFailure} testId="plan-error" />
+  );
 
   const answered = [Boolean(sel.sector), sel.fields.length > 0, sel.audiences.length > 0, sel.uses.length > 0];
   const answeredCount = answered.filter(Boolean).length;
@@ -217,7 +234,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
               ))}
             </select>
           </Field>
-          <Button data-testid="recommend-btn" size="lg" onClick={recommend} loading={loading} className="sm:min-w-60">
+          <Button
+            data-testid="recommend-btn"
+            size="lg"
+            onClick={() => {
+              goToResults.current = true;
+              void recommend();
+            }}
+            loading={loading}
+            className="sm:min-w-60"
+          >
             {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
           </Button>
         </div>
@@ -229,12 +255,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
         </Alert>
       )}
 
+      {/* Holds the place of the suggestions while they load, so «/#results» lands on them. */}
+      <div id="results" className={cx(loading && !recs && 'min-h-screen')} />
       {recs && (
         <section className="mt-20" aria-live="polite" aria-labelledby="results-title" data-testid="results">
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <h2
               id="results-title"
-              className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[32px] leading-tight font-black text-ink md:text-[40px]"
+              ref={resultsTitle}
+              tabIndex={-1}
+              className="flex scroll-mt-28 flex-wrap outline-none items-baseline gap-x-3 gap-y-1 font-display text-[32px] leading-tight font-black text-ink md:text-[40px]"
             >
               {t(lang, 'plan.results.title')}
               <span className="tabular font-label text-sm font-medium text-muted">
@@ -264,32 +294,24 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
         </section>
       )}
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-2 px-3 md:bottom-4">
-        {draft.failure && (
-          <div className="pointer-events-auto w-full max-w-[560px]">
-            <DraftFailureAlert lang={lang} failure={draft.failure} onDismiss={draft.clearFailure} testId="plan-error" />
-          </div>
-        )}
-        {draft.count > 0 && (
-          <div
-            data-plan-bar
-            className="rz-band pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-3 rounded-panel py-2 ps-5 pe-2 shadow-paper"
-          >
-            <p className="flex items-baseline gap-2 font-label text-sm text-on-brand-muted" data-testid="plan-bar">
-              <span
-                data-testid="plan-count"
-                className="tabular font-display text-[26px] leading-none font-extrabold text-white"
-              >
-                {draft.count}
-              </span>{' '}
-              {t(lang, 'plan.bar.suffix')}
-            </p>
+      {draft.count > 0 ? (
+        <JourneyBar
+          notice={failure}
+          next={
             <Link href="/calendar" data-testid="plan-bar-link" className={cx(buttonClass('inverse', 'sm'), 'shrink-0')}>
               {t(lang, 'plan.bar.open')}
             </Link>
+          }
+        >
+          <JourneyCount count={draft.count} suffix={t(lang, 'plan.bar.suffix')} testId="plan-bar" />
+        </JourneyBar>
+      ) : (
+        failure && (
+          <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mx-auto w-full max-w-[584px] px-3 md:bottom-4">
+            {failure}
           </div>
-        )}
-      </div>
+        )
+      )}
     </>
   );
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, buttonClass, Container, cx, focusRing, SegmentedControl } from '@/components/ui';
+import { JourneyBar, JourneyCount } from '@/components/site/JourneyBar';
 import { t, type Lang } from '@/i18n/core';
 import { DraftFailureAlert } from '@/components/plan-builder/DraftFailureAlert';
 import { useDraftEvents } from '@/components/plan-builder/useDraftEvents';
@@ -46,8 +47,15 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
   const items = useMemo(() => flattenItems(draft.events), [draft.events]);
 
   const [index, setIndex] = useState(() => {
-    const i = months.findIndex((m) => m.key === today.slice(0, 7));
-    return i >= 0 ? i : 0;
+    // Open where there is something to see: the first month with an occasion, from this month on if it is in the span.
+    const now = Math.max(
+      0,
+      months.findIndex((m) => m.key === today.slice(0, 7)),
+    );
+    const filled = months.map((m) => items.some((it) => it.occ.start.startsWith(m.key)));
+    const next = filled.indexOf(true, now);
+    const any = filled.indexOf(true);
+    return next >= 0 ? next : any >= 0 ? any : now;
   });
   const [view, setView] = useState<View>('month');
   const [day, setDay] = useState<string | null>(null);
@@ -159,7 +167,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
               {t(lang, 'calendar.empty.title')}
             </h2>
             <p className="max-w-md text-base leading-[1.8] text-muted">{t(lang, 'calendar.empty.body')}</p>
-            <Link href="/" data-testid="calendar-empty-cta" className={buttonClass('primary', 'lg')}>
+            <Link href="/#plan" data-testid="calendar-empty-cta" className={buttonClass('primary', 'lg')}>
               {t(lang, 'calendar.empty.cta')}
             </Link>
           </section>
@@ -287,6 +295,22 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
           </>
         )}
       </Container>
+
+      {!empty && (
+        <JourneyBar
+          back={{
+            href: selections.sector || selections.fields.length ? '/#results' : '/#plan',
+            label: t(lang, 'journey.back.occasions'),
+          }}
+          next={
+            <Link href="/studio" data-testid="journey-next" className={cx(buttonClass('inverse', 'sm'), 'shrink-0')}>
+              {t(lang, 'journey.next.studio')}
+            </Link>
+          }
+        >
+          <JourneyCount count={draft.count} suffix={t(lang, 'plan.bar.suffix')} testId="journey-count" />
+        </JourneyBar>
+      )}
 
       {day && (
         <DayPanel

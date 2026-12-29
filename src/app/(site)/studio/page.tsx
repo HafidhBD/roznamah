@@ -4,7 +4,7 @@ import { StudioPanel } from '@/components/studio/StudioPanel';
 import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { getLang, t } from '@/i18n';
-import { getDraft, listEventViews, newDraftDesign } from '@/lib/draft';
+import { draftKey, getDraft, listEventViews, newDraftDesign } from '@/lib/draft';
 import { logoUrlFor, storedPalette } from '@/lib/logo';
 import { ownLogoPath } from '@/lib/snapshot';
 import { turnstileSiteKey } from '@/lib/turnstile';
@@ -15,11 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(await getLang(), 'nav.studio') };
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function Page() {
   const lang = await getLang();
   const [draft, sectorTerms] = await Promise.all([
     getDraft(),
@@ -45,12 +41,11 @@ export default async function Page({
 
   return (
     <StudioPanel
-      key={lang}
+      key={draftKey(lang, draft)}
       lang={lang}
       sectors={sectors}
       initialSector={draft?.selections.sector ?? null}
       turnstileSiteKey={turnstileSiteKey()}
-      openDownload={(await searchParams).download === '1'}
       startMonth={startMonth}
       initialDesign={design}
       initialLogoUrl={logoPath ? logoUrlFor(logoPath) : null}

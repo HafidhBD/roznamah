@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { useReportCount } from '@/components/site/JourneyProvider';
 import type { CalendarEventView } from '@/lib/draft';
 
 export type CustomPayload = { titleAr: string; titleEn?: string; date: string; color?: string };
@@ -10,6 +11,7 @@ export type CustomResult = { ok: true } | { ok: false; error: string };
 /** Client state for the events in the visitor's draft calendar. */
 export function useDraftEvents(initial: CalendarEventView[]) {
   const [events, setEvents] = useState(initial);
+  useReportCount(events.length);
   const [busy, setBusy] = useState<Set<string>>(new Set());
   /** Last failed action, so the page can show feedback (DraftFailureAlert). */
   const [failure, setFailure] = useState<DraftAction | null>(null);

@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { buttonClass, cx, focusRing, Container } from '@/components/ui';
+import { cx, focusRing, Container } from '@/components/ui';
 import { t, type Lang } from '@/i18n';
 import { toggleLang } from '@/app/lang-actions';
-import { NavLinks } from './NavLinks';
+import { HeaderStart } from './HeaderStart';
+import { HeaderSteps } from './JourneyNav';
 import type { NavItem } from './nav';
 
 /** Language switch: a form posting to the server action, so it works without JS. */
@@ -28,28 +29,24 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <Container className="flex h-16 items-stretch justify-between gap-4">
-        <div className="flex items-stretch gap-8">
+        <div className="flex items-stretch gap-5 lg:gap-8">
           <div className="flex items-baseline self-center">
             <Link
               href="/"
               data-testid="brand"
               className={cx(
-                'rounded-tag font-display text-lg leading-none font-black whitespace-nowrap text-brand md:text-2xl',
+                'rounded-tag font-display text-lg leading-none font-black whitespace-nowrap text-brand lg:text-2xl',
                 focusRing,
               )}
             >
               {t(lang, 'brand.name')}
             </Link>
           </div>
-          <NavLinks items={items} label={t(lang, 'nav.primary')} />
+          <HeaderSteps items={items} label={t(lang, 'nav.steps')} doneLabel={t(lang, 'nav.done')} />
         </div>
         <div className="flex items-center gap-2">
           <LangToggle lang={lang} testId="lang-toggle" />
-          <div className="hidden md:block">
-            <Link href="/#plan" data-testid="header-start" className={buttonClass('primary', 'sm')}>
-              {t(lang, 'nav.start')}
-            </Link>
-          </div>
+          <HeaderStart label={t(lang, 'nav.start')} />
         </div>
       </Container>
     </header>
