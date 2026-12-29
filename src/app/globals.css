@@ -559,3 +559,585 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ───────────── Glass button on plum ───────────── */
+.rz-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding-inline: 44px;
+  border-radius: 12px;
+  border: 1px solid rgb(222 184 218 / 0.42);
+  background: linear-gradient(180deg, #54294d 0%, #633a5c 55%, #7d5376 100%);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms, border-color 200ms, filter 200ms;
+}
+.rz-glass-btn:hover {
+  border-color: rgb(240 210 236 / 0.75);
+  filter: brightness(1.14);
+}
+.rz-glass-btn:active {
+  filter: brightness(0.94);
+}
+.rz-glass-btn:disabled {
+  cursor: progress;
+  filter: saturate(0.6);
+}
+
+.rz-poster :is(.rz-answers, .rz-closing) :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.rz-poster :is(.rz-answers, .rz-closing) ::selection {
+  background: #fff;
+  color: #3a1932;
+}
+
+/* The long final kaf of the approved artwork («تقويمك», «ومجالك»): Thmanyah's own alternate. */
+[dir='rtl'] :is(.rz-long-kaf, .rz-closing__text h2) {
+  font-feature-settings: 'ss01';
+}
+
+/* ───────────── The four answers ─────────────
+   Four standing cards on a plum stage, a silver ribbon behind them. From 64rem one card is open and wide and
+   the rest are closed photographs; below that the cards stack and open downward. */
+.rz-answers {
+  --plum-text: #d9c6d6;
+  position: relative;
+  overflow: clip;
+  background: linear-gradient(180deg, #401f38 0%, #391932 48%, #260f24 100%);
+  color: #fff;
+}
+.rz-answers__inner {
+  position: relative;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 48px 16px 56px;
+}
+.rz-answers__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 28px;
+}
+.rz-answers__head h2 {
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 300;
+  line-height: 1.25;
+}
+.rz-answers__head p {
+  color: var(--plum-text);
+  font-size: 18px;
+}
+.rz-answers__stage {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.rz-answers__ribbon {
+  display: none;
+}
+.rz-answers__row {
+  display: grid;
+  gap: 12px;
+}
+.rz-answer {
+  position: relative;
+  min-width: 0;
+}
+.rz-answer__card {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid rgb(236 214 233 / 0.32);
+  border-radius: 20px;
+  background: #2f1429;
+}
+.rz-answer[data-open] .rz-answer__card {
+  background: linear-gradient(165deg, #5b3153 0%, #43203c 42%, #321530 100%);
+  border-color: rgb(236 214 233 / 0.5);
+}
+.rz-answer__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  pointer-events: none;
+  transition: opacity 420ms;
+}
+.rz-answer[data-open] .rz-answer__photo {
+  opacity: 0;
+}
+.rz-answer__closed {
+  position: relative;
+}
+.rz-answer__closed button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 20px;
+  border-radius: 19px;
+  text-align: start;
+  cursor: pointer;
+  background: linear-gradient(to left, rgb(47 20 41 / 0.95) 35%, rgb(47 20 41 / 0.45));
+  transition: background-color 200ms;
+}
+[dir='ltr'] .rz-answer__closed button {
+  background: linear-gradient(to right, rgb(47 20 41 / 0.95) 35%, rgb(47 20 41 / 0.45));
+}
+.rz-poster .rz-answer__closed button:focus-visible {
+  outline-offset: -4px;
+}
+.rz-answer__num {
+  flex: none;
+  min-width: 0.6em;
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1;
+  text-align: center;
+  color: #ededed;
+}
+.rz-answer__label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.rz-answer__name {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.rz-answer__optional {
+  color: var(--plum-text);
+  font-size: 16px;
+}
+.rz-answer__chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rz-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(236 214 233 / 0.55);
+  border-radius: 8px;
+  color: #3a1932;
+}
+.rz-tick[data-on] {
+  border-color: transparent;
+  background: linear-gradient(145deg, #ffffff, #c9c4c9);
+}
+.rz-answer__options[data-single] .rz-tick {
+  border-radius: 50%;
+}
+.rz-tick svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rz-answer__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 20px;
+}
+.rz-answer:not([data-open]) .rz-answer__body {
+  display: none;
+}
+.rz-answer__title {
+  font-size: clamp(32px, 4.4cqw, 48px);
+  font-weight: 300;
+  line-height: 1.3;
+  scroll-margin-block: 24px;
+}
+/* Focused from code when a card opens, so a screen reader lands on it; it is not a control. */
+.rz-poster .rz-answers .rz-answer__title:focus-visible {
+  outline: none;
+}
+.rz-answer__hint {
+  color: var(--plum-text);
+  font-size: 17px;
+}
+.rz-answer__options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+}
+.rz-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding-block: 6px;
+  border-radius: 8px;
+  color: #efe4ed;
+  font-size: 19px;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+.rz-option:hover {
+  color: #fff;
+}
+.rz-option:hover .rz-tick:not([data-on]) {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.12);
+}
+.rz-option[aria-pressed='true'] {
+  color: #fff;
+  font-weight: 700;
+}
+.rz-answer__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: auto;
+}
+.rz-answer__foot p {
+  color: var(--plum-text);
+  font-size: 18px;
+}
+.rz-answer__next {
+  min-height: 56px;
+  margin-inline-start: auto;
+  padding-inline: 32px;
+  border-radius: 12px;
+  background: #fff;
+  color: #2f1429;
+  font-size: 19px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.rz-answer__next:hover {
+  background: #eadfe8;
+}
+
+.rz-answers__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 32px;
+}
+.rz-start {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--plum-text);
+  font-size: 16px;
+}
+.rz-start__field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  color: #fff;
+}
+.rz-start select {
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 0 32px;
+  border-radius: 6px;
+  appearance: none;
+  field-sizing: content;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.rz-start option {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 400;
+}
+.rz-start__field svg {
+  position: absolute;
+  inset-inline-end: 6px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .rz-answers__inner {
+    padding-inline: 24px;
+  }
+  .rz-answer__body {
+    padding: 32px;
+  }
+  /* Two columns read down, then across, each as wide as its longest label. */
+  .rz-answer__options {
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-template-columns: repeat(2, minmax(0, auto));
+    grid-auto-flow: column;
+    justify-content: space-between;
+  }
+  .rz-answers__foot {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 64rem) {
+  .rz-answers__inner {
+    padding-block: 64px 48px;
+  }
+  .rz-answers__stage {
+    --closed: 13.4cqw;
+    --gap: 2.2cqw;
+    --open: calc(100cqw - 3 * var(--closed) - 3 * var(--gap));
+  }
+  .rz-answers__ribbon {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    top: 56%;
+    width: 100vw;
+    min-width: 1280px;
+    max-width: none;
+    height: auto;
+    translate: -50% -50%;
+  }
+  .rz-answers__row {
+    height: 692px;
+    gap: 0 2.2cqw;
+    align-items: stretch;
+    transition: grid-template-columns 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .rz-answers__row[data-open='1'] {
+    grid-template-columns: var(--open) var(--closed) var(--closed) var(--closed);
+  }
+  .rz-answers__row[data-open='2'] {
+    grid-template-columns: var(--closed) var(--open) var(--closed) var(--closed);
+  }
+  .rz-answers__row[data-open='3'] {
+    grid-template-columns: var(--closed) var(--closed) var(--open) var(--closed);
+  }
+  .rz-answers__row[data-open='4'] {
+    grid-template-columns: var(--closed) var(--closed) var(--closed) var(--open);
+  }
+  .rz-answer {
+    margin-block: 27px;
+    transition: margin 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .rz-answer[data-open] {
+    margin-block: 0;
+  }
+  /* The back card, a step up and toward the start, over the ribbon and under the front one. */
+  .rz-answer::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block: -10px 40%;
+    inset-inline: -10px 28%;
+    border-radius: 28px;
+    background: linear-gradient(180deg, #6b3267 0%, rgb(107 50 103 / 0.85) 40%, rgb(107 50 103 / 0) 100%);
+  }
+  .rz-answer__card {
+    height: 100%;
+    border-radius: 24px;
+    box-shadow: 0 26px 44px -18px rgb(14 2 14 / 0.65);
+  }
+  .rz-answer__photo {
+    object-position: 50% 50%;
+  }
+  .rz-answer__closed {
+    height: 100%;
+  }
+  .rz-answer__closed button,
+  [dir='ltr'] .rz-answer__closed button {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    height: 100%;
+    padding: 34px 18px 26px;
+    border-radius: 23px;
+    background: linear-gradient(
+      180deg,
+      rgb(62 30 55 / 0.86) 0%,
+      rgb(62 30 55 / 0.4) 28%,
+      rgb(62 30 55 / 0.28) 52%,
+      rgb(42 16 38 / 0.9) 78%,
+      rgb(38 14 35 / 0.96) 100%
+    );
+  }
+  .rz-answer__photo {
+    transition: opacity 420ms, scale 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .rz-answer:hover .rz-answer__photo {
+    scale: 1.05;
+  }
+  .rz-answer__num {
+    font-size: 92px;
+    line-height: 0.95;
+  }
+  .rz-answer__name {
+    font-size: clamp(17px, 1.82cqw, 20px);
+  }
+  .rz-answer__chosen {
+    gap: 8px;
+    margin-top: 4px;
+  }
+  /* The open card's content keeps the open width while the card grows, so nothing reflows on the way. */
+  .rz-answer__body,
+  .rz-answer:not([data-open]) .rz-answer__body {
+    display: flex;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--open) - 2px);
+    padding: 34px 42px 32px;
+    transition: opacity 320ms 200ms, visibility 0s;
+  }
+  .rz-answer:not([data-open]) .rz-answer__body {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+  .rz-answer__options {
+    column-gap: 32px;
+  }
+  .rz-option {
+    min-height: 53px;
+    font-size: clamp(17px, 1.82cqw, 20px);
+  }
+}
+
+/* ───────────── Closing band ─────────────
+   The approved footer artwork (5093×1016), rebuilt live: lengths follow the artboard from 64rem up. */
+.rz-closing {
+  position: relative;
+  overflow: hidden;
+  background: #35172f url('/band/bg.webp') center / cover no-repeat;
+  color: #fff;
+}
+.rz-closing__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 36px;
+  width: 100%;
+  max-width: 78.5rem;
+  margin-inline: auto;
+  padding: 48px 16px;
+}
+.rz-closing__text {
+  max-width: 36rem;
+}
+.rz-closing__text h2 {
+  font-size: clamp(34px, 5vw, 46px);
+  font-weight: 300;
+  line-height: 1.35;
+}
+.rz-closing__text p {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.rz-closing .rz-glass-btn {
+  margin-top: 24px;
+}
+.rz-closing__mockup {
+  align-self: center;
+  width: min(100%, 440px);
+  height: auto;
+}
+.rz-closing__marks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+.rz-closing__gptw {
+  width: 72px;
+  height: auto;
+}
+.rz-closing__logos {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.rz-closing__logos img {
+  width: auto;
+  height: 48px;
+}
+.rz-closing__logos span {
+  width: 1px;
+  height: 46px;
+  background: rgb(255 255 255 / 0.7);
+}
+@media (min-width: 40rem) {
+  .rz-closing__inner {
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 64rem) {
+  .rz-closing__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.25fr) auto;
+    align-items: stretch;
+    gap: 32px;
+    max-width: max(78.5rem, 89vw);
+    padding-block: 0;
+    min-height: max(330px, 20vw);
+  }
+  .rz-closing__text {
+    align-self: center;
+    padding-block: 32px;
+  }
+  .rz-closing__text h2 {
+    font-size: clamp(34px, 2.9vw, 56px);
+  }
+  .rz-closing__mockup {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, max(380px, 23vw));
+    padding-block: 16px;
+  }
+  .rz-closing__marks {
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-block: 56px;
+  }
+}

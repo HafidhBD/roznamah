@@ -134,11 +134,17 @@ test('the Waves stamp closes the panel: bottom right, under the contact line, wi
     const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
     const mm = (px: number) => (px / art.width) * 210;
     const s = sheet.querySelector('.rzp-stamp')!;
-    const b = s.getBoundingClientRect();
+    // The mark itself, not the box around it: the box can span the panel while the mark sits mid-way.
+    const b = s.querySelector('[data-waves-stamp]')!.getBoundingClientRect();
+    const text = s.querySelector('.rz-stamp-text')!.getBoundingClientRect();
+    const logo = s.querySelector('.rz-stamp-logo')!.getBoundingClientRect();
     const c = sheet.querySelector('[data-contacts]')!.getBoundingClientRect();
     return {
       inPanel: !!s.closest('.rzp-panel'),
       right: mm(art.right - b.right),
+      left: mm(b.left - art.left),
+      logoUnderText: logo.top >= text.bottom - 1 && Math.abs(mm(logo.right - text.right)) < 0.5,
+      words: s.textContent,
       bottom: mm(art.bottom - b.bottom),
       belowContacts: b.top >= c.bottom,
       plate: getComputedStyle(s).backgroundColor,
@@ -147,20 +153,41 @@ test('the Waves stamp closes the panel: bottom right, under the contact line, wi
   });
   expect(geo.inPanel).toBe(true);
   expect(geo.right).toBeLessThan(12);
+  expect(geo.left).toBeGreaterThan(180);
+  expect(geo.logoUnderText).toBe(true);
+  expect(geo.words).toBe('تصميم وإعداد');
   expect(geo.bottom).toBeLessThan(9);
   expect(geo.belowContacts).toBe(true);
   expect(geo.plate).toBe('rgba(0, 0, 0, 0)');
   expect(geo.logo).toBe('/brand/waves-white.png');
 });
 
-test('the photo cover: stacked year, title and the twelve months at a glance', async ({ page }) => {
+test('the cover is the supplied 2027 artwork, with the signature at the right and nothing else until filled', async ({
+  page,
+}) => {
   await seed(page, []);
   await page.goto('/studio');
   const cover = preview(page).locator('[data-page="cover"]');
-  await expect(cover.locator('.rzp-photo')).toHaveCount(1);
-  await expect(cover.locator('.rzp-year')).toHaveText(/^20\s*27$/);
-  await expect(cover.locator('.rzp-mini')).toHaveCount(12);
+  const art = cover.locator('.rzp-photo');
+  await expect(art).toHaveAttribute('src', '/calendar/cover-2027.webp');
+  await expect.poll(() => art.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(cover.locator('[data-waves-stamp]')).toBeVisible();
+  await expect(cover).toHaveText('تصميم وإعداد');
+
+  const design = { orgNameAr: 'جهة الاختبار', title: 'التقويم السنوي لجهة الاختبار' };
+  expect((await page.request.patch('/api/draft', { data: { design } })).ok()).toBeTruthy();
+  await page.reload();
+  await expect(cover.locator('.rzp-cover-org')).toHaveText('جهة الاختبار');
+  await expect(cover.locator('.rzp-cover-title')).toHaveText('التقويم السنوي لجهة الاختبار');
+});
+
+test('a calendar of another year keeps the cover’s cloth and ribbon with its own year', async ({ page }) => {
+  await seed(page, []);
+  expect((await page.request.patch('/api/draft', { data: { startMonth: '2028-01-01' } })).ok()).toBeTruthy();
+  await page.goto('/studio');
+  const cover = preview(page).locator('[data-page="cover"]');
+  await expect(cover.locator('.rzp-photo')).toHaveAttribute('src', '/calendar/cover-blank.webp');
+  await expect(cover.locator('.rzp-cover-year')).toHaveText('2028');
 });
 
 for (const language of ['ar', 'bi'] as const) {
@@ -201,15 +228,15 @@ for (const language of ['ar', 'bi'] as const) {
   });
 }
 
-test('every month shows its own installed photo, and the cover shows the first month’s', async ({ page }) => {
+test('every month shows its own installed photo, and the cover its artwork', async ({ page }) => {
   await seed(page, []);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
   for (const index of [0, 1, 6, 12]) {
     await goToPage(page, index);
     const img = preview(page).locator('[data-page] img.rzp-photo');
-    const n = index === 0 ? 1 : index;
-    await expect(img).toHaveAttribute('src', `/calendar/photos/${String(n).padStart(2, '0')}.webp`);
+    const file = index === 0 ? 'cover-2027' : `photos/${String(index).padStart(2, '0')}`;
+    await expect(img).toHaveAttribute('src', `/calendar/${file}.webp`);
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
 });

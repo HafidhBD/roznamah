@@ -65,7 +65,7 @@ test('home makes no claims about unbuilt formats', async ({ page }) => {
   await page.goto('/');
   const text = await page.locator('body').innerText();
   expect(text).not.toMatch(/ICS|Excel|PNG|إكسل/);
-  await expect(page.getByTestId('how-it-works')).toContainText('A4');
+  await expect(page.getByTestId('closing-band')).toContainText('A4');
 });
 
 test('recommendation cards show kind, no emoji', async ({ page }) => {
@@ -82,8 +82,13 @@ test('recommendation cards show kind, no emoji', async ({ page }) => {
   expect(await card.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test('keyboard focus is visible on chips', async ({ page }) => {
+test('keyboard focus is visible on the options of a card opened from the keyboard', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByTestId('chip-health')).toBeHidden();
+  await page.getByTestId('step-field').focus();
+  await page.keyboard.press('Enter');
+  // The opened card's title takes the focus the closed card's button had.
+  await expect(page.locator('#answer-field-title')).toBeFocused();
   const chip = page.getByTestId('chip-health');
   for (let i = 0; i < 80; i++) {
     await page.keyboard.press('Tab');
@@ -91,6 +96,52 @@ test('keyboard focus is visible on chips', async ({ page }) => {
   }
   await expect(chip).toBeFocused();
   expect(await chip.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+});
+
+for (const width of [390, 1440]) {
+  test(`four answers at ${width}px: one card open, a sector leads to the next, answers show when closed`, async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 1 من 4');
+    await expect(page.locator('.rz-answer[data-open]')).toHaveCount(1);
+    await expect(page.getByTestId('results-waiting')).toBeVisible();
+
+    await page.getByTestId('sector-government').click();
+    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 2 من 4');
+    await expect(page.getByTestId('step-sector')).toContainText('حكومي');
+
+    await page.getByTestId('chip-health').click();
+    await page.getByTestId('chip-education').click();
+    await expect(page.getByTestId('answer-field')).toContainText('اخترت مجالين');
+    await page.getByTestId('next-field').click();
+    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 3 من 4');
+    await expect(page.getByTestId('step-field')).toContainText('الصحة +1');
+    await expect(page.getByTestId('chip-health')).toBeHidden();
+
+    // Going back to change the sector stays on it: the next question is already answered.
+    await page.getByTestId('step-sector').click();
+    await page.getByTestId('sector-private').click();
+    await page.waitForTimeout(700);
+    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 1 من 4');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await remember(ctx);
+    await ctx.close();
+  });
+}
+
+test('the closing band carries the invitation, the printed calendar and the marks', async ({ page }) => {
+  await page.goto('/');
+  const band = page.getByTestId('closing-band');
+  await band.scrollIntoViewIfNeeded();
+  await expect(band.getByRole('heading')).toHaveText('اختر قطاعك ومجالك..');
+  await expect(band.getByRole('link', { name: 'خطّط تقويمك' })).toHaveAttribute('href', '#plan');
+  await expect(band.getByAltText('Great Place To Work')).toBeVisible();
+  await expect
+    .poll(() => band.locator('img').evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0)))
+    .toBe(true);
 });
 
 test('the plan bar stays hidden until the plan holds an occasion', async ({ browser }) => {
@@ -129,7 +180,7 @@ test('the home page ends without a dead band above the footer', async ({ browser
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto('/');
-  const end = await page.getByTestId('how-it-works').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+  const end = await page.getByTestId('closing-band').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
   const footer = await page.getByTestId('site-footer').evaluate((el) => el.getBoundingClientRect().top + scrollY);
   expect(footer - end).toBeLessThanOrEqual(112);
   await ctx.close();

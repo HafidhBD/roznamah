@@ -17,6 +17,7 @@ import '@fontsource/readex-pro/700.css';
 import '@fontsource/noto-kufi-arabic/400.css';
 import '@fontsource/noto-kufi-arabic/500.css';
 import '@fontsource/noto-kufi-arabic/700.css';
+import '@fontsource/montserrat/200.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/700.css';
 import type { FontKey } from '@/lib/design';

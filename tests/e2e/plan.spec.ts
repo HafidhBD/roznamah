@@ -17,6 +17,7 @@ test('plan builder: recommend, add, persist, isolate', async ({ page, browser, b
   await page.goto('/');
   await page.getByTestId('sector-government').click();
   await page.getByTestId('chip-health').click();
+  await page.getByTestId('step-use').click();
   await page.getByTestId('chip-awareness').click();
   // let the debounced draft save land before reloading later
   const saved = page.waitForResponse((r) => r.url().includes('/api/draft') && r.request().method() === 'PATCH');

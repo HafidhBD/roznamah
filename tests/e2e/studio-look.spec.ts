@@ -48,7 +48,9 @@ test('studio content lines up with the header at wide screens', async ({ browser
 
 test('preview headings wrap like the printed PDF', async ({ page }) => {
   // The print route does not load the site stylesheet, so site-wide heading rules must not reach the document.
+  // The cover has no heading of its own until the customer writes a title; the month pages always do.
   await page.goto('/studio');
+  await page.getByTestId('preview-next').click();
   const wrap = await page
     .getByTestId('preview')
     .locator('.rz-doc h1, .rz-doc h2, .rz-doc h3')
