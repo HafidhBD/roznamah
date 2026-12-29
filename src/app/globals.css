@@ -329,6 +329,9 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   z-index: 1;
   translate: calc(var(--mx) * var(--depth) * -1px) calc(var(--my) * var(--depth) * -1px);
 }
+/* The big outer columns stand in front of the ribbon, the small inner ones behind it, as in the reference. */
+.rz-col--lb,
+.rz-col--rb { z-index: 3; }
 .rz-col--lb { left: 5.3cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 9s; --delay: 0ms; }
 .rz-col--ls { left: 17.25cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 7.5s; --delay: 160ms; }
 .rz-col--rs { left: 75.05cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 8s; --delay: 240ms; }
@@ -376,7 +379,11 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   filter: drop-shadow(0 1cqw 1.2cqw rgb(16 0 16 / 0.35));
 }
 .rz-hero__ribbon--front {
-  filter: drop-shadow(0 0.5cqw 0.6cqw rgb(16 0 16 / 0.3));
+  /* The same ribbon drawn again over the year, cut to the pieces that pass in front of it: the pixels are
+     the back ribbon's own, so the weave has no seam, and no shadow of its own that would show at the cuts. */
+  filter: none;
+  -webkit-mask: url('/hero/ribbon-front.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/hero/ribbon-front.webp') 0 0 / 100% 100% no-repeat;
 }
 .rz-hero__year,
 .rz-hero__sheen--year {
@@ -387,9 +394,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   aspect-ratio: 2000 / 609;
   height: auto;
 }
-.rz-hero__year {
-  filter: drop-shadow(0 0.6cqw 1cqw rgb(16 0 16 / 0.35));
-}
+/* No shadow on the year: it would fall on the ribbon only between the front pieces and mark every cut. */
 .rz-hero__sheen {
   opacity: 0;
   background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%) no-repeat;
@@ -534,8 +539,8 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   to { clip-path: inset(0 0 0 0); }
 }
 @keyframes rz-year-in {
-  from { opacity: 0; transform: scale(0.94); filter: blur(14px) drop-shadow(0 0.6cqw 1cqw rgb(16 0 16 / 0.35)); }
-  to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0.6cqw 1cqw rgb(16 0 16 / 0.35)); }
+  from { opacity: 0; transform: scale(0.94); filter: blur(14px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
 @keyframes rz-sheen {
   0% { opacity: 1; background-position: 160% 0; }
