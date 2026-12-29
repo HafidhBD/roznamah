@@ -3,7 +3,7 @@ import type { ar } from './ar';
 type Messages = Record<keyof typeof ar, string>;
 
 export const en: Messages = {
-  'brand.name': 'Roznamah',
+  'brand.name': 'Waves Annual Calendar',
   'brand.tagline': 'Plan your year around its occasions',
   'nav.home': 'Home',
   'nav.calendar': 'Calendar',
@@ -11,8 +11,7 @@ export const en: Messages = {
   'nav.primary': 'Primary navigation',
   'nav.mobile': 'Bottom navigation',
   'nav.start': 'Start',
-  'brand.byWaves': 'by Waves',
-  'footer.service': 'Roznamah is a free service by Waves',
+  'footer.service': 'The Waves Annual Calendar is a free service',
   'footer.privacy': 'Privacy policy',
   'footer.wavesLogo': 'Waves logo',
   'lang.toggle': 'العربية',
@@ -400,7 +399,7 @@ export const en: Messages = {
   'dlp.studio': 'Back to the studio to edit the design',
   'privacy.title': 'Privacy policy',
   'privacy.intro':
-    'Roznamah is a Waves service for building an occasions calendar in your organization’s identity. This page explains what we collect, why, and for how long.',
+    'The Waves Annual Calendar is a service for building an occasions calendar in your organization’s identity. This page explains what we collect, why, and for how long.',
   'privacy.collect.title': 'What we collect',
   'privacy.collect.body':
     'When you request a download: your email, organization name, sector and mobile number if you enter one, plus the fields, occasions and design you chose, and your IP address to prevent abuse.',
@@ -416,11 +415,11 @@ export const en: Messages = {
   'email.download.subject': 'Your {orgName} calendar is ready to download',
   'email.download.heading': 'Your {orgName} calendar is ready',
   'email.download.body':
-    'Thanks for using Roznamah. Press the button to open your download page; your print-ready PDF files will be there within minutes.',
+    'Thanks for using the Waves Annual Calendar. Press the button to open your download page; your print-ready PDF files will be there within minutes.',
   'email.download.button': 'Download your calendar',
   'email.download.validity': 'This download link is valid for 7 days.',
   'email.download.fallback': 'If the button does not work, paste this link into your browser:',
-  'email.download.footer': 'Roznamah · designed and prepared by Waves',
+  'email.download.footer': 'Waves Annual Calendar · designed and prepared by Waves',
   'plan.hero.secondary': 'or open your calendar',
   'plan.title': 'Four answers make your calendar',
   'plan.progress': '{n} of 4 answered',

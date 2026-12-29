@@ -5,20 +5,20 @@ test('renders Arabic RTL by default and toggles to English, persisting', async (
   const html = page.locator('html');
   await expect(html).toHaveAttribute('dir', 'rtl');
   await expect(html).toHaveAttribute('lang', 'ar');
-  await expect(page.getByTestId('brand')).toHaveText('رَزنامة');
-  await expect(page).toHaveTitle('رَزنامة — قوِّم عامك بمناسباتك');
+  await expect(page.getByTestId('brand')).toHaveText('تقويم ويفز السنوي');
+  await expect(page).toHaveTitle('تقويم ويفز السنوي — قوِّم عامك بمناسباتك');
 
   await page.getByTestId('lang-toggle').click();
   await expect(html).toHaveAttribute('dir', 'ltr');
   await expect(html).toHaveAttribute('lang', 'en');
-  await expect(page.getByTestId('brand')).toHaveText('Roznamah');
+  await expect(page.getByTestId('brand')).toHaveText('Waves Annual Calendar');
 
   await page.reload();
   await expect(html).toHaveAttribute('lang', 'en');
   await expect(html).toHaveAttribute('dir', 'ltr');
-  await expect(page).toHaveTitle('Roznamah — Plan your year around its occasions');
+  await expect(page).toHaveTitle('Waves Annual Calendar — Plan your year around its occasions');
   await page.goto('/calendar');
-  await expect(page).toHaveTitle('Calendar — Roznamah');
+  await expect(page).toHaveTitle('Calendar — Waves Annual Calendar');
 });
 
 test('nav links resolve to real routes', async ({ page }) => {

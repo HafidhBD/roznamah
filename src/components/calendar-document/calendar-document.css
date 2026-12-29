@@ -980,11 +980,16 @@
 }
 .rzp-stamp {
   position: absolute;
-  left: 13mm;
+  right: 9mm;
   bottom: 13mm;
-  padding: 1.6mm 2.8mm;
-  border-radius: 1.6mm;
-  background: rgb(255 255 255 / 0.9);
+}
+/* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
+.rz-stamp--on-photo {
+  color: #fff;
+  text-shadow: 0 0.2mm 0.8mm rgb(0 0 0 / 0.45);
+}
+.rz-stamp--on-photo .rz-stamp-logo {
+  filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
 }
 /* The partner logo sits centred at the foot of the photo, as in the reference; the stamp steps down beneath it. */
 .rzp-partner {
