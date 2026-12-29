@@ -253,3 +253,296 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
     padding-bottom: 5rem;
   }
 }
+
+/* ───────────── Hero: «الحي يحييك 2027» ─────────────
+   Laid out on the reference artboard (2000×789): every length inside the stage is in cqw of the stage, so
+   the composition scales as one picture. Columns sit behind the ribbon; the ribbon weaves through the year
+   (back ribbon, then the year, then the ribbon's front pieces). On phones the stage is wider than the
+   screen so the year stays large and the inner columns frame it; logo and buttons leave the stage. */
+.rz-hero {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+  background: #2b1428 url('/hero/bg.webp') center / cover no-repeat;
+  color: #fff;
+  padding-block: 28px 32px;
+}
+.rz-hero__logo {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+}
+.rz-hero__logo img {
+  width: 132px;
+  height: auto;
+  filter: drop-shadow(0 6px 18px rgb(20 0 20 / 0.35));
+}
+.rz-hero__stage {
+  position: relative;
+  container-type: inline-size;
+  width: 150%;
+  margin-inline: -25%;
+  aspect-ratio: 2000 / 789;
+  margin-block: 8px 4px;
+}
+.rz-hero__actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+@media (min-width: 48rem) {
+  .rz-hero {
+    padding: 0;
+  }
+  .rz-hero__stage {
+    width: 100%;
+    margin: 0;
+  }
+  .rz-hero__logo {
+    position: absolute;
+    top: 5.15cqw;
+    left: 50%;
+    width: max(8.3cqw, 112px);
+    translate: calc(-50% + var(--mx) * -4px) calc(var(--my) * -4px);
+  }
+  .rz-hero__logo img {
+    width: 100%;
+  }
+  .rz-hero__actions {
+    position: absolute;
+    top: 31.8cqw;
+    left: 50%;
+    translate: -50% 0;
+    gap: max(1.8cqw, 14px);
+  }
+}
+
+/* Columns */
+.rz-col {
+  position: absolute;
+  z-index: 1;
+  translate: calc(var(--mx) * var(--depth) * -1px) calc(var(--my) * var(--depth) * -1px);
+}
+.rz-col--lb { left: 5.3cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 9s; --delay: 0ms; }
+.rz-col--ls { left: 17.25cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 7.5s; --delay: 160ms; }
+.rz-col--rs { left: 75.05cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 8s; --delay: 240ms; }
+.rz-col--rb { left: 85.8cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 10s; --delay: 80ms; }
+.rz-col__frame {
+  position: relative;
+  filter: drop-shadow(0 1.6cqw 2cqw rgb(16 0 16 / 0.45));
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), filter 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rz-col__frame--big { aspect-ratio: 454 / 1574; }
+.rz-col__frame--small { aspect-ratio: 383 / 1331; }
+.rz-col__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Ribbon, year and their light */
+.rz-hero__center {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  translate: calc(var(--mx) * -7px) calc(var(--my) * -5px);
+}
+.rz-hero__wave {
+  position: absolute;
+  inset: 0;
+}
+.rz-hero__ribbon,
+.rz-hero__sheen--ribbon,
+.rz-hero__sheen--front {
+  position: absolute;
+  left: 0;
+  top: 11cqw;
+  width: 100cqw;
+  aspect-ratio: 2000 / 349;
+  height: auto;
+}
+.rz-hero__ribbon {
+  filter: drop-shadow(0 1cqw 1.2cqw rgb(16 0 16 / 0.35));
+}
+.rz-hero__ribbon--front {
+  filter: drop-shadow(0 0.5cqw 0.6cqw rgb(16 0 16 / 0.3));
+}
+.rz-hero__year,
+.rz-hero__sheen--year {
+  position: absolute;
+  left: 27.85cqw;
+  top: 13.4cqw;
+  width: 43.5cqw;
+  aspect-ratio: 2000 / 609;
+  height: auto;
+}
+.rz-hero__year {
+  filter: drop-shadow(0 0.6cqw 1cqw rgb(16 0 16 / 0.35));
+}
+.rz-hero__sheen {
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%) no-repeat;
+  background-size: 45% 100%;
+  background-position: -60% 0;
+  mix-blend-mode: soft-light;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.rz-hero__sheen--ribbon { -webkit-mask-image: url('/hero/ribbon.webp'); mask-image: url('/hero/ribbon.webp'); }
+.rz-hero__sheen--front { -webkit-mask-image: url('/hero/ribbon-front.webp'); mask-image: url('/hero/ribbon-front.webp'); }
+.rz-hero__sheen--year {
+  -webkit-mask-image: url('/hero/year-2027.webp');
+  mask-image: url('/hero/year-2027.webp');
+  mix-blend-mode: overlay;
+}
+
+/* Buttons: plum glass, light from below */
+.rz-hero__btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 48px;
+  border-radius: 12px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 400;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0) 45%, rgb(214 186 214 / 0.22) 100%),
+    linear-gradient(180deg, #3f1d3a 0%, #4a2745 60%, #5c3b57 100%);
+  border: 1px solid rgb(214 170 210 / 0.28);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -10px 18px -12px rgb(235 210 235 / 0.45),
+    0 10px 24px -12px rgb(10 0 10 / 0.6);
+  transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms, border-color 300ms;
+}
+.rz-hero__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%) no-repeat;
+  background-size: 60% 100%;
+  background-position: -120% 0;
+  transition: background-position 0s;
+}
+.rz-hero__btn:hover {
+  translate: 0 -2px;
+  border-color: rgb(232 196 228 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -12px 20px -12px rgb(240 215 240 / 0.6),
+    0 14px 30px -12px rgb(10 0 10 / 0.7),
+    0 0 28px -6px rgb(205 140 200 / 0.45);
+}
+.rz-hero__btn:hover::after {
+  background-position: 220% 0;
+  transition: background-position 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rz-hero__btn:active { translate: 0 0; }
+@media (min-width: 48rem) {
+  .rz-hero__btn {
+    width: max(10.35cqw, 150px);
+    height: max(3.05cqw, 46px);
+    border-radius: max(0.6cqw, 10px);
+    font-size: max(1.12cqw, 15px);
+  }
+}
+
+/* Motion: an orchestrated entrance, then slow life. Nothing moves for visitors who prefer less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .rz-col__float {
+    animation:
+      rz-col-in 1300ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay) both,
+      rz-float var(--float) ease-in-out calc(var(--delay) + 1300ms) infinite;
+  }
+  .rz-col:hover .rz-col__frame {
+    transform: translateY(-0.5cqw) scale(1.04);
+    filter: drop-shadow(0 2.2cqw 2.6cqw rgb(16 0 16 / 0.55)) drop-shadow(0 0 1.4cqw rgb(205 140 200 / 0.35))
+      brightness(1.06);
+  }
+  .rz-col__img--in {
+    animation: rz-photo-in 1250ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .rz-col__img--out {
+    animation: rz-photo-out 1250ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .rz-hero__wave {
+    animation: rz-wave 11s ease-in-out 1800ms infinite;
+  }
+  .rz-reveal-ribbon {
+    animation: rz-ribbon-in 1700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
+  }
+  .rz-hero__year {
+    animation: rz-year-in 1400ms cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
+  }
+  .rz-hero__sheen--ribbon,
+  .rz-hero__sheen--front {
+    animation:
+      rz-ribbon-in 1700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both,
+      rz-sheen 7s cubic-bezier(0.45, 0, 0.25, 1) 2200ms infinite;
+  }
+  .rz-hero__sheen--year {
+    animation: rz-sheen 7s cubic-bezier(0.45, 0, 0.25, 1) 2650ms infinite;
+  }
+  .rz-hero__logo img {
+    animation: rz-logo-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
+  }
+  .rz-hero__actions > * {
+    animation: rz-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) 1150ms both;
+  }
+  .rz-hero__actions > :nth-child(2) {
+    animation-delay: 1250ms;
+  }
+}
+@keyframes rz-col-in {
+  from { opacity: 0; transform: translateY(14cqw); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rz-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.9cqw); }
+}
+@keyframes rz-photo-in {
+  from { clip-path: inset(100% 0 0 0); transform: scale(1.08); filter: brightness(1.35); }
+  to { clip-path: inset(0 0 0 0); transform: none; filter: none; }
+}
+@keyframes rz-photo-out {
+  from { transform: none; opacity: 1; }
+  to { transform: scale(0.94); opacity: 0.2; }
+}
+@keyframes rz-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.35cqw); }
+}
+@keyframes rz-ribbon-in {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes rz-year-in {
+  from { opacity: 0; transform: scale(0.94); filter: blur(14px) drop-shadow(0 0.6cqw 1cqw rgb(16 0 16 / 0.35)); }
+  to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0.6cqw 1cqw rgb(16 0 16 / 0.35)); }
+}
+@keyframes rz-sheen {
+  0% { opacity: 1; background-position: 160% 0; }
+  32% { opacity: 1; background-position: -60% 0; }
+  33%, 100% { opacity: 0; background-position: -60% 0; }
+}
+@keyframes rz-logo-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
