@@ -231,12 +231,13 @@ test('as in the reference, the week runs left to right under English day names, 
   expect(c0!.x).toBeLessThan(c6!.x);
 });
 
-test('month names are set in the licensed display face as outlines; no font file reaches the browser', async ({
+test('month names are set in the licensed display face as outlines; its font file never reaches the browser', async ({
   page,
 }) => {
+  // The site's text face (Thmanyah Sans) is served as a web font; the display face stays outlines only.
   const fontFiles: string[] = [];
   page.on('request', (r) => {
-    if (/thmanyah|\.otf(\?|$)/i.test(r.url())) fontFiles.push(r.url());
+    if (/serif-?display/i.test(r.url())) fontFiles.push(r.url());
   });
   await seed(page, []);
   await page.goto('/studio');
