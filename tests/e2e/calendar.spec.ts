@@ -84,7 +84,11 @@ test('list view orders months; multi-day Eid shows on every day; span edges and 
   await seed(page, [NATIONAL, EID]);
   await page.goto('/calendar');
 
+  // opens on the first month with an occasion (Eid), not on an empty January
+  await expect(page.getByTestId('strip-2027-03')).toHaveAttribute('aria-current', 'true');
+
   // span edges
+  await page.getByTestId('strip-2027-01').click();
   await expect(page.getByTestId('month-prev')).toBeDisabled();
   await page.getByTestId('strip-2027-12').click();
   await expect(page.getByTestId('month-next')).toBeDisabled();
@@ -133,7 +137,8 @@ test('empty state links back to home', async ({ page }) => {
   await page.goto('/calendar');
   await expect(page.getByTestId('calendar-empty')).toBeVisible();
   await page.getByTestId('calendar-empty-cta').click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/#plan$/);
+  await expect(page.locator('#plan')).toBeInViewport();
 });
 
 test('failures are shown to the visitor, and the form validates inline', async ({ page }) => {

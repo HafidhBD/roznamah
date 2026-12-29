@@ -72,6 +72,6 @@ test('empty calendar shows no emoji and links home', async ({ browser }) => {
   await expect(empty).toBeVisible();
   expect(await empty.innerText()).not.toMatch(EMOJI);
   expect(await empty.innerHTML()).not.toMatch(EMOJI);
-  await expect(page.getByTestId('calendar-empty-cta')).toHaveAttribute('href', '/');
+  await expect(page.getByTestId('calendar-empty-cta')).toHaveAttribute('href', '/#plan');
   await ctx.close();
 });

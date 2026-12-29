@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import '../globals.css';
 import { thmanyah } from '../fonts/thmanyah';
 import { getLang, t, type MessageKey } from '@/i18n';
-import { MobileNav } from '@/components/site/MobileNav';
-import type { NavItem } from '@/components/site/nav';
+import { BottomSteps } from '@/components/site/JourneyNav';
+import { JourneyProvider } from '@/components/site/JourneyProvider';
+import { DOWNLOAD_HREF, type NavItem } from '@/components/site/nav';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { countDraftEvents } from '@/lib/draft';
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -19,14 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** The journey's four stages, in order: they are the site's only navigation. */
 const NAV: { href: string; key: MessageKey; id: NavItem['id'] }[] = [
-  { href: '/', key: 'nav.home', id: 'home' },
+  { href: '/#plan', key: 'nav.occasions', id: 'home' },
   { href: '/calendar', key: 'nav.calendar', id: 'calendar' },
   { href: '/studio', key: 'nav.studio', id: 'studio' },
+  { href: DOWNLOAD_HREF, key: 'nav.download', id: 'download' },
 ];
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const lang = await getLang();
+  const [lang, count] = await Promise.all([getLang(), countDraftEvents()]);
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const items: NavItem[] = NAV.map((n) => ({
     href: n.href,
@@ -39,10 +43,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <body
         className={`${thmanyah.variable} rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}
       >
-        <SiteHeader lang={lang} items={items} />
-        <main className="flex-1">{children}</main>
-        <SiteFooter lang={lang} />
-        <MobileNav items={items} label={t(lang, 'nav.mobile')} />
+        <JourneyProvider initialCount={count}>
+          <SiteHeader lang={lang} items={items} />
+          <main className="flex-1">{children}</main>
+          <SiteFooter lang={lang} />
+          <BottomSteps items={items} label={t(lang, 'nav.steps')} doneLabel={t(lang, 'nav.done')} />
+        </JourneyProvider>
       </body>
     </html>
   );

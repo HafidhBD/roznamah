@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, buttonClass, Container, cx, focusRing } from '@/components/ui';
+import { DOWNLOAD_HREF } from '@/components/site/nav';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { DownloadStatus } from '@/lib/downloads';
 import type { DownloadFile } from '@/db/schema';
 
 const POLL_MS = 3000;
-const AGAIN_HREF = '/studio?download=1';
 
 type Props = { lang: Lang; token: string; initial: DownloadStatus | null };
 type View = 'preparing' | 'ready' | 'expired' | 'failed' | 'notFound';
@@ -143,7 +143,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
     focusRing,
   );
   const againButton = (
-    <Link href={AGAIN_HREF} data-testid="download-again" className={cx(buttonClass('primary', 'lg'), 'w-full')}>
+    <Link href={DOWNLOAD_HREF} data-testid="download-again" className={cx(buttonClass('primary', 'lg'), 'w-full')}>
       {t(lang, 'dlp.again')}
     </Link>
   );

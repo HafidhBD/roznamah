@@ -245,6 +245,12 @@ a {
   }
 }
 
+/* After browser Back/Forward the page is dimmed and inert until the saved calendar arrives (JourneyProvider). */
+[data-refreshing] > main {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
 /* While the floating plan bar shows, the footer grows by its height so the footer can scroll clear of it
    and its tint still reaches the end of the page. */
 body:has([data-plan-bar]) [data-testid='site-footer'] {

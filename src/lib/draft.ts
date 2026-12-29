@@ -81,6 +81,15 @@ export async function getDraft(): Promise<CalendarRow | null> {
   return (await resolveDraft(jar.get(DRAFT_COOKIE)?.value, { create: false }))?.calendar ?? null;
 }
 
+/** How many occasions the visitor's calendar holds (0 without one). */
+export async function countDraftEvents(): Promise<number> {
+  const draft = await getDraft();
+  return draft ? db.$count(calendarEvents, eq(calendarEvents.calendarId, draft.id)) : 0;
+}
+
+/** React key for a stage page: a new one whenever the language or the saved calendar changed. */
+export const draftKey = (lang: string, draft: CalendarRow | null) => `${lang}-${draft?.updatedAt.getTime() ?? 0}`;
+
 // ---- validation ----
 
 const keys = z.array(z.string().min(1).max(64)).max(50);
