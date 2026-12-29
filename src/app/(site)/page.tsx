@@ -4,10 +4,9 @@ import { taxonomyTerms } from '@/db/schema';
 import { PlanBuilder, type MonthOption, type Taxonomy } from '@/components/plan-builder/PlanBuilder';
 import { draftKey, getDraft, listEventViews } from '@/lib/draft';
 import { HeroStage } from '@/components/home/HeroStage';
-import { HowItWorks } from '@/components/home/HowItWorks';
+import { ClosingBand } from '@/components/home/ClosingBand';
 import { getLang, t, type Lang } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
-import { Container } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,9 +35,7 @@ function monthOptions(lang: Lang, current: string): MonthOption[] {
   values.sort();
   return values.map((value) => ({
     value,
-    label:
-      fmt.format(new Date(`${value}T12:00:00Z`)) +
-      (value === janNext ? ` (${t(lang, 'plan.startMonth.janNext')})` : ''),
+    label: fmt.format(new Date(`${value}T12:00:00Z`)),
   }));
 }
 
@@ -72,20 +69,18 @@ export default async function Page() {
           year: t(lang, 'plan.hero.yearAlt'),
         }}
       />
-      <Container id="plan" className="py-16 md:py-24">
-        <PlanBuilder
-          key={draftKey(lang, draft)}
-          lang={lang}
-          taxonomy={taxonomy}
-          months={monthOptions(lang, startMonth)}
-          initial={{
-            selections: draft?.selections ?? emptySelections,
-            startMonth,
-            events: views,
-          }}
-        />
-      </Container>
-      <HowItWorks lang={lang} />
+      <PlanBuilder
+        key={draftKey(lang, draft)}
+        lang={lang}
+        taxonomy={taxonomy}
+        months={monthOptions(lang, startMonth)}
+        initial={{
+          selections: draft?.selections ?? emptySelections,
+          startMonth,
+          events: views,
+        }}
+      />
+      <ClosingBand lang={lang} />
     </>
   );
 }

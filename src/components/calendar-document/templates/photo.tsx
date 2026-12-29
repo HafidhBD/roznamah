@@ -1,7 +1,7 @@
 /**
  * Photo: each month is a full-bleed photograph; its right half turns into a frosted, tinted panel
  * holding the month names, the date grid and the month's occasions. A big stacked year sits on the
- * sharp half. The cover uses the first month's photo with the same panel and a year at a glance.
+ * sharp half. The cover is the «الحي يحييك» artwork: the year woven with a silver ribbon on plum cloth.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import type { Lang } from '@/i18n/core';
@@ -14,7 +14,6 @@ import {
   monthName,
   monthOccasions,
   weekDows,
-  weekdayInitial,
   weekdayName,
   yearRange,
 } from '../doc';
@@ -29,13 +28,11 @@ import { WavesStamp } from '../WavesStamp';
  * frosts a copy of it.
  */
 function Backdrop({
-  kind,
   theme,
   lang,
   onPhoto,
   children,
 }: {
-  kind: 'cover' | 'month';
   theme: MonthTheme;
   lang: Lang;
   onPhoto: ReactNode;
@@ -44,9 +41,9 @@ function Backdrop({
   return (
     <div
       className={`rzp-page ${theme.photo ? 'has-photo' : ''}`}
-      data-logo={kind === 'month' && theme.logo ? '' : undefined}
+      data-logo={theme.logo ? '' : undefined}
       data-theme={theme.n}
-      data-kind={kind}
+      data-kind="month"
       style={
         {
           '--tint': theme.tint,
@@ -281,12 +278,7 @@ function Month({ ctx, month }: MonthProps) {
   const dows = weekDows(design.weekStart);
   const weeks = gridDays(month);
   return (
-    <Backdrop
-      kind="month"
-      theme={theme}
-      lang={ctx.langs.main}
-      onPhoto={<PhotoSide year={month.year} logo={theme.logo} />}
-    >
+    <Backdrop theme={theme} lang={ctx.langs.main} onPhoto={<PhotoSide year={month.year} logo={theme.logo} />}>
       <Brand ctx={ctx} />
       <MonthNames ctx={ctx} year={month.year} month0={month.month0} />
       {design.showHijri && langs.main === 'ar' && (
@@ -337,71 +329,64 @@ function Month({ ctx, month }: MonthProps) {
   );
 }
 
-function MiniMonth({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
-  const { design, langs } = ctx;
-  const dows = weekDows(design.weekStart);
-  return (
-    <div className="rzp-mini">
-      <div className="rzp-mini-name">{monthName(langs.main, month.year, month.month0)}</div>
-      <div className="rzp-mini-grid">
-        {dows.map((dow) => (
-          <span key={`h${dow}`} className="rzp-mini-dow">
-            {weekdayInitial(langs.main, dow)}
-          </span>
-        ))}
-        {month.weeks.flat().map((iso, i) => {
-          if (!iso) return <span key={i} />;
-          const evs = month.events[iso] ?? [];
-          const national = evs.find((e) => e.kind === 'national');
-          return (
-            <span
-              key={iso}
-              className={`rzp-mini-day ${evs.length ? 'has-occasion' : ''} ${national ? 'is-national' : ''}`}
-              style={national ? ({ '--mark': ctx.colorOf(national) } as CSSProperties) : undefined}
-            >
-              {Number(iso.slice(8))}
-            </span>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+/** The year the supplied cover artwork is drawn for. */
+const ARTWORK_YEAR = 2027;
 
+/**
+ * The cover, as designed: the artwork full bleed, the customer's logo (or name) above the year, and their
+ * own title under the calligraphy. A calendar of another year keeps the same cloth, ribbon and calligraphy
+ * with its own year set over them.
+ */
 function Cover({ ctx }: CoverProps) {
   const { design, langs, snap } = ctx;
   const first = snap.months[0];
+  const drawn = first.year === ARTWORK_YEAR;
+  // The artwork says the year, so the default title would repeat it, and a January–December range too.
+  const title = design.title.trim();
+  const wholeYear = first.month0 === 0;
   return (
-    <Backdrop
-      kind="cover"
-      theme={monthTheme(first.month0)}
-      lang={ctx.langs.main}
-      onPhoto={<PhotoSide year={first.year} />}
-    >
-      <Brand ctx={ctx} />
-      <div className="rzp-cover-text">
-        {ctx.logo && ctx.org && <p className="rzp-cover-org">{ctx.org}</p>}
+    <div className="rzp-page rzp-cover" data-kind="cover" data-artwork={drawn ? ARTWORK_YEAR : 'blank'}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="rzp-photo"
+        src={drawn ? `/calendar/cover-${ARTWORK_YEAR}.webp` : '/calendar/cover-blank.webp'}
+        alt={drawn ? String(ARTWORK_YEAR) : ''}
+      />
+      {!drawn && (
+        <div className="rzp-cover-art">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="rzp-cover-ribbon" src="/hero/ribbon.webp" alt="" />
+          <p className="rzp-cover-year" dir="ltr">
+            {first.year}
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="rzp-cover-greeting" src="/hero/alhay-yuhayik.png" alt="" />
+        </div>
+      )}
+      <div className="rzp-cover-brand">
+        {ctx.logo && <OrgLogo ctx={ctx} className="rzp-cover-logo" />}
+        {ctx.org && <p className={ctx.logo ? 'rzp-cover-org' : 'rzp-cover-org is-lead'}>{ctx.org}</p>}
         {ctx.org2 && (
           <Second lang={langs.second} className="rzp-cover-org2">
             {ctx.org2}
           </Second>
         )}
-        <h1 className="rzp-cover-title">{ctx.title}</h1>
+      </div>
+      <div className="rzp-cover-text">
+        {title && <h1 className="rzp-cover-title">{title}</h1>}
         {design.subtitle && <p className="rzp-cover-subtitle">{design.subtitle}</p>}
-        <p className="rzp-cover-range">{yearRange(langs.main, snap)}</p>
-        {langs.second && (
-          <Second lang={langs.second} className="rzp-cover-range2">
-            {yearRange(langs.second, snap)}
-          </Second>
+        {!wholeYear && (
+          <p className="rzp-cover-range">
+            {yearRange(langs.main, snap)}
+            {langs.second && <Second lang={langs.second}>{yearRange(langs.second, snap)}</Second>}
+          </p>
         )}
       </div>
-      <div className="rzp-glance">
-        {snap.months.map((m) => (
-          <MiniMonth key={`${m.year}-${m.month0}`} ctx={ctx} month={m} />
-        ))}
-      </div>
       <Contacts ctx={ctx} />
-    </Backdrop>
+      <div className="rzp-stamp">
+        <WavesStamp lang={langs.main} onPhoto />
+      </div>
+    </div>
   );
 }
 

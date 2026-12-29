@@ -205,7 +205,7 @@ components:
 
 **Creative North Star: "The Poster"** (الملصق)
 
-The public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the closing colophon band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the journey bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page (desktop only), the plan builder's 1–4 rail that fills solid as each step is answered (the only outline-to-solid numerals on the site), the rank column of the suggestions index, the month name set at 80px over the month grid.
+The public site treats the visitor's year as an Arabic-Swiss typographic poster in Waves purple. Waves Purple is not an accent on white: it drenches whole regions (the home hero band, the title band at the top of the calendar, studio, privacy and download pages, every dialog head, the journey bar). Between the bands the working surfaces are plain white, structured by hard 1px violet-tinted rules instead of cards and shadows. Alexandria at 800–900 sets the display type at poster scale and every label and button at 500–600; IBM Plex Sans Arabic carries the reading text. Numerals are the ornament: the giant outlined «12» behind the hero's printed page (desktop only), the light 1–4 on the plan builder's cards, the rank column of the suggestions index, the month name set at 80px over the month grid.
 
 The one object the site exists to show is still the real calendar, drawn by the print component (`CalendarDocument`) and set straight, as paper, on the purple field.
 
@@ -227,7 +227,7 @@ Arabic is the first reading direction; English is the same build mirrored throug
 - **Waves Purple** (`brand`, #662d91): the bands, primary buttons, selected chips and segments, the active month in the strip, filled step numerals, rank numerals, fit bars, the current stage, text links.
 - **Deep Waves Purple** (`brand-strong`): primary hover.
 - **Lavender Wash** (`brand-wash`, #efe7f6): a chosen option card, an added suggestion row, the selected calendar day, the studio preview field, inverse-button hover.
-- **On-brand whites**: white for headings and numerals on purple; **Lavender White** (`on-brand-muted`, #dccdea, about 6:1 on purple) for secondary text on purple; **Lilac** (`on-brand-faint`) for the closing band's drawn route arrows; **Outline Purple** (`brand-outline`) for the hero «12»; **Band Rule** (white 20%) for rules inside bands.
+- **On-brand whites**: white for headings and numerals on purple; **Lavender White** (`on-brand-muted`, #dccdea, about 6:1 on purple) for secondary text on purple; **Outline Purple** (`brand-outline`) for the hero «12»; **Band Rule** (white 20%) for rules inside bands.
 
 ### Secondary
 - **Waves Blue** (`accent`, #3399d6): a fill or ring only, never text.
@@ -323,10 +323,13 @@ A ruled 6px track; the active segment is solid purple with white text. Arrow key
 A 44×24 square-cornered track (3px) with an 18px square knob; purple when on.
 
 ### Closing band
-The home page closes as the poster's colophon: the route as one display line («اختر ← عدّل ← حمّل» / "Choose → Refine → Download", arrows drawn in SVG and turned with direction), one sentence under a band rule that says what the product does today (PDF, A4 or A3, by email), and an inverse CTA. No numerals, no column grid.
+The approved footer artwork, rebuilt live (`ClosingBand`, `public/band`): plum with the hero's photographs sunk into it. At the start, the invitation («اختر قطاعك ومجالك..») in Thmanyah Light with the glass button; in the middle, the two printed desk calendars; at the end, the Great Place To Work badge over the «الحي يحييك» and Waves marks. Text and button are never part of the picture. Below 64rem the three parts stack. The white colophon stays under it.
+
+### Glass button (`.rz-glass-btn`)
+For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. White solid buttons on plum are reserved for "next" inside an open card.
 
 ### Plan Builder (signature)
-Header: Headline title, an "n of 4 answered" label, and a 3px Waves Blue progress rule that advances 25% per answered step (220ms). Each step's giant numeral is an outline that fills solid purple once that step has an answer (220ms; instant under reduced motion). The start-month select and the large primary "suggest" button sit on a Mist strip aligned to the content column.
+Four standing cards on a full-bleed plum stage (`AnswerPanels`), a silver ribbon passing behind them and an offset purple back card behind each. One card is open and wide with its options in two columns read downward (a round tick for the single-choice sector, square ticks elsewhere; chosen = silver tick and bold label), the count in words («اخترت مجالين») and a white "next" button; the closed ones are plum-washed photographs with a light numeral, the title, and the answer («حكومي ✓») or «اختياري». Choosing a sector opens the next card by itself after 380ms unless the visitor does something else or has already answered it. From 64rem the cards stand side by side and widths ease over 640ms; below, they stack and open downward. When a card opens, focus moves to its title. The start month is a bare bold select; «اقترح المناسبات» is a glass button. Until suggestions exist, a short white strip says where they will appear, and keeps the stage apart from the closing band. The final kaf of the display headings uses Thmanyah's long alternate (`ss01`), as in the artwork.
 
 ### Suggestions index
 Rows, not cards, and no label above the title: purple rank numeral, Title Small occasion name, then a tag row led by the kind (square colour marker and kind name) followed by the reasons, minus any reason that only restates the kind, Gregorian date with confirmed/estimated badge and Hijri line, a square 6px fit bar with the score, and the add toggle (secondary "add", primary "added"). An added row takes the Lavender Wash.
@@ -356,7 +359,11 @@ Unchanged by this world: the incumbent system on `:root` (Mist sidebar, 8/12/16p
 Tables, inline styles and the literal palette constant; Waves logo, Readex heading, one purple `bgcolor` table-cell button, raw link under a rule. Unchanged by this world.
 
 ### Calendar Document (print)
-Unchanged: modern, official and photo templates in the customer's palette, out-of-month days quiet, cell line budgets measured in millimetres, never-clipped «+N» lines, grids sized to the month's weeks.
+Modern, official and photo templates in the customer's palette, out-of-month days quiet, cell line budgets measured in millimetres, never-clipped «+N» lines, grids sized to the month's weeks.
+
+The photo template's cover is the supplied artwork (`public/calendar/cover-2027.webp`): plum cloth, the year woven with the ribbon, the calligraphy. Only the customer's own words are added: logo or name above the year, title, subtitle and (when the calendar does not start in January) the range under the calligraphy, contacts at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
+
+The signature (`WavesStamp`) is two lines, «تصميم وإعداد» over the Waves logo, flush with the right edge at the foot of every page of every template.
 
 ### Component Conventions
 **The Prop, Not Override Rule.** When a primitive needs a different look, add a prop (`variant`, `size`, `Container size="narrow"`), never a conflicting `className`.
@@ -365,7 +372,7 @@ Unchanged: modern, official and photo templates in the customer's palette, out-o
 
 ## Motion
 
-One authored moment: on the home hero the H1 clip-reveals upward, the lead, stats and actions rise 12px and fade in 80ms apart, and the printed sheet rises 24px (600–700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), only under `prefers-reduced-motion: no-preference`. Step numerals and the progress rule fill in 220ms. Everything else is a 150ms colour transition. Reduced motion removes the entrance and makes transitions instant.
+One authored moment: on the home hero the H1 clip-reveals upward, the lead, stats and actions rise 12px and fade in 80ms apart, and the printed sheet rises 24px (600–700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), only under `prefers-reduced-motion: no-preference`. The plan builder's cards widen over 640ms. Everything else is a 150ms colour transition. Reduced motion removes the entrance and makes transitions instant.
 
 ## Do's and Don'ts
 

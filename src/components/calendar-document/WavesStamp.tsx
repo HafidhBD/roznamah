@@ -1,8 +1,8 @@
 import { t, type Lang } from '@/i18n/core';
 
 /**
- * The «تصميم وإعداد ويفز» mark. Rendered in the footer of every page by both templates; it takes
- * no props that could hide it (only the document language and a tone for dark/light footers).
+ * The signature: «تصميم وإعداد», then the Waves logo under it. Every template prints it at the foot of
+ * every page; it takes no props that could hide it (only the document language and a tone for dark/light footers).
  */
 export function WavesStamp({ lang, onPhoto = false }: { lang: Lang; onPhoto?: boolean }) {
   return (

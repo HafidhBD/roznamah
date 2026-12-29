@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, buttonClass, cx, Field, inputClass } from '@/components/ui';
+import { Alert, Button, buttonClass, Container, cx } from '@/components/ui';
 import { JourneyBar, JourneyCount } from '@/components/site/JourneyBar';
 import { t, type Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
-import { ChoiceChip } from './ChoiceChip';
+import { AnswerPanels, type AnswerStep } from './AnswerPanels';
 import { DraftFailureAlert } from './DraftFailureAlert';
 import { RecommendationList } from './RecommendationList';
 import { useDraftEvents } from './useDraftEvents';
@@ -126,106 +126,36 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
     <DraftFailureAlert lang={lang} failure={draft.failure} onDismiss={draft.clearFailure} testId="plan-error" />
   );
 
-  const answered = [Boolean(sel.sector), sel.fields.length > 0, sel.audiences.length > 0, sel.uses.length > 0];
-  const answeredCount = answered.filter(Boolean).length;
-
-  /** One step: a giant outlined numeral in the start rail that fills solid purple once the step is answered. */
-  const step = (n: number, title: string, hint: string, children: React.ReactNode) => (
-    <fieldset className="relative flex min-w-0 flex-col gap-5 border-t border-line py-8 ps-16 first:border-t-0 md:py-10 md:ps-40">
-      <span
-        aria-hidden
-        data-filled={answered[n - 1]}
-        className="rz-outline tabular absolute start-0 top-7 font-display text-[56px] leading-[0.85] font-black md:top-8 md:text-[128px]"
-      >
-        {n}
-      </span>
-      <legend className="contents">
-        <span className="flex flex-col gap-1">
-          <span className="font-display text-xl leading-snug font-extrabold text-ink md:text-2xl">{title}</span>
-          {hint && <span className="font-label text-sm text-muted">{hint}</span>}
-        </span>
-      </legend>
-      {children}
-    </fieldset>
-  );
-
-  const chips = (group: 'field' | 'audience' | 'use', selKey: 'fields' | 'audiences' | 'uses') => (
-    <div className="flex flex-wrap gap-2">
-      {taxonomy[group].map((o) => (
-        <ChoiceChip
-          key={o.key}
-          id={o.key}
-          testId={`chip-${o.key}`}
-          label={o.label}
-          selected={sel[selKey].includes(o.key)}
-          onToggle={() => change({ ...sel, [selKey]: toggleIn(sel[selKey], o.key) }, startMonth)}
-        />
-      ))}
-    </div>
-  );
+  const many = (key: 'field' | 'audience' | 'use', selKey: 'fields' | 'audiences' | 'uses'): AnswerStep => ({
+    key,
+    options: taxonomy[key],
+    selected: sel[selKey],
+    onToggle: (k) => change({ ...sel, [selKey]: toggleIn(sel[selKey], k) }, startMonth),
+  });
+  const steps: AnswerStep[] = [
+    {
+      key: 'sector',
+      single: true,
+      options: taxonomy.sector,
+      selected: sel.sector ? [sel.sector] : [],
+      onToggle: (k) => change({ ...sel, sector: sel.sector === k ? null : k }, startMonth),
+    },
+    many('field', 'fields'),
+    { ...many('audience', 'audiences'), optional: true },
+    { ...many('use', 'uses'), optional: true },
+  ];
 
   return (
     <>
-      <section aria-labelledby="plan-title" className="flex flex-col">
-        <header className="flex flex-col gap-3 pb-6 md:flex-row md:items-end md:justify-between md:gap-8">
-          <h2
-            id="plan-title"
-            className="max-w-[14ch] font-display text-[40px] leading-[1.05] font-black text-ink md:text-[56px]"
-          >
-            {t(lang, 'plan.title')}
-          </h2>
-          <p className="tabular font-label text-sm font-medium text-muted md:pb-2">
-            {t(lang, 'plan.progress').replace('{n}', String(answeredCount))}
-          </p>
-        </header>
-        <div aria-hidden className="h-[3px] bg-line">
-          <div
-            className="h-full bg-accent transition-[width] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-            style={{ width: `${answeredCount * 25}%` }}
-          />
-        </div>
-        <div className="flex flex-col">
-          {step(
-            1,
-            t(lang, 'plan.step.sector'),
-            '',
-            <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:grid-cols-4">
-              {taxonomy.sector.map((o) => (
-                <ChoiceChip
-                  key={o.key}
-                  id={o.key}
-                  testId={`sector-${o.key}`}
-                  variant="card"
-                  label={o.label}
-                  selected={sel.sector === o.key}
-                  onToggle={() => change({ ...sel, sector: sel.sector === o.key ? null : o.key }, startMonth)}
-                />
-              ))}
-            </div>,
-          )}
-          {step(2, t(lang, 'plan.step.field'), t(lang, 'plan.hint.multi'), chips('field', 'fields'))}
-          {step(
-            3,
-            t(lang, 'plan.step.audience'),
-            `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
-            chips('audience', 'audiences'),
-          )}
-          {step(
-            4,
-            t(lang, 'plan.step.use'),
-            `${t(lang, 'plan.hint.multi')} · ${t(lang, 'plan.hint.optional')}`,
-            chips('use', 'uses'),
-          )}
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-panel bg-bg-subtle p-5 sm:flex-row sm:items-end sm:justify-between md:ms-40 md:p-6">
-          <Field id="start-month" label={t(lang, 'plan.startMonth')} className="sm:w-72">
+      <AnswerPanels lang={lang} steps={steps}>
+        <label className="rz-start">
+          <span>{t(lang, 'plan.startMonth')}</span>
+          <span className="rz-start__field">
             <select
               id="start-month"
               data-testid="start-month"
               value={startMonth}
               onChange={(e) => change(sel, e.target.value)}
-              className={inputClass}
             >
               {months.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -233,66 +163,80 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
                 </option>
               ))}
             </select>
-          </Field>
-          <Button
-            data-testid="recommend-btn"
-            size="lg"
-            onClick={() => {
-              goToResults.current = true;
-              void recommend();
-            }}
-            loading={loading}
-            className="sm:min-w-60"
-          >
-            {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
-          </Button>
-        </div>
-      </section>
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="m3.5 6 4.5 4.5L12.5 6" />
+            </svg>
+          </span>
+        </label>
+        <button
+          type="button"
+          data-testid="recommend-btn"
+          className="rz-glass-btn"
+          disabled={loading}
+          aria-busy={loading}
+          onClick={() => {
+            goToResults.current = true;
+            void recommend();
+          }}
+        >
+          {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
+        </button>
+      </AnswerPanels>
 
-      {failed && (
-        <Alert tone="danger" className="mt-6">
-          {t(lang, 'plan.results.error')}
-        </Alert>
-      )}
+      <Container className="py-16 md:py-24">
+        {failed && (
+          <Alert tone="danger" className="mb-8">
+            {t(lang, 'plan.results.error')}
+          </Alert>
+        )}
 
-      {/* Holds the place of the suggestions while they load, so «/#results» lands on them. */}
-      <div id="results" className={cx(loading && !recs && 'min-h-screen')} />
-      {recs && (
-        <section className="mt-20" aria-live="polite" aria-labelledby="results-title" data-testid="results">
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2
-              id="results-title"
-              ref={resultsTitle}
-              tabIndex={-1}
-              className="flex scroll-mt-28 flex-wrap outline-none items-baseline gap-x-3 gap-y-1 font-display text-[32px] leading-tight font-black text-ink md:text-[40px]"
-            >
-              {t(lang, 'plan.results.title')}
-              <span className="tabular font-label text-sm font-medium text-muted">
-                {recs.length} {t(lang, 'plan.results.count')}
-              </span>
+        {/* Holds the place of the suggestions while they load, so «/#results» lands on them. */}
+        <div id="results" className={cx(loading && !recs && 'min-h-screen')} />
+        {!recs && !loading && (
+          <div data-testid="results-waiting" className="flex flex-col items-start gap-2">
+            <h2 className="font-display text-[28px] leading-tight font-bold text-ink md:text-[36px]">
+              {t(lang, 'plan.waiting.title')}
             </h2>
-            <Button
-              variant="secondary"
-              data-testid="add-high"
-              disabled={highNotAdded.length === 0}
-              onClick={() => draft.add(highNotAdded.map((r) => r.eventId))}
-            >
-              {t(lang, hasHigh ? 'plan.addAllHigh' : 'plan.addAllHigh.none')}
-            </Button>
+            <p className="max-w-[60ch] text-[17px] leading-[1.8] text-muted">{t(lang, 'plan.waiting.body')}</p>
           </div>
-          {recs.length === 0 ? (
-            <p className="border-t-2 border-ink py-8 text-muted">{t(lang, 'plan.results.empty')}</p>
-          ) : (
-            <RecommendationList
-              recs={recs}
-              lang={lang}
-              has={draft.has}
-              isBusy={draft.isBusy}
-              onToggle={(id) => (draft.has(id) ? draft.remove(id) : draft.add([id]))}
-            />
-          )}
-        </section>
-      )}
+        )}
+        {recs && (
+          <section aria-live="polite" aria-labelledby="results-title" data-testid="results">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2
+                id="results-title"
+                ref={resultsTitle}
+                tabIndex={-1}
+                className="flex scroll-mt-28 flex-wrap outline-none items-baseline gap-x-3 gap-y-1 font-display text-[32px] leading-tight font-black text-ink md:text-[40px]"
+              >
+                {t(lang, 'plan.results.title')}
+                <span className="tabular font-label text-sm font-medium text-muted">
+                  {recs.length} {t(lang, 'plan.results.count')}
+                </span>
+              </h2>
+              <Button
+                variant="secondary"
+                data-testid="add-high"
+                disabled={highNotAdded.length === 0}
+                onClick={() => draft.add(highNotAdded.map((r) => r.eventId))}
+              >
+                {t(lang, hasHigh ? 'plan.addAllHigh' : 'plan.addAllHigh.none')}
+              </Button>
+            </div>
+            {recs.length === 0 ? (
+              <p className="border-t-2 border-ink py-8 text-muted">{t(lang, 'plan.results.empty')}</p>
+            ) : (
+              <RecommendationList
+                recs={recs}
+                lang={lang}
+                has={draft.has}
+                isBusy={draft.isBusy}
+                onToggle={(id) => (draft.has(id) ? draft.remove(id) : draft.add([id]))}
+              />
+            )}
+          </section>
+        )}
+      </Container>
 
       {draft.count > 0 ? (
         <JourneyBar

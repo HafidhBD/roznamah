@@ -95,6 +95,7 @@ for (const run of RUNS) {
 
     await page.getByTestId('sector-private').click();
     await page.getByTestId('chip-retail').click();
+    await page.getByTestId('step-use').click();
     await page.getByTestId('chip-marketing').click();
     // A start month the picker offers whose span holds a seeded White Friday (default first), so the
     // journey does not depend on the current year having one.
