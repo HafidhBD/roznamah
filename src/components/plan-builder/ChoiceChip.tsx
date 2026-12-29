@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Chip, OptionCard } from "@/components/ui";
+import { Chip, OptionCard } from '@/components/ui';
 
 type Props = {
   id: string;
@@ -8,31 +8,14 @@ type Props = {
   selected: boolean;
   onToggle: () => void;
   /** `card` is the larger single-choice style used for the sector. */
-  variant?: "chip" | "card";
+  variant?: 'chip' | 'card';
   testId: string;
 };
 
-export function ChoiceChip({
-  label,
-  selected,
-  onToggle,
-  variant = "chip",
-  testId,
-}: Props) {
-  return variant === "card" ? (
-    <OptionCard
-      title={label}
-      selected={selected}
-      onSelect={onToggle}
-      testId={testId}
-      className="justify-center"
-    />
+export function ChoiceChip({ label, selected, onToggle, variant = 'chip', testId }: Props) {
+  return variant === 'card' ? (
+    <OptionCard title={label} selected={selected} onSelect={onToggle} testId={testId} className="justify-center" />
   ) : (
-    <Chip
-      label={label}
-      selected={selected}
-      onToggle={onToggle}
-      testId={testId}
-    />
+    <Chip label={label} selected={selected} onToggle={onToggle} testId={testId} />
   );
 }
