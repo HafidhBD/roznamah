@@ -54,8 +54,8 @@ describe('download email', () => {
   });
 
   it('control characters never reach the subject', () => {
-    expect(downloadEmail('ar', 'https://x/download/t', 'Org\r\nBcc: x@evil.test').subject).toBe(
-      'تقويم OrgBcc: x@evil.test جاهز للتحميل',
+    expect(downloadEmail('ar', 'https://x/download/t', 'Org\r\nBcc: x').subject).toBe(
+      'تقويم OrgBcc: x جاهز للتحميل',
     );
   });
 

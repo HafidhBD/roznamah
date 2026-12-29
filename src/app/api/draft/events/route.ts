@@ -11,6 +11,9 @@ const isoDate = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s));
 
+/** More than any real year holds; keeps one calendar from growing without end. */
+const MAX_OCCASIONS = 500;
+
 /** Occasion changes are calendar edits (a download request after one must not reuse an older file). */
 const touch = (calendarId: string) =>
   db.update(calendars).set({ updatedAt: new Date() }).where(eq(calendars.id, calendarId));
@@ -44,6 +47,11 @@ export async function POST(req: Request) {
   }
   const draft = (await draftFromRequest(req, true))!;
   const body = parsed.data;
+
+  const adding = 'eventIds' in body ? body.eventIds.length : 1;
+  if ((await db.$count(calendarEvents, eq(calendarEvents.calendarId, draft.calendar.id))) + adding > MAX_OCCASIONS) {
+    return NextResponse.json({ error: 'too_many' }, { status: 400 });
+  }
 
   if ('eventIds' in body) {
     const ids = [...new Set(body.eventIds)];

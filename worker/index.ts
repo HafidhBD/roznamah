@@ -18,6 +18,7 @@ async function main() {
   const { launchBrowser } = await import('@/lib/render/pdf');
   const { processDownload } = await import('@/lib/render/job');
   const { sql } = await import('@/db/client');
+  const { applyRetention } = await import('@/lib/retention');
   const { logConfigProblems } = await import('@/lib/config-check');
   logConfigProblems('worker');
 
@@ -58,10 +59,22 @@ async function main() {
   };
   await beat();
 
+  // The deletions /privacy promises: once at start, then four times a day.
+  const retention = () =>
+    applyRetention().then(
+      (r) => {
+        if (r.files || r.drafts) console.info(`[worker] retention: ${r.files} file sets, ${r.drafts} drafts deleted`);
+      },
+      (err) => console.error('[worker] retention failed', err),
+    );
+  void retention();
+  const retentionTimer = setInterval(() => void retention(), 6 * 60 * 60 * 1000);
+
   const shutdown = async (signal: string) => {
     if (stopping) return;
     stopping = true;
     clearTimeout(heartbeat);
+    clearInterval(retentionTimer);
     console.info(`[worker] ${signal}: stopping`);
     await boss.stop({ graceful: true, timeout: 30_000 }).catch((e) => console.error(e));
     await browser.close().catch(() => {});

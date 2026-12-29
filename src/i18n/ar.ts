@@ -218,7 +218,7 @@ export const ar = {
   'admin.signin.sent': 'إن كان بريدك مصرحًا له فقد أرسلنا إليه رابط الدخول. افحص بريدك.',
   'admin.signin.error': 'تعذر تسجيل الدخول. حاول مرة أخرى.',
   'admin.email.subject': 'رابط الدخول إلى إدارة رَزنامة',
-  'admin.email.body': 'اضغط على الزر أدناه لتسجيل الدخول. الرابط صالح لمرة واحدة.',
+  'admin.email.body': 'اضغط على الزر أدناه لتسجيل الدخول. الرابط صالح لمرة واحدة ولمدة 30 دقيقة. إن لم تطلبه فتجاهل هذه الرسالة.',
   'admin.email.cta': 'تسجيل الدخول',
   'admin.overview.title': 'نظرة عامة',
   'admin.overview.events': 'إجمالي المناسبات',
@@ -405,6 +405,7 @@ export const ar = {
   'privacy.delete.title': 'حذف بياناتك',
   'privacy.delete.body': 'لطلب حذف بياناتك راسلنا على',
   'privacy.delete.unset': '[عنوان البريد لم يُضبط بعد]',
+  'email.download.yourOrg': 'مؤسستك',
   'email.download.subject': 'تقويم {orgName} جاهز للتحميل',
   'email.download.heading': 'تقويم {orgName} جاهز',
   'email.download.body':

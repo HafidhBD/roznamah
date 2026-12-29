@@ -188,9 +188,23 @@ ${fallback}
 </html>`;
 }
 
+/** Anything a mail client would turn into a link: a URL, an email address, a domain. */
+const LINKISH = /\/\/|\\|@|www\.|\.\p{L}{2,}/iu;
+const MAX_NAME_IN_MAIL = 80;
+
+/**
+ * The organisation's name as the download email may show it. The form is public and the email leaves from the
+ * company's own mailbox, so a name that carries a link or is as long as a message is replaced: the form cannot be
+ * used to send strangers a link of someone's own under Waves' name.
+ */
+export function nameForEmail(lang: Lang, raw: string): string {
+  const name = stripControl(raw).replace(/\s+/g, ' ').trim();
+  return !name || name.length > MAX_NAME_IN_MAIL || LINKISH.test(name) ? t(lang, 'email.download.yourOrg') : name;
+}
+
 /** The download email: heading with the organisation, one button to the download page, validity note. */
 export function downloadEmail(lang: Lang, link: string, rawOrgName: string) {
-  const orgName = stripControl(rawOrgName).trim();
+  const orgName = nameForEmail(lang, rawOrgName);
   const subject = fill(t(lang, 'email.download.subject'), { orgName });
   const heading = fill(t(lang, 'email.download.heading'), { orgName });
   const body = t(lang, 'email.download.body');

@@ -236,11 +236,11 @@ describe('sendEmail through the Graph driver', () => {
   it('download email: escaped HTML and a control-free subject go to Graph, not the outbox', async () => {
     expect(memoryTransport()).toBe(false);
     expect(outboxExposed()).toBe(true); // NODE_ENV=test
-    await sendDownloadEmail('a@b.sa', 'ar', 'https://roznamah.test/download/abc', 'شركة <ويفز>\r\nBcc: x@evil.test');
+    await sendDownloadEmail('a@b.sa', 'ar', 'https://roznamah.test/download/abc', 'شركة <ويفز>\r\nBcc: x');
     expect(outbox).toHaveLength(0);
     const { mailbox, body } = fake!.sent[0]!;
     expect(mailbox).toBe(SENDER);
-    const expected = downloadEmail('ar', 'https://roznamah.test/download/abc', 'شركة <ويفز>\r\nBcc: x@evil.test');
+    const expected = downloadEmail('ar', 'https://roznamah.test/download/abc', 'شركة <ويفز>\r\nBcc: x');
     expect(body.message.subject).toBe(expected.subject);
     expect(body.message.subject).not.toMatch(/[\r\n]/);
     expect(body.message.body).toEqual({ contentType: 'HTML', content: expected.html });
