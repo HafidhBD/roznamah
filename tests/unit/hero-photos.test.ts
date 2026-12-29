@@ -28,6 +28,19 @@ describe('hero photo rotation', () => {
     expect(new Set(run(40).map((s) => s.photo.src)).size).toBe(12);
   });
 
+  it('marks the portraits of the Crown Prince (07) and the King (11) as royal', () => {
+    expect(HERO_PHOTOS.filter((p) => p.big).map((p) => p.src)).toEqual([
+      '/hero/photos/07.webp',
+      '/hero/photos/11.webp',
+    ]);
+  });
+
+  it('opens with the royal portraits in the two big columns', () => {
+    const opening = HERO_PHOTOS.slice(0, 4).map((p) => p.src);
+    expect(opening[0]).toBe('/hero/photos/07.webp');
+    expect(opening[3]).toBe('/hero/photos/11.webp');
+  });
+
   it('keeps the royal portraits to the two big columns', () => {
     const royal = run(200).filter((s) => s.photo.big);
     expect(royal.length).toBeGreaterThan(4);
