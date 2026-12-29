@@ -17,21 +17,42 @@ test.afterAll(async () => {
   await sql.end();
 });
 
-const LOGO = path.join(__dirname, '../fixtures/logo.png');
-
-test('fresh visitor sees a real calendar preview', async ({ browser }) => {
-  const ctx = await browser.newContext();
+test('fresh visitor sees the 2027 hero without starting a draft', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const res = await page.goto('/');
   expect(res?.headers()['set-cookie'] ?? '').not.toMatch(/rz_draft=/);
-  const hero = page.getByTestId('hero-preview');
+  const hero = page.getByTestId('hero');
   await expect(hero).toBeVisible();
-  await expect(hero.locator('[data-page="cover"]')).toHaveCount(1);
-  await expect(hero.locator('[data-page="month"]')).toHaveCount(1);
-  // National occasions fill the month even without a draft (the first month that has one).
-  await expect(hero.locator('[data-page="month"]')).toContainText(/يوم التأسيس|يوم العلم|اليوم الوطني|يوم المعلم/);
+  await expect(page.getByTestId('hero-logo')).toBeVisible();
+  await expect(page.getByTestId('hero-year')).toBeVisible();
+  await expect(page.getByTestId('hero-photo')).toHaveCount(4);
+  // Every hero image loads (a missing file would show as a 0-width image).
+  const broken = await hero.locator('img').evaluateAll((imgs) =>
+    imgs.filter((i) => !(i as HTMLImageElement).complete || (i as HTMLImageElement).naturalWidth === 0).length,
+  );
+  expect(broken).toBe(0);
   expect((await ctx.cookies()).some((c) => c.name === 'rz_draft')).toBe(false);
   await ctx.close();
+});
+
+test('the hero photos take turns, and stay still for reduced motion', async ({ browser }) => {
+  const photos = (page: import('@playwright/test').Page) =>
+    page.locator('[data-testid=hero-photo] img[data-src]').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).dataset.src).join());
+  const moving = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await moving.newPage();
+  await page.goto('/');
+  const first = await photos(page);
+  await expect.poll(() => photos(page), { timeout: 12_000 }).not.toBe(first);
+  await moving.close();
+
+  const still = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const calm = await still.newPage();
+  await calm.goto('/');
+  const before = await photos(calm);
+  await calm.waitForTimeout(7_000);
+  expect(await photos(calm)).toBe(before);
+  await still.close();
 });
 
 test('hero CTA scrolls to the plan builder', async ({ page }) => {
@@ -45,21 +66,6 @@ test('home makes no claims about unbuilt formats', async ({ page }) => {
   const text = await page.locator('body').innerText();
   expect(text).not.toMatch(/ICS|Excel|PNG|إكسل/);
   await expect(page.getByTestId('how-it-works')).toContainText('A4');
-});
-
-test('uploaded logo appears in the hero', async ({ page }) => {
-  await page.goto('/studio');
-  await page.getByTestId('logo-input').setInputFiles(LOGO);
-  await expect(page.getByTestId('preview').locator('[data-page="cover"] img[data-logo]')).toBeVisible();
-  await remember(page.context());
-  expect((await page.request.patch('/api/draft', { data: { design: { primary: '#0a7a5c' } } })).ok()).toBeTruthy();
-  await page.goto('/');
-  const cover = page.getByTestId('hero-preview').locator('[data-page="cover"]');
-  await expect(cover.locator('img[data-logo]')).toBeVisible();
-  // The visitor's own colour, not the Waves palette of a first visit.
-  expect(await cover.evaluate((el) => getComputedStyle(el).getPropertyValue('--p').trim().toLowerCase())).toBe(
-    '#0a7a5c',
-  );
 });
 
 test('recommendation cards show kind, no emoji', async ({ page }) => {
@@ -87,48 +93,34 @@ test('keyboard focus is visible on chips', async ({ page }) => {
   expect(await chip.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
 });
 
-test('a first visit previews the calendar in the Waves palette', async ({ browser }) => {
-  const ctx = await browser.newContext();
-  const page = await ctx.newPage();
-  await page.goto('/');
-  const primary = await page
-    .getByTestId('hero-preview')
-    .locator('[data-page="cover"]')
-    .evaluate((el) => getComputedStyle(el).getPropertyValue('--p').trim().toLowerCase());
-  expect(primary).toBe('#662d91');
-  await ctx.close();
-});
-
 test('the plan bar stays hidden until the plan holds an occasion', async ({ browser }) => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page.getByTestId('hero-preview')).toBeVisible();
+  await expect(page.getByTestId('hero')).toBeVisible();
   await expect(page.getByTestId('plan-bar')).toHaveCount(0);
   await ctx.close();
 });
 
-test('the hero speaks as a gift from Waves, in both languages', async ({ browser }) => {
+test('the hero names the year and its two ways in, in both languages', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page.getByTestId('hero-eyebrow')).toHaveText('إهداء من ويفز');
   await expect(page.locator('main h1').first()).toHaveText('عامك بتوقيعك');
-  await expect(page.getByTestId('hero-lead')).toHaveText('على الغلاف اسمك، وبين الصفحات ألوانك ومناسباتك.');
-  await expect(page.getByTestId('hero-body')).toHaveText(
-    'حدّد مجال أعمالك، لنقترح عليك أبرز المناسبات والأيام العالمية التي تهمّك.',
-  );
   await expect(page.getByTestId('hero-cta')).toHaveText('خطّط تقويمك');
+  await expect(page.getByTestId('hero-open')).toHaveText('افتح تقويمك');
+  await expect(page.getByTestId('hero-open')).toHaveAttribute('href', '/calendar');
   await page.getByTestId('lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByTestId('hero-eyebrow')).toHaveText('A gift from Waves');
   await expect(page.locator('main h1').first()).toHaveText('Your year, signed by you');
+  await expect(page.getByTestId('hero-cta')).toHaveText('Plan your calendar');
+  await expect(page.getByTestId('hero-open')).toHaveText('Open your calendar');
   await ctx.close();
 });
 
 test('the gift greeting waits for the finished calendar, not the home page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('hero-preview')).toBeVisible();
+  await expect(page.getByTestId('hero')).toBeVisible();
   await expect(page.locator('body')).not.toContainText('الحي يحيّيك');
   await expect(page.locator('body')).not.toContainText('وعند الانتهاء');
 });

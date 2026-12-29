@@ -73,6 +73,9 @@ export const en: Messages = {
   'plan.hero.body':
     'Tell us your line of business, and we will suggest the key occasions and international days that matter to you.',
   'plan.hero.cta': 'Plan your calendar',
+  'plan.hero.open': 'Open your calendar',
+  'plan.hero.logoAlt': 'Al-Hay Yuhayik',
+  'plan.hero.yearAlt': '2027',
   'plan.hero.previewCaption': 'Preview of your calendar as it will print',
   'home.how.title': 'How it works',
   'home.how.1.title': 'Choose',
