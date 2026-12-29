@@ -9,7 +9,7 @@ import { cx, focusRing } from '@/components/ui';
  * column: big and small columns share one aspect ratio. Add a file to public/hero/photos and list it here
  * to put it in the rotation; the first four open in the four columns.
  */
-export const HERO_PHOTOS = ['/hero/photos/01.webp', '/hero/photos/02.webp', '/hero/photos/03.webp', '/hero/photos/04.webp'];
+export const HERO_PHOTOS = Array.from({ length: 12 }, (_, i) => `/hero/photos/${String(i + 1).padStart(2, '0')}.webp`);
 
 /** The four columns, placed on the 2000×789 artboard of the reference design (lengths in cqw of the stage). */
 const SLOTS = [
