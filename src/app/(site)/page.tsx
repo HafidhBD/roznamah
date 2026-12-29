@@ -6,6 +6,7 @@ import { draftKey, getDraft, listEventViews } from '@/lib/draft';
 import { HeroStage } from '@/components/home/HeroStage';
 import { ClosingBand } from '@/components/home/ClosingBand';
 import { getLang, t, type Lang } from '@/i18n';
+import { DEFAULT_START_MONTH, startMonths } from '@/lib/edition';
 import type { Selections } from '@/lib/recommend';
 
 export const dynamic = 'force-dynamic';
@@ -17,23 +18,13 @@ const emptySelections: Selections = {
   uses: [],
 };
 
-/** The next 12 months from today, plus January of next year (the default) if it is not among them. */
 function monthOptions(lang: Lang, current: string): MonthOption[] {
-  const now = new Date();
   const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
     timeZone: 'UTC',
     month: 'long',
     year: 'numeric',
   });
-  const values: string[] = [];
-  for (let i = 0; i < 12; i++) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
-    values.push(d.toISOString().slice(0, 10));
-  }
-  const janNext = `${now.getUTCFullYear() + 1}-01-01`;
-  for (const v of [janNext, current]) if (!values.includes(v)) values.push(v);
-  values.sort();
-  return values.map((value) => ({
+  return startMonths(new Date(), current).map((value) => ({
     value,
     label: fmt.format(new Date(`${value}T12:00:00Z`)),
   }));
@@ -54,8 +45,7 @@ export default async function Page() {
     });
   }
 
-  const defaultMonth = `${new Date().getUTCFullYear() + 1}-01-01`;
-  const startMonth = draft?.startMonth ?? defaultMonth;
+  const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
   const views = draft ? await listEventViews(draft, lang) : [];
 
   return (

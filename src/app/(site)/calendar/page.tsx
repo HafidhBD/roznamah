@@ -1,3 +1,4 @@
+import { DEFAULT_START_MONTH } from '@/lib/edition';
 import type { Metadata } from 'next';
 import { CalendarApp } from '@/components/calendar/CalendarApp';
 import { draftKey, getDraft, listEventViews } from '@/lib/draft';
@@ -22,7 +23,7 @@ export default async function Page() {
   const lang = await getLang();
   const draft = await getDraft();
   const now = new Date();
-  const startMonth = draft?.startMonth ?? `${now.getUTCFullYear() + 1}-01-01`;
+  const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
   const design = draft?.design ?? defaultDesign;
   const events = draft ? await listEventViews(draft, lang) : [];
 

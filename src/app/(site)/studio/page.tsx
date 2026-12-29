@@ -1,3 +1,4 @@
+import { DEFAULT_START_MONTH } from '@/lib/edition';
 import type { Metadata } from 'next';
 import { and, asc, eq } from 'drizzle-orm';
 import { StudioPanel } from '@/components/studio/StudioPanel';
@@ -31,7 +32,7 @@ export default async function Page() {
   ]);
   // No draft yet: preview what the first save will create (calendar in the visitor's UI language).
   const design = { ...newDraftDesign(lang), ...draft?.design };
-  const startMonth = draft?.startMonth ?? `${new Date().getUTCFullYear() + 1}-01-01`;
+  const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
   const events = draft ? await listEventViews(draft, lang) : [];
   const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
   const sectors = sectorTerms.map((s) => ({

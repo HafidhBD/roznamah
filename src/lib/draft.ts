@@ -12,6 +12,7 @@ import {
   type CalendarRow,
 } from '@/db/schema';
 import { defaultDesign, designSchema } from '@/lib/design';
+import { DEFAULT_START_MONTH } from '@/lib/edition';
 import { resolveOccurrences, spanEnd, type Occurrence } from '@/lib/dates/occurrences';
 import type { Selections } from '@/lib/recommend';
 
@@ -30,11 +31,6 @@ export const draftCookieOptions = () => ({
 export type ResolvedDraft = { calendar: CalendarRow; token: string; created: boolean };
 
 const defaultSelections = (): Selections => ({ sector: null, fields: [], audiences: [], uses: [] });
-
-/** January 1 of next year (UTC). */
-function defaultStartMonth(now = new Date()): string {
-  return `${now.getUTCFullYear() + 1}-01-01`;
-}
 
 /** Design of a brand-new draft: the defaults, in the visitor's UI language ('en' only when chosen). */
 export const newDraftDesign = (lang?: string) => ({ ...defaultDesign, language: lang === 'en' ? ('en' as const) : ('ar' as const) });
@@ -57,7 +53,7 @@ export async function resolveDraft(
     .insert(calendars)
     .values({
       draftToken: fresh,
-      startMonth: defaultStartMonth(),
+      startMonth: DEFAULT_START_MONTH,
       selections: defaultSelections(),
       // A new draft's calendar language follows the visitor's UI language (existing drafts are untouched).
       design: newDraftDesign(opts.lang),
