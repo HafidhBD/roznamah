@@ -41,14 +41,16 @@
 /*
  * The public site's world: «The Poster». Only the site layout's <body> carries .rz-poster, so the admin
  * (its own root layout, same :root tokens) never sees these values. Waves Purple drenches whole bands;
- * working surfaces are white with hard ink-tinted rules; Alexandria sets the display and the labels.
+ * working surfaces are white with hard ink-tinted rules; Thmanyah Sans sets the text, display and labels.
  */
 .rz-poster {
   --line: #e6e1ec;
   --line-strong: #cbc2d7;
   --bg-subtle: #f6f3f9;
-  --font-heading: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  --font-label-face: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  /* Thmanyah Sans for everything on the public site (loaded by next/font as --font-thmanyah). */
+  --font-ui: var(--font-thmanyah), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-ui);
+  --font-label-face: var(--font-ui);
   --r-ctl: 6px;
   --r-card: 6px;
   --r-tag: 3px;

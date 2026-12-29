@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
-import '@fontsource/ibm-plex-sans-arabic/400.css';
-import '@fontsource/ibm-plex-sans-arabic/600.css';
-import '@fontsource/ibm-plex-sans-arabic/500.css';
-import '@fontsource/alexandria/500.css';
-import '@fontsource/alexandria/600.css';
-import '@fontsource/alexandria/800.css';
-import '@fontsource/alexandria/900.css';
 import '../globals.css';
+import { thmanyah } from '../fonts/thmanyah';
 import { getLang, t, type MessageKey } from '@/i18n';
 import { MobileNav } from '@/components/site/MobileNav';
 import type { NavItem } from '@/components/site/nav';
@@ -42,7 +36,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={lang} dir={dir} data-scroll-behavior="smooth">
-      <body className="rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <body
+        className={`${thmanyah.variable} rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}
+      >
         <SiteHeader lang={lang} items={items} />
         <main className="flex-1">{children}</main>
         <SiteFooter lang={lang} />
