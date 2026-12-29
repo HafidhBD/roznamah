@@ -20,16 +20,25 @@ test('plan builder: recommend, add, persist, isolate', async ({ page, browser, b
   await page.getByTestId('chip-awareness').click();
   // let the debounced draft save land before reloading later
   const saved = page.waitForResponse((r) => r.url().includes('/api/draft') && r.request().method() === 'PATCH');
+  const recsResponse = page.waitForResponse((r) => r.url().endsWith('/api/recommendations') && r.ok());
   await page.getByTestId('recommend-btn').click();
+  const { items } = (await (await recsResponse).json()) as { items: { band: string }[] };
 
+  // Every suggestion shows at once, month by month: no paging.
   const cards = page.getByTestId('rec-card');
   await expect(cards.first()).toBeVisible();
-  // national/religious occasions rank first; a health-matched card follows within the first page
+  expect(items.length).toBeGreaterThan(12);
+  await expect(cards).toHaveCount(items.length);
+  await expect(page.getByTestId('show-more')).toHaveCount(0);
   await expect(page.getByTestId('rec-reasons').filter({ hasText: 'الصحة' }).first()).toBeVisible();
-  await expect(cards).toHaveCount(12);
   await expect(page.getByTestId('rec-card').filter({ hasText: 'اليوم الوطني' }).first()).toBeVisible();
-  await page.getByTestId('show-more').click();
-  await expect(cards).toHaveCount(24);
+  await expect(page.getByTestId('rec-month-jump').first()).toBeVisible();
+
+  // The fit filter narrows the list and the full list comes back.
+  await page.getByTestId('rec-filter-high').click();
+  await expect(cards).toHaveCount(items.filter((i) => i.band === 'high').length);
+  await page.getByTestId('rec-filter-all').click();
+  await expect(cards).toHaveCount(items.length);
 
   await cards.nth(0).getByTestId('rec-toggle').click();
   await cards.nth(1).getByTestId('rec-toggle').click();

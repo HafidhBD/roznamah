@@ -6,7 +6,7 @@
 export type HeroPhoto = { src: string; big?: true };
 
 const photo = (n: number, big?: true): HeroPhoto => ({
-  src: `/hero/photos/${String(n).padStart(2, "0")}.webp`,
+  src: `/hero/photos/${String(n).padStart(2, '0')}.webp`,
   ...(big && { big }),
 });
 
@@ -30,11 +30,7 @@ export const HERO_PHOTOS: HeroPhoto[] = [
  * only in a big column). It leaves the queue and the column's outgoing photo joins its end, so every photo
  * comes round in turn and none shows twice at once. Null when no waiting photo fits the column.
  */
-export function takeNext(
-  queue: HeroPhoto[],
-  outgoing: HeroPhoto,
-  bigColumn: boolean,
-): HeroPhoto | null {
+export function takeNext(queue: HeroPhoto[], outgoing: HeroPhoto, bigColumn: boolean): HeroPhoto | null {
   const i = queue.findIndex((p) => bigColumn || !p.big);
   if (i < 0) return null;
   const [next] = queue.splice(i, 1);

@@ -8,7 +8,7 @@ import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
 import { ChoiceChip } from './ChoiceChip';
 import { DraftFailureAlert } from './DraftFailureAlert';
-import { RecommendationCard } from './RecommendationCard';
+import { RecommendationList } from './RecommendationList';
 import { useDraftEvents } from './useDraftEvents';
 
 export type TaxonomyOption = { key: string; label: string };
@@ -27,7 +27,6 @@ type Props = {
 };
 
 const SAVE_DELAY_MS = 500;
-const PAGE_SIZE = 12;
 const toggleIn = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
 export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
@@ -36,7 +35,6 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   const [recs, setRecs] = useState<Recommendation[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [visible, setVisible] = useState(PAGE_SIZE);
   const draft = useDraftEvents(initial.events);
 
   const latest = useRef({ sel, startMonth });
@@ -92,7 +90,6 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
       });
       if (!res.ok) throw new Error(String(res.status));
       setRecs((await res.json()).items);
-      setVisible(PAGE_SIZE);
     } catch {
       setFailed(true);
     } finally {
@@ -256,27 +253,13 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
           {recs.length === 0 ? (
             <p className="border-t-2 border-ink py-8 text-muted">{t(lang, 'plan.results.empty')}</p>
           ) : (
-            <ol className="border-t-2 border-ink">
-              {recs.slice(0, visible).map((r, i) => (
-                <li key={r.eventId}>
-                  <RecommendationCard
-                    rec={r}
-                    rank={i + 1}
-                    lang={lang}
-                    added={draft.has(r.eventId)}
-                    busy={draft.isBusy(r.eventId)}
-                    onToggle={() => (draft.has(r.eventId) ? draft.remove(r.eventId) : draft.add([r.eventId]))}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
-          {recs.length > visible && (
-            <div className="mt-8 flex justify-center">
-              <Button variant="secondary" data-testid="show-more" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-                {t(lang, 'plan.showMore')}
-              </Button>
-            </div>
+            <RecommendationList
+              recs={recs}
+              lang={lang}
+              has={draft.has}
+              isBusy={draft.isBusy}
+              onToggle={(id) => (draft.has(id) ? draft.remove(id) : draft.add([id]))}
+            />
           )}
         </section>
       )}
