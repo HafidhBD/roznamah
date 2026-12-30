@@ -186,7 +186,7 @@ export function RecommendationList({ recs, lang, has, isBusy, onAdd, onRemove }:
           >
             <h3
               id={`rec-month-title-${key}`}
-              className="flex items-baseline gap-3 border-b border-line pt-8 pb-3 font-display text-xl font-extrabold text-ink md:text-2xl"
+              className="flex items-baseline gap-3 border-b border-line pt-8 pb-3 font-display text-xl font-bold text-ink md:text-2xl"
             >
               {monthLabel(key, lang, 'long')}
               <span className="tabular font-label text-sm font-medium text-muted">{list.length}</span>

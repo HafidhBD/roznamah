@@ -70,7 +70,7 @@ export function JourneyCount({ lang, count, testId }: { lang: Lang; count: numbe
       {figure && (
         <span
           data-testid={testId === 'plan-bar' ? 'plan-count' : undefined}
-          className="tabular font-display text-[26px] leading-none font-extrabold text-white"
+          className="tabular font-display text-[26px] leading-none font-bold text-white"
         >
           {figure}
         </span>

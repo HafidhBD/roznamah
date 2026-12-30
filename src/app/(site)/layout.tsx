@@ -43,8 +43,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <html lang={lang} dir={dir} data-scroll-behavior="smooth">
       <head>
         <ContentPolicy />
-        {/* The two weights the first screen is set in; the others load when a page uses them. */}
-        {['Regular', 'Medium'].map((w) => (
+        {/* The weights the first screen is set in, the site's name included; the others load when a page uses them. */}
+        {['Regular', 'Medium', 'Bold'].map((w) => (
           <link
             key={w}
             rel="preload"

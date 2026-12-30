@@ -26,7 +26,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
         <section key={key} data-testid="list-month" aria-labelledby={`lm-${key}`}>
           <h3
             id={`lm-${key}`}
-            className="mb-0 flex items-baseline gap-3 border-b-2 border-ink pb-3 font-display text-[28px] leading-tight font-black text-ink md:text-[36px]"
+            className="mb-0 flex items-baseline gap-3 border-b-2 border-ink pb-3 font-display text-[28px] leading-tight font-light text-ink md:text-[36px]"
           >
             <span>{monthLabel(lang, Number(key.slice(0, 4)), Number(key.slice(5)) - 1)}</span>
             <span className="tabular font-label text-sm font-semibold text-brand">{rows.length}</span>
@@ -46,7 +46,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                     className={cx('-m-1 flex min-w-0 flex-1 items-center gap-4 rounded-tag p-1 text-start', focusRing)}
                   >
                     <span className="tabular w-14 shrink-0 text-center">
-                      <span className="block font-display text-[36px] leading-none font-black text-brand">
+                      <span className="block font-display text-[36px] leading-none font-bold text-brand">
                         {Number(it.occ.start.slice(8))}
                       </span>
                     </span>
@@ -57,7 +57,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                           className="size-2 shrink-0 rounded-[1px]"
                           style={{ background: it.event.color }}
                         />
-                        <span className="min-w-0 font-display text-base font-extrabold break-words text-ink">
+                        <span className="min-w-0 font-display text-base font-bold break-words text-ink">
                           {it.event.title}
                         </span>
                       </span>

@@ -60,7 +60,7 @@ export const RecommendationCard = memo(function RecommendationCard({ rec, lang, 
     >
       {first && (
         <div className="flex flex-col items-center self-start leading-none sm:self-center">
-          <span className="tabular font-display text-[28px] font-black text-brand md:text-[32px]">
+          <span className="tabular font-display text-[28px] font-bold text-brand md:text-[32px]">
             {Number(first.start.slice(8, 10))}
           </span>
           <span className="mt-1 font-label text-[11px] font-semibold text-muted">
@@ -70,7 +70,7 @@ export const RecommendationCard = memo(function RecommendationCard({ rec, lang, 
       )}
 
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h4 className="font-display text-base leading-snug font-extrabold text-ink md:text-lg">{title}</h4>
+        <h4 className="font-display text-base leading-snug font-bold text-ink md:text-lg">{title}</h4>
         <ul data-testid="rec-reasons" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
           <li className="flex items-center gap-1.5 font-label font-semibold text-ink">
             <span

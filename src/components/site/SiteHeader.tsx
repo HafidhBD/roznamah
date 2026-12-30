@@ -30,18 +30,19 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <Container className="flex h-16 items-stretch justify-between gap-4">
         <div className="flex items-stretch gap-5 lg:gap-8">
-          <div className="flex items-baseline self-center">
-            <Link
-              href="/"
-              data-testid="brand"
-              className={cx(
-                'rounded-tag font-display text-lg leading-none font-bold whitespace-nowrap text-brand lg:text-2xl',
-                focusRing,
-              )}
-            >
+          {/* The Waves mark, a hairline, then the calendar's name: one link home. */}
+          <Link
+            href="/"
+            data-testid="brand"
+            className={cx('flex items-center gap-2.5 self-center rounded-tag sm:gap-3.5', focusRing)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- small, sized by CSS; the name beside it says Waves */}
+            <img src="/brand/waves-small.png" alt="" width={400} height={147} className="h-[23px] w-auto shrink-0 sm:h-7 xl:h-[30px]" />
+            <span className="h-6 w-px shrink-0 bg-line-strong max-[350px]:hidden sm:h-7 md:max-lg:hidden" aria-hidden />
+            <span className="font-display text-[17px] leading-none font-bold whitespace-nowrap text-brand max-[350px]:sr-only max-[389px]:text-[15px] sm:text-lg md:max-lg:sr-only xl:rtl:text-[22px]">
               {t(lang, 'brand.name')}
-            </Link>
-          </div>
+            </span>
+          </Link>
           <HeaderSteps items={items} label={t(lang, 'nav.steps')} />
         </div>
         <div className="flex items-center gap-2">

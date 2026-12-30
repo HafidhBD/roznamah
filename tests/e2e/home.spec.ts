@@ -82,12 +82,12 @@ test('recommendation cards show kind, no emoji', async ({ page }) => {
   expect(await card.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test('keyboard focus is visible on the options of a card opened from the keyboard', async ({ page }) => {
+test('keyboard focus is visible on the options of a question opened from the keyboard', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('chip-health')).toBeHidden();
   await page.getByTestId('step-field').focus();
   await page.keyboard.press('Enter');
-  // The opened card's title takes the focus the closed card's button had.
+  // The opened question's title takes the focus its button had.
   await expect(page.locator('#answer-field-title')).toBeFocused();
   const chip = page.getByTestId('chip-health');
   for (let i = 0; i < 80; i++) {
@@ -99,38 +99,74 @@ test('keyboard focus is visible on the options of a card opened from the keyboar
 });
 
 for (const width of [390, 1440]) {
-  test(`four answers at ${width}px: one card open, a sector leads to the next, answers show when closed`, async ({
+  test(`four questions at ${width}px: one open, a sector leads to the next, answers show when closed`, async ({
     browser,
   }) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 1 من 4');
-    await expect(page.locator('.rz-answer[data-open]')).toHaveCount(1);
+    const open = page.locator('.rz-question[data-open]');
+    await expect(open).toHaveCount(1);
+    await expect(open).toHaveAttribute('data-testid', 'answer-sector');
     await expect(page.getByTestId('results-waiting')).toBeVisible();
 
     await page.getByTestId('sector-government').click();
-    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 2 من 4');
+    await expect(open).toHaveAttribute('data-testid', 'answer-field');
     await expect(page.getByTestId('step-sector')).toContainText('حكومي');
+    await expect(page.getByTestId('step-sector')).toContainText('تغيير');
 
     await page.getByTestId('chip-health').click();
     await page.getByTestId('chip-education').click();
-    await expect(page.getByTestId('answer-field')).toContainText('اخترت مجالين');
-    await page.getByTestId('next-field').click();
-    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 3 من 4');
-    await expect(page.getByTestId('step-field')).toContainText('الصحة +1');
+    await page.getByTestId('step-audience').click();
+    await expect(open).toHaveAttribute('data-testid', 'answer-audience');
+    await expect(page.getByTestId('step-field')).toContainText('الصحة، التعليم');
     await expect(page.getByTestId('chip-health')).toBeHidden();
 
     // Going back to change the sector stays on it: the next question is already answered.
     await page.getByTestId('step-sector').click();
     await page.getByTestId('sector-private').click();
     await page.waitForTimeout(700);
-    await expect(page.getByTestId('plan-question')).toHaveText('السؤال 1 من 4');
+    await expect(open).toHaveAttribute('data-testid', 'answer-sector');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await remember(ctx);
     await ctx.close();
   });
 }
+
+test('the live calendar follows the answers, and its count is what gets suggested', async ({ page }) => {
+  await page.goto('/');
+  const live = page.getByTestId('live-calendar');
+  const count = page.getByTestId('live-count');
+  // Before any answer it holds the national and religious occasions every calendar has.
+  await expect(count).toContainText('وطنية ودينية');
+  const before = Number(await count.getAttribute('data-count'));
+  expect(before).toBeGreaterThan(0);
+
+  await page.getByTestId('sector-government').click();
+  await page.getByTestId('chip-health').click();
+  await expect(count).toContainText('إجاباتك');
+  const after = Number(await count.getAttribute('data-count'));
+  expect(after).toBeGreaterThan(before);
+
+  await page.getByTestId('live-month-2').click();
+  await expect(page.getByTestId('live-month-2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(live.getByRole('heading')).toContainText('فبراير');
+  await expect(page.getByTestId('live-sheet')).toContainText('يوم التأسيس');
+  await expect(live.locator('.rz-sheet__day[data-on]').filter({ hasText: '22' })).toHaveCount(1);
+
+  await page.getByTestId('recommend-btn').click();
+  await expect(page.getByTestId('rec-card')).toHaveCount(after);
+  await remember(page.context());
+});
+
+test('the header carries the Waves mark beside the calendar name', async ({ page }) => {
+  await page.goto('/');
+  const brand = page.getByTestId('brand');
+  await expect(brand).toHaveText('تقويم ويفز السنوي');
+  await expect
+    .poll(() => brand.locator('img').evaluate((i) => (i as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+});
 
 test('the closing band carries the invitation, the printed calendar and the marks', async ({ page }) => {
   await page.goto('/');
