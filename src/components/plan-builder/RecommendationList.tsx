@@ -109,7 +109,7 @@ export function RecommendationList({ recs, lang, has, isBusy, onAdd, onRemove }:
                 onClick={() => setFilter(f.key)}
                 className={cx(
                   'inline-flex h-9 shrink-0 items-center gap-2 rounded-ctl border px-3 font-label text-sm font-semibold transition-colors duration-150 disabled:opacity-40',
-                  on ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface text-ink hover:border-ink',
+                  on ? 'border-brand bg-brand text-white' : 'border-line-strong bg-surface text-ink hover:border-brand',
                   focusRing,
                 )}
               >

@@ -44,14 +44,22 @@
  * working surfaces are white with hard ink-tinted rules; Thmanyah Sans sets the text, display and labels.
  */
 .rz-poster {
-  --line: #e6e1ec;
-  --line-strong: #cbc2d7;
-  --bg-subtle: #f6f3f9;
+  /* One colour family for everything pressed, chosen or linked: the hero's plum, a step lighter than its ground. */
+  --brand: #5c2d54;
+  --brand-strong: #3b1b34;
+  --brand-soft: #f6eff5;
+  --ink: #21141e;
+  --ink-muted: #665563;
+  --line: #eae2e8;
+  --line-strong: #d2c4cf;
+  --bg-subtle: #f8f4f7;
+  /* Every filled button, on white and on plum alike. */
+  --btn: linear-gradient(180deg, #54294d 0%, #633a5c 55%, #7d5376 100%);
   /* Thmanyah Sans for everything on the public site (its files are declared above). */
   --font-ui: 'Thmanyah Sans', 'Thmanyah Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: var(--font-ui);
   --font-label-face: var(--font-ui);
-  --r-ctl: 6px;
+  --r-ctl: 8px;
   --r-card: 6px;
   --r-tag: 3px;
   --r-panel: 6px;
@@ -59,11 +67,11 @@
   /* The site's one dark ground, taken from the top of the hero: bands, dialog heads, the live calendar. */
   --plum: #3b1b34;
   /* On the plum ground */
-  --on-brand-muted: #dccdea;
-  --on-brand-faint: #b99ad2;
+  --on-brand-muted: #e0cfdd;
+  --on-brand-faint: #b897b2;
   --brand-rule: rgb(255 255 255 / 0.2);
-  --brand-outline: #9466bd;
-  --brand-wash: #efe7f6;
+  --brand-outline: #9a6f92;
+  --brand-wash: #f1e7ee;
 }
 
 /* Thmanyah Sans (ثمانية), the public site's one typeface: text, headings and labels. The files are the foundry's
@@ -681,7 +689,22 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   to { opacity: 1; transform: none; }
 }
 
-/* ───────────── Glass button on plum ───────────── */
+/* ───────────── The filled button ─────────────
+   One look for every filled button on the site: the hero's. `btn-fill` puts it on the shared Button's `primary` and
+   `inverse`, which keep their own colours in the admin. */
+.rz-poster .btn-fill {
+  border: 1px solid rgb(222 184 218 / 0.42);
+  background: var(--btn);
+  color: #fff;
+  transition: border-color 200ms, filter 200ms;
+}
+.rz-poster .btn-fill:hover {
+  border-color: rgb(240 210 236 / 0.75);
+  filter: brightness(1.14);
+}
+.rz-poster .btn-fill:active {
+  filter: brightness(0.94);
+}
 .rz-glass-btn {
   display: inline-flex;
   align-items: center;
@@ -690,7 +713,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   padding-inline: 44px;
   border-radius: 12px;
   border: 1px solid rgb(222 184 218 / 0.42);
-  background: linear-gradient(180deg, #54294d 0%, #633a5c 55%, #7d5376 100%);
+  background: var(--btn);
   color: #fff;
   font-family: var(--font-ui);
   font-size: 20px;
@@ -711,11 +734,11 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   filter: saturate(0.6);
 }
 
-.rz-poster :is(.rz-live, .rz-closing) :focus-visible {
+.rz-poster .rz-closing :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.rz-poster :is(.rz-live, .rz-closing) ::selection {
+.rz-poster .rz-closing ::selection {
   background: #fff;
   color: #3a1932;
 }
@@ -726,7 +749,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 }
 
 /* ───────────── The plan: questions and the calendar they make ─────────────
-   White at the start with the four questions, plum at the end with a wall calendar that follows the answers.
+   White at the start with the four questions, a pale plum at the end with a wall calendar that follows the answers.
    Below 64rem the calendar comes after the questions. */
 .rz-plan {
   position: relative;
@@ -887,30 +910,13 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 }
 .rz-ask__go {
   flex: 1 1 200px;
-  min-height: 56px;
-  padding-inline: 24px;
-  border-radius: 8px;
-  background: var(--brand);
-  color: #fff;
-  font-size: 20px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 150ms;
-}
-.rz-ask__go:hover {
-  background: var(--brand-strong);
-}
-.rz-ask__go:disabled {
-  opacity: 0.7;
-  cursor: progress;
 }
 .rz-ask__note {
   flex-basis: 100%;
   color: var(--danger);
   font-size: 16px;
 }
-.rz-ask :is(button, select):focus-visible {
+.rz-plan :is(button, select):focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
@@ -964,9 +970,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   position: relative;
   overflow: clip;
   isolation: isolate;
-  /* Takes over from the hero's foot, which ends a shade darker. */
-  background: linear-gradient(180deg, #2a1228 0, var(--plum) 200px);
-  color: #fff;
+  background: #f4edf2;
 }
 .rz-live__ribbon {
   position: absolute;
@@ -992,7 +996,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   border-radius: 6px 6px 12px 12px;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 7px 0 -1px #dcd0db, 0 14px 0 -3px #a48fa2, 0 44px 48px -20px rgb(12 2 12 / 0.7);
+  box-shadow: 0 7px 0 -1px #e2d6df, 0 14px 0 -3px #c3b0bf, 0 40px 44px -22px rgb(59 27 52 / 0.45);
 }
 .rz-sheet::before {
   content: '';
@@ -1001,7 +1005,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   top: -18px;
   inset-inline: 2.6%;
   height: 38px;
-  background: url('/plan/ring.svg') repeat-x 0 0 / calc(100% / 22) 100%;
+  background: url('/plan/wire.svg') repeat-x 0 0 / calc(100% / 22) 100%;
 }
 .rz-sheet__leaf {
   display: grid;
@@ -1134,24 +1138,25 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   align-items: center;
   min-height: 60px;
   padding-block: 9px 8px;
-  border-top: 1px solid rgb(255 255 255 / 0.3);
-  color: var(--on-brand-muted);
+  border-top: 1px solid var(--line-strong);
+  color: var(--ink-muted);
   line-height: 1.35;
   cursor: pointer;
 }
 .rz-live__months b {
-  color: #fff;
+  color: var(--ink);
   font-size: 19px;
   font-weight: 400;
 }
 .rz-live__months span {
   font-size: 13px;
 }
-.rz-live__months button:hover {
-  color: #fff;
-}
+.rz-live__months button:hover,
 .rz-live__months button[aria-pressed='true'] {
-  color: #fff;
+  color: var(--brand);
+}
+.rz-live__months button[aria-pressed='true'] b {
+  color: inherit;
 }
 .rz-live__months button[aria-pressed='true'] :is(b, span) {
   font-weight: 700;
@@ -1162,7 +1167,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   top: -2px;
   inset-inline: 0;
   height: 3px;
-  background: #fff;
+  background: var(--brand);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* The leaf falls back into place from the wire. */

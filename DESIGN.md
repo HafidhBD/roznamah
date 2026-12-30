@@ -226,7 +226,7 @@ Arabic is the first reading direction; English is the same build mirrored throug
 ### Primary
 - **Waves Purple** (`brand`, #662d91): the bands, primary buttons, selected chips and segments, the active month in the strip, filled step numerals, rank numerals, fit bars, the current stage, text links.
 - **Deep Waves Purple** (`brand-strong`): primary hover.
-- **Lavender Wash** (`brand-wash`, #efe7f6): a chosen option card, an added suggestion row, the selected calendar day, the studio preview field, inverse-button hover.
+- **Lavender Wash** (`brand-wash`, #f1e7ee on the public site): a chosen option card, an added suggestion row, the selected calendar day, the studio preview field, inverse-button hover.
 - **On-brand whites**: white for headings and numerals on purple; **Lavender White** (`on-brand-muted`, #dccdea, about 6:1 on purple) for secondary text on purple; **Outline Purple** (`brand-outline`) for the hero «12»; **Band Rule** (white 20%) for rules inside bands.
 
 ### Secondary
@@ -242,7 +242,7 @@ Arabic is the first reading direction; English is the same build mirrored throug
 Forest / Mint (confirmed, saved), Amber / Cream (estimated), Brick / Blush (errors). On a purple band the save state uses a lit green, amber or white dot with lavender text instead.
 
 ### Named Rules
-**The One Plum Rule.** Every dark ground on the site is `--plum` (#3b1b34), the hero's own: title bands, dialog heads, the journey bar, the live calendar, the closing band. Waves Purple is for what can be pressed or is chosen. This replaces the purple bands described elsewhere in this file.
+**The One Plum Rule.** The public site has one colour family, taken from the hero. Dark grounds (title bands, dialog heads, the journey bar, the closing band) are `--plum` (#3b1b34). What is chosen, linked or marked is `--brand`, there a step lighter (#5c2d54), with pale washes of the same hue. Every filled button is the hero's button (`--btn`, through `btn-fill` or `rz-glass-btn`), on white and on plum alike; the others are outlined. Waves Purple stays in the logo, the admin and the calendars' default colours. This replaces the purple described elsewhere in this file.
 
 **The Drench Rule.** Colour is applied as a whole band, edge to edge, or as a solid selected state. Never scatter purple tints as decoration across white.
 
@@ -330,12 +330,12 @@ A 44×24 square-cornered track (3px) with an 18px square knob; purple when on.
 The approved footer artwork, rebuilt live (`ClosingBand`, `public/band`): plum with the hero's photographs sunk into it. At the start, the invitation («اختر قطاعك ومجالك») in Thmanyah Light with the glass button; in the middle, the two printed wall calendars; at the end, the Great Place To Work badge over the «الحي يحييك» and Waves marks. Text and button are never part of the picture. Below 64rem the three parts stack. The white colophon stays under it.
 
 ### Glass button (`.rz-glass-btn`)
-For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. It is for the hero and the closing band only.
+For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. The shared Button's filled variants take the same look on the public site.
 
 ### Plan Builder (signature)
-Two halves edge to edge (`Questions`, `LiveCalendar`): white at the start with the four questions, plum at the end with the calendar the answers are making. The questions are one list between 1px rules. One is open under a 2px purple rule: a bold title, a hint, and its options in two columns read downward, each with a line icon (Lucide drawings kept in `icons.tsx`); a chosen one takes the Lavender Wash and a tick. The closed ones show the question small and the answer bold, with «تغيير», or «اختر» while unanswered; the whole row is the button. Choosing a sector opens the next question by itself after 380ms unless the visitor does something else or has already answered it. When a question opens, focus moves to its title.
+Two halves edge to edge (`Questions`, `LiveCalendar`): white at the start with the four questions, a pale plum (#f4edf2) at the end, so the calendar does not run into the dark hero above it, with the calendar the answers are making. The questions are one list between 1px rules. One is open under a 2px purple rule: a bold title, a hint, and its options in two columns read downward, each with a line icon (Lucide drawings kept in `icons.tsx`); a chosen one takes the Lavender Wash and a tick. The closed ones show the question small and the answer bold, with «تغيير», or «اختر» while unanswered; the whole row is the button. Choosing a sector opens the next question by itself after 380ms unless the visitor does something else or has already answered it. When a question opens, focus moves to its title.
 
-The live calendar is a wall calendar's sheet: the wire, the month's own plum-washed photograph (`public/plan/month`), the month with its five best fitting days in purple circles, and their names. Under it, what the answers bring in words and the twelve months with their counts; pressing one turns the leaf (520ms). The year stands at the photograph's head on wide sheets and at its foot on phones and over the two portraits: nothing is written over a face or the flag. It stays on its month while answers change, so the days are seen to light up. Before any answer it shows the national and religious occasions. From 64rem it stays in view while the questions scroll; below, it follows them, and the count is repeated over the button.
+The live calendar is a wall calendar's sheet: the wire, the month's own plum-washed photograph (`public/plan/month`), the month with its five best fitting days in plum circles, and their names. Under it, what the answers bring in words and the twelve months with their counts; pressing one turns the leaf (520ms). The year stands at the photograph's head on wide sheets and at its foot on phones and over the two portraits: nothing is written over a face or the flag. It stays on its month while answers change, so the days are seen to light up. Before any answer it shows the national and religious occasions. From 64rem it stays in view while the questions scroll; below, it follows them, and the count is repeated over the button.
 
 ### Phone hero, and the cost of motion
 On phones the hero is re-set, not shrunk: the two big columns stand whole at the screen's edges, in front of the ribbon; the small ones, dimmed, look out from behind the year. Phones get the changing photographs and a short entrance in `opacity` and `transform` alone. Moving masks, blend modes, blurs and endless loops start at 768px, and every loop stops while the hero is off screen.

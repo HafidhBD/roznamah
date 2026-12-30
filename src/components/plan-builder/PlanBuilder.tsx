@@ -197,7 +197,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
           <button
             type="button"
             data-testid="recommend-btn"
-            className="rz-ask__go"
+            className="rz-glass-btn rz-ask__go"
             disabled={loading}
             aria-busy={loading}
             onClick={() => {
