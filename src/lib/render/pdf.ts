@@ -2,8 +2,10 @@
  * Renders a download's print route to PDF with headless Chromium (Playwright). The worker keeps
  * one browser alive via `launchBrowser()` and passes it in; standalone calls launch their own.
  */
+import { lookup } from 'node:dns/promises';
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
+import { isIP } from 'node:net';
 import { PDFDocument } from 'pdf-lib';
 import { chromium, type Browser, type BrowserContext } from 'playwright';
 import { encodePageFormat, pageSizeMm, type PageFormat } from '@/lib/print-sizes';
@@ -25,10 +27,30 @@ export function renderBaseUrl(): string {
   return (process.env.RENDER_BASE_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
 }
 
-export function printUrl(downloadId: string, format: PageFormat): string {
+type Resolve = (host: string) => Promise<{ address: string }>;
+
+/**
+ * The same origin with an internal http host written as its address. Chromium opens every name under the `app`
+ * top-level domain over https only, and that includes the compose service `app` itself: http://app:3000 never loads.
+ */
+export async function reachableOrigin(
+  base: string,
+  resolve: Resolve = (host) => lookup(host, { family: 4 }),
+): Promise<string> {
+  const url = new URL(base);
+  if (url.protocol !== 'http:' || url.hostname === 'localhost' || isIP(url.hostname)) return base;
+  url.hostname = (await resolve(url.hostname)).address;
+  return url.origin;
+}
+
+/** An error's text without the render secret: Chromium's messages quote the whole print URL. */
+export function safeMessage(err: unknown): string {
+  return (err instanceof Error ? err.message : String(err)).replace(/([?&]key=)[^&\s"]+/g, '$1***');
+}
+
+export function printUrl(downloadId: string, format: PageFormat, base = renderBaseUrl()): string {
   const secret = process.env.RENDER_SECRET;
   if (!secret) throw new Error('RENDER_SECRET is not set');
-  const base = renderBaseUrl();
   const query = new URLSearchParams({ format: encodePageFormat(format), key: secret });
   return `${base}/print/${encodeURIComponent(downloadId)}?${query}`;
 }
@@ -53,7 +75,8 @@ export async function renderPdf(
   try {
     context = await browser.newContext();
     const page = await context.newPage();
-    const res = await page.goto(printUrl(downloadId, format), { waitUntil: 'load', timeout: NAV_TIMEOUT_MS });
+    const base = await reachableOrigin(renderBaseUrl());
+    const res = await page.goto(printUrl(downloadId, format, base), { waitUntil: 'load', timeout: NAV_TIMEOUT_MS });
     if (!res?.ok()) throw new Error(`print route returned ${res?.status() ?? 'no response'}`);
     // Fonts and images settled; bounded so a stalled asset fails the job instead of hanging the worker.
     await page.waitForFunction(
