@@ -1,7 +1,9 @@
 'use client';
 
+import { memo } from 'react';
 import { Badge, buttonClass, cx } from '@/components/ui';
 import { formatHijri } from '@/lib/dates/hijri';
+import { dateFormat, dateRange, dayMonth, gregorianLocale, parseIso } from '@/lib/dates/labels';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { Recommendation } from '@/lib/recommend';
 import { FIT_DOT } from './fit';
@@ -11,15 +13,12 @@ type Props = {
   lang: Lang;
   added: boolean;
   busy: boolean;
-  onToggle: () => void;
+  /** Takes the event's id, so the list can pass one function to every line. */
+  onToggle: (id: string) => void;
 };
 
-const parse = (iso: string) => new Date(`${iso}T12:00:00Z`);
-
-const localeOf = (lang: Lang) => (lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB');
-const fmt = (iso: string, lang: Lang, o: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(localeOf(lang), { timeZone: 'UTC', ...o }).format(parse(iso));
-const dayMonth = (iso: string, lang: Lang) => fmt(iso, lang, { day: 'numeric', month: 'long' });
+const weekday = (iso: string, lang: Lang) =>
+  dateFormat(gregorianLocale(lang), { weekday: 'short' }).format(parseIso(iso));
 
 const Check = () => (
   <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
@@ -44,12 +43,11 @@ const Plus = () => (
  * Hijri date, the fit, and the add toggle. On phones the fit and the toggle drop below the title. An added
  * line takes the lavender wash.
  */
-export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) {
+export const RecommendationCard = memo(function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) {
   const title = lang === 'en' ? rec.titleEn : rec.titleAr;
   // The kind leads the tag row; a reason that only restates it («مناسبة وطنية») is dropped.
   const reasons = rec.reasons.filter((r) => r.en.toLowerCase() !== `${rec.kind} occasion`);
   const [first, ...more] = rec.occurrences;
-  const range = first && first.end !== first.start;
   const estimated = rec.occurrences.some((o) => o.status === 'estimated');
   return (
     <article
@@ -63,10 +61,10 @@ export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) 
       {first && (
         <div className="flex flex-col items-center self-start leading-none sm:self-center">
           <span className="tabular font-display text-[28px] font-black text-brand md:text-[32px]">
-            {fmt(first.start, lang, { day: 'numeric' })}
+            {Number(first.start.slice(8, 10))}
           </span>
           <span className="mt-1 font-label text-[11px] font-semibold text-muted">
-            {fmt(first.start, lang, { weekday: 'short' })}
+            {weekday(first.start, lang)}
           </span>
         </div>
       )}
@@ -90,21 +88,18 @@ export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) 
         </ul>
         {first && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-            <span className="tabular text-ink">
-              {dayMonth(first.start, lang)}
-              {range ? ` – ${dayMonth(first.end, lang)}` : ''}
-            </span>
+            <span className="tabular text-ink">{dateRange(lang, first.start, first.end)}</span>
             <span aria-hidden className="text-line-strong">
               ·
             </span>
-            <span>{formatHijri(parse(first.start), lang)}</span>
+            <span>{formatHijri(parseIso(first.start), lang)}</span>
             {more.length > 0 && (
               <>
                 <span aria-hidden className="text-line-strong">
                   ·
                 </span>
                 <span className="tabular">
-                  {t(lang, 'plan.alsoOn')} {more.map((o) => dayMonth(o.start, lang)).join('، ')}
+                  {t(lang, 'plan.alsoOn')} {more.map((o) => dayMonth(lang, o.start)).join(lang === 'ar' ? '، ' : ', ')}
                 </span>
               </>
             )}
@@ -132,16 +127,16 @@ export function RecommendationCard({ rec, lang, added, busy, onToggle }: Props) 
           type="button"
           data-testid="rec-toggle"
           aria-pressed={added}
-          aria-label={`${t(lang, added ? 'plan.added' : 'plan.add')}: ${title}`}
-          disabled={busy}
-          onClick={onToggle}
+          aria-label={added ? t(lang, 'calendar.removeOne').replace('{title}', title) : `${t(lang, 'plan.add')}: ${title}`}
+          aria-busy={busy || undefined}
+          onClick={() => onToggle(rec.eventId)}
           title={added ? t(lang, 'plan.remove') : undefined}
           className={cx(buttonClass(added ? 'primary' : 'secondary', 'sm'), 'min-w-24')}
         >
           {added ? <Check /> : <Plus />}
-          {t(lang, added ? 'plan.added' : 'plan.add')}
+          {t(lang, added ? (busy ? 'plan.adding' : 'plan.added') : 'plan.add')}
         </button>
       </div>
     </article>
   );
-}
+});

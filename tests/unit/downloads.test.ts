@@ -399,7 +399,17 @@ describe('POST /api/downloads', () => {
     await db.insert(leads).values(Array.from({ length: 5 }, () => ({ email, orgName: 'x', ip: '1.1.1.1' })));
     const res = await post(token, body(email));
     expect(res.status).toBe(429);
-    expect(await res.json()).toEqual({ error: 'rate_limited' });
+    expect(await res.json()).toEqual({ error: 'rate_limited', retryMinutes: 60 });
+  });
+
+  it('says how long is left until the oldest request is an hour old', async () => {
+    const { token } = await newDraft();
+    const email = uniqueEmail('route-rate-left');
+    const createdAt = new Date(Date.now() - 40 * 60_000);
+    await db.insert(leads).values(Array.from({ length: 5 }, () => ({ email, orgName: 'x', ip: '1.1.1.1', createdAt })));
+    const { retryMinutes } = await (await post(token, body(email))).json();
+    expect(retryMinutes).toBeGreaterThanOrEqual(19);
+    expect(retryMinutes).toBeLessThanOrEqual(20);
   });
 });
 

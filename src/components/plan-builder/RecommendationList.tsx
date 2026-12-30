@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { cx, focusRing } from '@/components/ui';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, cx, focusRing } from '@/components/ui';
 import { t, type Lang } from '@/i18n/core';
+import { monthName } from '@/lib/dates/labels';
 import type { Recommendation } from '@/lib/recommend';
 import { FIT_DOT } from './fit';
 import { RecommendationCard } from './RecommendationCard';
@@ -14,18 +15,16 @@ type Props = {
   lang: Lang;
   has: (id: string) => boolean;
   isBusy: (id: string) => boolean;
-  onToggle: (id: string) => void;
+  onAdd: (ids: string[]) => void;
+  onRemove: (ids: string[]) => void;
 };
 
 const monthKey = (r: Recommendation) => r.occurrences[0]?.start.slice(0, 7) ?? '';
 
 function monthLabel(key: string, lang: Lang, style: 'long' | 'short') {
-  const locale = lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB';
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    month: style,
-    ...(style === 'long' && { year: 'numeric' }),
-  }).format(new Date(`${key}-01T12:00:00Z`));
+  const [year, month] = key.split('-').map(Number);
+  const name = monthName(lang, year, month - 1, style);
+  return style === 'long' ? `${name} ${year}` : name;
 }
 
 /**
@@ -33,7 +32,7 @@ function monthLabel(key: string, lang: Lang, style: 'long' | 'short') {
  * that stays in reach filters by fit (or to what is already added) and jumps between months, so a long
  * list never needs paging.
  */
-export function RecommendationList({ recs, lang, has, isBusy, onToggle }: Props) {
+export function RecommendationList({ recs, lang, has, isBusy, onAdd, onRemove }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
 
   const counts = useMemo(() => {
@@ -62,6 +61,21 @@ export function RecommendationList({ recs, lang, has, isBusy, onToggle }: Props)
     return [...byMonth.entries()];
   }, [recs, filter, has]);
 
+  // One function for every line, so pressing one redraws that line alone.
+  const act = useRef({ has, onAdd, onRemove });
+  useEffect(() => {
+    act.current = { has, onAdd, onRemove };
+  });
+  const toggle = useCallback((id: string) => {
+    const { has: added, onAdd: add, onRemove: remove } = act.current;
+    if (added(id)) remove([id]);
+    else add([id]);
+  }, []);
+
+  const shownIds = months.flatMap(([, list]) => list.map((r) => r.eventId));
+  const shownOut = shownIds.filter((id) => !has(id));
+  const shownIn = shownIds.filter(has);
+
   const jump = (key: string) => {
     const el = document.getElementById(`rec-month-${key}`);
     if (!el) return;
@@ -79,7 +93,7 @@ export function RecommendationList({ recs, lang, has, isBusy, onToggle }: Props)
 
   return (
     <div data-testid="rec-list">
-      <div className="sticky top-16 z-10 -mx-4 flex flex-col gap-3 border-b-2 border-ink bg-surface/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-surface/85 md:-mx-0 md:px-0">
+      <div className="sticky top-16 z-10 -mx-4 flex flex-col gap-3 border-b-2 border-ink bg-surface px-4 py-3 md:-mx-0 md:px-0">
         <div role="radiogroup" aria-label={t(lang, 'plan.filter.label')} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
           {filters.map((f) => {
             const on = filter === f.key;
@@ -135,6 +149,29 @@ export function RecommendationList({ recs, lang, has, isBusy, onToggle }: Props)
         )}
       </div>
 
+      {shownIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-4">
+          {shownIn.length > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              data-testid="remove-shown"
+              onClick={() => onRemove(shownIn)}
+              className="hover:border-danger hover:text-danger"
+            >
+              {t(lang, 'plan.removeShown')}
+              <span className="tabular text-xs font-medium text-muted">{shownIn.length}</span>
+            </Button>
+          )}
+          {shownOut.length > 0 && (
+            <Button variant="secondary" size="sm" data-testid="add-shown" onClick={() => onAdd(shownOut)}>
+              {t(lang, 'plan.addShown')}
+              <span className="tabular text-xs font-medium text-muted">{shownOut.length}</span>
+            </Button>
+          )}
+        </div>
+      )}
+
       {months.length === 0 ? (
         <p className="py-8 text-muted" data-testid="rec-filter-empty">
           {t(lang, 'plan.results.filterEmpty')}
@@ -162,7 +199,7 @@ export function RecommendationList({ recs, lang, has, isBusy, onToggle }: Props)
                     lang={lang}
                     added={has(r.eventId)}
                     busy={isBusy(r.eventId)}
-                    onToggle={() => onToggle(r.eventId)}
+                    onToggle={toggle}
                   />
                 </li>
               ))}

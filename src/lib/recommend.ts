@@ -23,8 +23,16 @@ export type EventWithTags = EventRow & {
 
 type Tag = EventWithTags['tags'][number];
 
-const SECTOR_FACTOR: Record<number, number> = { 3: 1, 2: 0.85, 1: 0.6 };
-const UNTAGGED_SECTOR_FACTOR = 0.9;
+const SECTOR_FACTOR: Record<number, number> = { 3: 1, 2: 0.97, 1: 0.93 };
+const UNTAGGED_SECTOR_FACTOR = 0.97;
+
+/**
+ * The visitor's own field decides the fit: an occasion made for it is a strong fit by itself, a close one is
+ * good and becomes strong when the audience or the use agrees too.
+ */
+const FIELD_POINTS: Record<number, number> = { 3: 76, 2: 58, 1: 40 };
+const AUDIENCE_POINTS = 14;
+const USE_POINTS = 10;
 
 /** Highest-weight tag of `group` whose key is selected, if any. */
 function bestMatch(tags: Tag[], group: Tag['group'], keys: string[]): Tag | null {
@@ -44,10 +52,10 @@ export function scoreEvent(event: EventWithTags, sel: Selections): { score: numb
   const audience = bestMatch(event.tags, 'audience', sel.audiences);
   const use = bestMatch(event.tags, 'use', sel.uses);
   const norm = (t: Tag | null) => (t ? t.weight / 3 : 0);
-  const match = 40 * norm(field) + 15 * norm(audience) + 10 * norm(use);
+  const extras = AUDIENCE_POINTS * norm(audience) + USE_POINTS * norm(use);
 
   const special = event.kind === 'national' || event.kind === 'religious';
-  const raw = special ? 70 + match : (match * 100) / 65;
+  const raw = special ? 70 + 20 * norm(field) + extras : (field ? FIELD_POINTS[field.weight] : 0) + extras;
 
   let factor = 1;
   if (sel.sector) {

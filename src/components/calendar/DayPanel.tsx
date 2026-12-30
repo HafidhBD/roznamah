@@ -77,6 +77,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
                 variant="ghost"
                 size="sm"
                 data-testid="day-remove"
+                aria-label={t(lang, 'calendar.removeOne').replace('{title}', it.event.title)}
                 disabled={isBusy(it.event.id)}
                 onClick={() => onRemove(it.event.id)}
                 className="shrink-0 text-muted hover:bg-danger-soft hover:text-danger"
@@ -117,8 +118,8 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
                 onClick={() => onAdd(r.eventId)}
                 className="shrink-0"
               >
-                <Plus />
-                {t(lang, 'plan.add')}
+                {!isBusy(r.eventId) && <Plus />}
+                {t(lang, isBusy(r.eventId) ? 'plan.adding' : 'plan.add')}
               </Button>
             </li>
           ))}

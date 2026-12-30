@@ -35,14 +35,14 @@ export function SiteHeader({ lang, items }: { lang: Lang; items: NavItem[] }) {
               href="/"
               data-testid="brand"
               className={cx(
-                'rounded-tag font-display text-lg leading-none font-black whitespace-nowrap text-brand lg:text-2xl',
+                'rounded-tag font-display text-lg leading-none font-bold whitespace-nowrap text-brand lg:text-2xl',
                 focusRing,
               )}
             >
               {t(lang, 'brand.name')}
             </Link>
           </div>
-          <HeaderSteps items={items} label={t(lang, 'nav.steps')} doneLabel={t(lang, 'nav.done')} />
+          <HeaderSteps items={items} label={t(lang, 'nav.steps')} />
         </div>
         <div className="flex items-center gap-2">
           <LangToggle lang={lang} testId="lang-toggle" />

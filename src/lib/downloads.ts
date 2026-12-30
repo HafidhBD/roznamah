@@ -4,7 +4,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
-import { and, count, desc, eq, gt, ne, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, min, ne, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db/client';
 import { calendars, downloads, leads, type DownloadFile, type DownloadRow, type FormatRequest } from '@/db/schema';
@@ -28,7 +28,11 @@ export const MAX_TOTAL = 200;
 export const STALE_AFTER_MS = 15 * 60 * 1000;
 
 export class RateLimitError extends Error {
-  constructor(public readonly scope: 'email' | 'ip' | 'total') {
+  constructor(
+    public readonly scope: 'email' | 'ip' | 'total',
+    /** When one more request will be accepted, in whole minutes (1–60). */
+    public readonly retryMinutes = 60,
+  ) {
     super(`rate limited (${scope})`);
     this.name = 'RateLimitError';
   }
@@ -77,8 +81,9 @@ export type DownloadRequest = z.infer<typeof downloadRequestSchema>;
 // ---- files ----
 
 export const filesDir = () => path.resolve(/*turbopackIgnore: true*/ process.env.FILES_DIR || './var/files');
-/** `roznamah-wall-<size>[-bleed].pdf` */
-export const fileName = (f: FormatRequest) => `roznamah-wall-${f.size}${f.bleed ? '-bleed' : ''}.pdf`;
+/** `roznamah-wall-<size>[-bleed].pdf`, or `roznamah-digital.pdf` */
+export const fileName = (f: FormatRequest) =>
+  f.kind === 'digital' ? 'roznamah-digital.pdf' : `roznamah-wall-${f.size}${f.bleed ? '-bleed' : ''}.pdf`;
 export const downloadDir = (downloadId: string) => path.join(/*turbopackIgnore: true*/ filesDir(), downloadId);
 
 const appUrl = () => (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
@@ -143,20 +148,23 @@ export async function createDownload(input: CreateDownloadInput): Promise<{ toke
     if (same) return { kind: 'reused', token: same.token } as const;
 
     const since = new Date(now - RATE_WINDOW_MS);
-    const [{ n: byEmail }] = await tx
-      .select({ n: count() })
-      .from(leads)
-      .where(and(eq(leads.email, email), gt(leads.createdAt, since)));
-    if (byEmail >= MAX_PER_EMAIL) throw new RateLimitError('email');
-    const [{ n: byIp }] = await tx
-      .select({ n: count() })
-      .from(leads)
-      .where(and(eq(leads.ip, input.ip), gt(leads.createdAt, since)));
-    if (byIp >= MAX_PER_IP) throw new RateLimitError('ip');
-    const [{ n: total }] = await tx.select({ n: count() }).from(leads).where(gt(leads.createdAt, since));
-    if (total >= MAX_TOTAL) {
-      console.error(`[downloads] ${total} requests in the last hour: refusing more (MAX_TOTAL)`);
-      throw new RateLimitError('total');
+    /** Requests in the last hour matching `who`, and the minutes until the oldest of them leaves the window. */
+    const recentRequests = async (who?: SQL) => {
+      const [r] = await tx
+        .select({ n: count(), oldest: min(leads.createdAt) })
+        .from(leads)
+        .where(and(who, gt(leads.createdAt, since)));
+      const left = (r.oldest ? r.oldest.getTime() : now) + RATE_WINDOW_MS - now;
+      return { n: r.n, minutes: Math.min(60, Math.max(1, Math.ceil(left / 60_000))) };
+    };
+    const byEmail = await recentRequests(eq(leads.email, email));
+    if (byEmail.n >= MAX_PER_EMAIL) throw new RateLimitError('email', byEmail.minutes);
+    const byIp = await recentRequests(eq(leads.ip, input.ip));
+    if (byIp.n >= MAX_PER_IP) throw new RateLimitError('ip', byIp.minutes);
+    const total = await recentRequests();
+    if (total.n >= MAX_TOTAL) {
+      console.error(`[downloads] ${total.n} requests in the last hour: refusing more (MAX_TOTAL)`);
+      throw new RateLimitError('total', total.minutes);
     }
 
     const [lead] = await tx

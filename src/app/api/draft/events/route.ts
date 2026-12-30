@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/db/client';
@@ -14,12 +14,15 @@ const isoDate = z
 /** More than any real year holds; keeps one calendar from growing without end. */
 const MAX_OCCASIONS = 500;
 
+/** A whole year of suggestions is added in one request. */
+const MAX_AT_ONCE = 300;
+
 /** Occasion changes are calendar edits (a download request after one must not reuse an older file). */
 const touch = (calendarId: string) =>
   db.update(calendars).set({ updatedAt: new Date() }).where(eq(calendars.id, calendarId));
 
 const bodySchema = z.union([
-  z.object({ eventIds: z.array(z.uuid()).min(1).max(100) }).strict(),
+  z.object({ eventIds: z.array(z.uuid()).min(1).max(MAX_AT_ONCE) }).strict(),
   z
     .object({
       custom: z
@@ -80,6 +83,55 @@ export async function POST(req: Request) {
     });
   }
   await touch(draft.calendar.id);
+  const views = await listEventViews(draft.calendar, langFromRequest(req));
+  return withDraftCookie(NextResponse.json({ events: views }), draft);
+}
+
+const changeSchema = z
+  .object({ add: z.array(z.uuid()).max(MAX_AT_ONCE), remove: z.array(z.uuid()).max(MAX_OCCASIONS) })
+  .strict();
+
+/**
+ * PATCH /api/draft/events — adds catalogue occasions and removes draft ones together. `remove` takes event ids
+ * or row ids. An occasion withdrawn from the catalogue meanwhile is left out rather than failing the rest.
+ */
+export async function PATCH(req: Request) {
+  const parsed = changeSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
+  const draft = (await draftFromRequest(req, true))!;
+  const calendarId = draft.calendar.id;
+  const { add, remove } = parsed.data;
+
+  const failed = await db.transaction(async (tx) => {
+    if (remove.length) {
+      await tx
+        .delete(calendarEvents)
+        .where(
+          and(
+            eq(calendarEvents.calendarId, calendarId),
+            or(inArray(calendarEvents.id, remove), inArray(calendarEvents.eventId, remove)),
+          ),
+        );
+    }
+    if (add.length) {
+      if ((await tx.$count(calendarEvents, eq(calendarEvents.calendarId, calendarId))) + add.length > MAX_OCCASIONS) {
+        return true;
+      }
+      const found = await tx
+        .select({ id: events.id })
+        .from(events)
+        .where(and(inArray(events.id, add), eq(events.active, true)));
+      if (found.length) {
+        await tx
+          .insert(calendarEvents)
+          .values(found.map(({ id }) => ({ calendarId, eventId: id })))
+          .onConflictDoNothing();
+      }
+    }
+    await tx.update(calendars).set({ updatedAt: new Date() }).where(eq(calendars.id, calendarId));
+    return false;
+  });
+  if (failed) return NextResponse.json({ error: 'too_many' }, { status: 400 });
   const views = await listEventViews(draft.calendar, langFromRequest(req));
   return withDraftCookie(NextResponse.json({ events: views }), draft);
 }

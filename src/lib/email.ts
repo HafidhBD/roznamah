@@ -172,7 +172,7 @@ function emailLayout(o: EmailLayout): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${dir}" style="max-width:560px;font-family:${BODY_FONT};text-align:${align};">
 <tr><td style="background:${C.card};border:1px solid ${C.line};border-radius:16px;padding:0 0 40px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="padding:32px 40px 0;"><img src="${e(site)}/brand/waves.png" alt="Waves" height="28" style="height:28px;width:auto;border:0;display:block;"></td></tr>
+<tr><td style="padding:32px 40px 0;"><img src="${e(site)}/brand/waves-small.png" alt="Waves" height="28" style="height:28px;width:auto;border:0;display:block;"></td></tr>
 <tr><td style="padding:32px 40px 0;"><h1 style="margin:0;font-family:${HEADING_FONT};font-size:24px;line-height:1.4;font-weight:700;color:${C.ink};">${e(o.heading)}</h1></td></tr>
 ${o.paragraphs.map((t, i) => p(t, i === 0 ? '12px 40px 0' : undefined)).join('\n')}
 ${o.extra ?? ''}${button}
@@ -258,7 +258,7 @@ export async function notifyNewLead(lead: NewLead): Promise<void> {
     .filter(Boolean);
   if (!to.length) return;
   try {
-    const formats = lead.formats.map((f) => `${f.size}${f.bleed ? ' (bleed)' : ''}`).join(', ');
+    const formats = lead.formats.map((f) => f.kind === 'digital' ? 'Digital' : `${f.size}${f.bleed ? ' (bleed)' : ''}`).join(', ');
     const rows: [string, string][] = [
       ['Email', lead.email],
       ['Organization', lead.orgName],

@@ -25,9 +25,9 @@ describe('download email', () => {
     const m = outbox[0];
     expect(m.from).toBe('Roznamah <no-reply@roznamah.test>');
     expect(m.to).toEqual(['a@b.sa']);
-    expect(m.subject).toBe('تقويم شركة <ويفز> جاهز للتحميل');
+    expect(m.subject).toBe('رابط تحميل تقويم شركة <ويفز>');
     expect(m.html).toContain('<html lang="ar" dir="rtl">');
-    expect(m.html).toContain('src="https://roznamah.test/brand/waves.png"');
+    expect(m.html).toContain('src="https://roznamah.test/brand/waves-small.png"');
     expect(m.html).toContain(`href="${link}"`);
     expect(m.html).toContain('شركة &lt;ويفز&gt;'); // escaped
     expect(m.html).not.toContain('<ويفز>');
@@ -55,7 +55,7 @@ describe('download email', () => {
 
   it('control characters never reach the subject', () => {
     expect(downloadEmail('ar', 'https://x/download/t', 'Org\r\nBcc: x').subject).toBe(
-      'تقويم OrgBcc: x جاهز للتحميل',
+      'رابط تحميل تقويم OrgBcc: x',
     );
   });
 
@@ -90,7 +90,7 @@ describe('download email', () => {
 
   it('English is LTR', () => {
     const { subject, html } = downloadEmail('en', 'https://x/download/t', 'Acme');
-    expect(subject).toBe('Your Acme calendar is ready to download');
+    expect(subject).toBe('Download your Acme calendar');
     expect(html).toContain('<html lang="en" dir="ltr">');
     expect(html).toContain('7 days');
   });
@@ -142,7 +142,7 @@ describe('admin sign-in email', () => {
     const { subject, html, text } = signInEmail('https://roznamah.test/api/auth/callback/resend?token=a&b=1');
     expect(subject).toBe('رابط الدخول إلى إدارة رَزنامة');
     expect(html).toContain('<html lang="ar" dir="rtl">');
-    expect(html).toContain('/brand/waves.png');
+    expect(html).toContain('/brand/waves-small.png');
     expect(html).toMatch(
       /bgcolor="#662d91"[^>]*>\s*<a href="https:\/\/roznamah\.test\/api\/auth\/callback\/resend\?token=a&amp;b=1"/,
     );
@@ -162,7 +162,7 @@ describe('lead notification email', () => {
       formats: [{ kind: 'wall', size: 'A4', bleed: false }],
     });
     const { html } = outbox[outbox.length - 1];
-    expect(html).toContain('/brand/waves.png');
+    expect(html).toContain('/brand/waves-small.png');
     expect(html).toContain('Org &lt;x&gt;');
     expect(html).not.toContain('<x>');
     expect(html).not.toMatch(/Arial/);

@@ -2,7 +2,7 @@ import { eq, inArray } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { db, sql } from '@/db/client';
 import { calendars, events } from '@/db/schema';
-import { DELETE as delEvent, POST as postEvent } from '@/app/api/draft/events/route';
+import { DELETE as delEvent, PATCH as changeEvents, POST as postEvent } from '@/app/api/draft/events/route';
 import { GET, PATCH } from '@/app/api/draft/route';
 import { listNationalEventViews, resolveDraft } from '@/lib/draft';
 
@@ -183,6 +183,40 @@ describe('draft API', () => {
     expect((await (await GET(req('GET', '/api/draft', a.token))).json()).events).toHaveLength(1);
     expect((await delEvent(req('DELETE', `/api/draft/events?id=${rowId}`, a.token))).status).toBe(200);
     expect((await (await GET(req('GET', '/api/draft', a.token))).json()).events).toHaveLength(0);
+  });
+});
+
+describe('PATCH /api/draft/events', () => {
+  const change = (token: string, body: unknown) => changeEvents(req('PATCH', '/api/draft/events', token, body));
+
+  it('adds and removes in one save, by event id or row id, and leaves out what the catalogue no longer has', async () => {
+    const { token } = await fresh();
+    const [a, b, c] = await someEvents(3);
+    const first = await change(token, { add: [a, b, crypto.randomUUID()], remove: [] });
+    expect(first.status).toBe(200);
+    const { events: rows } = await first.json();
+    expect(rows.map((r: { eventId: string }) => r.eventId).sort()).toEqual([a, b].sort());
+
+    const rowOfB = rows.find((r: { eventId: string }) => r.eventId === b).id;
+    const { events: after } = await (await change(token, { add: [c], remove: [a, rowOfB] })).json();
+    expect(after.map((r: { eventId: string }) => r.eventId)).toEqual([c]);
+  });
+
+  it('never touches another visitor’s calendar', async () => {
+    const mine = await fresh();
+    const theirs = await fresh();
+    const [a] = await someEvents(1);
+    const { events: rows } = await (await change(theirs.token, { add: [a], remove: [] })).json();
+    await change(mine.token, { add: [], remove: [a, rows[0].id] });
+    const left = await (await GET(req('GET', '/api/draft', theirs.token))).json();
+    expect(left.events).toHaveLength(1);
+  });
+
+  it('refuses a body it does not know', async () => {
+    const { token } = await fresh();
+    for (const body of [{}, { add: ['x'], remove: [] }, { add: [], remove: [], more: 1 }]) {
+      expect((await change(token, body)).status).toBe(400);
+    }
   });
 });
 

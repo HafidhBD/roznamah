@@ -44,7 +44,9 @@ export async function POST(req: Request) {
       lang: langFromRequest(req),
     });
   } catch (err) {
-    if (err instanceof RateLimitError) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+    if (err instanceof RateLimitError) {
+      return NextResponse.json({ error: 'rate_limited', retryMinutes: err.retryMinutes }, { status: 429 });
+    }
     if (err instanceof EmailDeliveryError) {
       console.error('[downloads]', err, err.cause);
       return NextResponse.json({ error: 'email_failed' }, { status: 502 });

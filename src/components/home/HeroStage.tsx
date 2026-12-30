@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { cx, focusRing } from '@/components/ui';
-import { HERO_PHOTOS, takeNext } from '@/lib/hero-photos';
+import { HERO_PHOTOS, HERO_SIZES, heroSrcSet, takeNext } from '@/lib/hero-photos';
 
 /** The four columns, placed on the 2000×789 artboard of the reference design (lengths in cqw of the stage). */
 const SLOTS = [
@@ -41,7 +41,11 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
     if (!el || HERO_PHOTOS.length <= SLOTS.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      // Every loop in the scene stops with it, so reading further down the page costs nothing.
+      el.toggleAttribute('data-offscreen', !visible);
+    });
     io.observe(el);
     let turn = 0;
     // The photos not on screen, in the order they come round; the first four open in the columns.
@@ -58,11 +62,16 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
       onScreen[slot] = photo;
       const next = photo.src;
       const img = new Image();
-      img.onload = () => {
-        if (!alive) return;
-        setSlots((all) => all.map((s, i) => (i === slot ? { cur: next, prev: s.cur, n: s.n + 1 } : s)));
-      };
+      img.sizes = HERO_SIZES;
+      img.srcset = heroSrcSet(next);
       img.src = next;
+      // Decoded off the main thread first, so the change never stalls a scroll.
+      img.decode().then(
+        () => {
+          if (alive) setSlots((all) => all.map((s, i) => (i === slot ? { cur: next, prev: s.cur, n: s.n + 1 } : s)));
+        },
+        () => {},
+      );
     };
     const timer = window.setInterval(tick, STEP);
     return () => {
@@ -135,11 +144,22 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
             >
               <div className="rz-col__float">
                 <div className={`rz-col__frame rz-col__frame--${slot.size}`}>
-                  {s.prev && <img className="rz-col__img rz-col__img--out" key={`p${s.n}`} src={s.prev} alt="" />}
+                  {s.prev && (
+                    <img
+                      className="rz-col__img rz-col__img--out"
+                      key={`p${s.n}`}
+                      src={s.prev}
+                      srcSet={heroSrcSet(s.prev)}
+                      sizes={HERO_SIZES}
+                      alt=""
+                    />
+                  )}
                   <img
                     className={cx('rz-col__img', s.n > 0 && 'rz-col__img--in')}
                     key={`c${s.n}`}
                     src={s.cur}
+                    srcSet={heroSrcSet(s.cur)}
+                    sizes={HERO_SIZES}
                     alt=""
                     data-src={s.cur}
                   />
@@ -154,6 +174,8 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
             <img
               className="rz-hero__ribbon rz-reveal-ribbon"
               src="/hero/ribbon.webp"
+              srcSet="/hero/ribbon-1100.webp 1100w, /hero/ribbon.webp 2000w"
+              sizes="(max-width: 47.99rem) 360px, 100vw"
               alt=""
               width={2000}
               height={349}
@@ -162,6 +184,9 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
             <img
               className="rz-hero__year"
               src="/hero/year-2027.webp"
+              srcSet="/hero/year-2027-900.webp 900w, /hero/year-2027.webp 2000w"
+              sizes="(max-width: 47.99rem) 300px, 46vw"
+              fetchPriority="high"
               alt={labels.year}
               width={2000}
               height={609}
@@ -171,6 +196,8 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
             <img
               className="rz-hero__ribbon rz-hero__ribbon--front rz-reveal-ribbon"
               src="/hero/ribbon.webp"
+              srcSet="/hero/ribbon-1100.webp 1100w, /hero/ribbon.webp 2000w"
+              sizes="(max-width: 47.99rem) 360px, 100vw"
               alt=""
               width={2000}
               height={349}

@@ -7,7 +7,7 @@ import { cx, focusRing } from '@/components/ui';
 import { useJourney } from './JourneyProvider';
 import { currentStep, openDownload, type NavItem } from './nav';
 
-type Props = { items: NavItem[]; label: string; doneLabel: string };
+type Props = { items: NavItem[]; label: string };
 
 /** The stage's numeral in a square: solid on the current stage, a tick once it is behind you, a rule ahead. */
 function Mark({ n, state }: { n: number; state: 'done' | 'current' | 'ahead' }) {
@@ -15,7 +15,7 @@ function Mark({ n, state }: { n: number; state: 'done' | 'current' | 'ahead' }) 
     <span
       aria-hidden
       className={cx(
-        'tabular flex size-6 shrink-0 items-center justify-center rounded-tag border font-display text-[13px] leading-none font-extrabold transition-colors duration-150',
+        'tabular flex size-6 shrink-0 items-center justify-center rounded-tag border font-display text-[13px] leading-none font-bold transition-colors duration-150',
         state === 'current' && 'border-brand bg-brand text-white',
         state === 'done' && 'border-brand bg-surface text-brand',
         state === 'ahead' && 'border-line-strong bg-surface text-muted',
@@ -63,7 +63,7 @@ function useSteps(items: NavItem[]) {
 }
 
 /** Desktop: the four stages in the header, in order, joined by a rule that fills as they are passed. */
-export function HeaderSteps({ items, label, doneLabel }: Props) {
+export function HeaderSteps({ items, label }: Props) {
   const steps = useSteps(items);
   return (
     <nav aria-label={label} className="hidden h-full md:block">
@@ -99,7 +99,7 @@ export function HeaderSteps({ items, label, doneLabel }: Props) {
               >
                 <Mark n={s.n} state={s.state} />
                 {s.label}
-                {s.state === 'done' && <span className="sr-only">({doneLabel})</span>}
+                {s.state === 'done' && <span className="sr-only">({s.doneLabel})</span>}
               </Link>
             </li>
           </Fragment>
@@ -110,7 +110,7 @@ export function HeaderSteps({ items, label, doneLabel }: Props) {
 }
 
 /** Phones: the same four stages along the bottom, within thumb reach. */
-export function BottomSteps({ items, label, doneLabel }: Props) {
+export function BottomSteps({ items, label }: Props) {
   const steps = useSteps(items);
   return (
     <nav
@@ -148,7 +148,7 @@ export function BottomSteps({ items, label, doneLabel }: Props) {
             >
               <Mark n={s.n} state={s.state} />
               {s.label}
-              {s.state === 'done' && <span className="sr-only">({doneLabel})</span>}
+              {s.state === 'done' && <span className="sr-only">({s.doneLabel})</span>}
             </Link>
           </li>
         ))}

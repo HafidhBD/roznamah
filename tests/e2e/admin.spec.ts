@@ -131,7 +131,7 @@ test('leads: table, filters, pagination and Excel export', async ({ page, baseUR
   await signInAs(page, adminToken, baseURL);
   await page.goto('/admin/leads');
   const headers = await page.getByTestId('leads-table').locator('th').allTextContents();
-  expect(headers[0]).toBe('الجهة');
+  expect(headers[0]).toBe('المؤسسة');
   expect(headers).toHaveLength(7);
   await expect(page.getByTestId('leads-table').locator('tbody tr')).toHaveCount(25);
   await expect(page.getByTestId('leads-table').locator('tbody tr').first()).toContainText(`${ORG} 0`);
@@ -152,7 +152,7 @@ test('leads: table, filters, pagination and Excel export', async ({ page, baseUR
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile((await download.path())!);
   const sheet = wb.worksheets[0];
-  expect(sheet.getRow(1).getCell(1).value).toBe('الجهة');
+  expect(sheet.getRow(1).getCell(1).value).toBe('المؤسسة');
   expect(sheet.rowCount).toBeGreaterThanOrEqual(28);
 });
 

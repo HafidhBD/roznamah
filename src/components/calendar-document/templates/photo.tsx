@@ -18,7 +18,7 @@ import {
   yearRange,
 } from '../doc';
 import { MonthOutline } from '../MonthOutline';
-import { monthTheme, type MonthTheme } from '../photo-themes';
+import { monthTheme, photoSrc, type MonthTheme } from '../photo-themes';
 import { OrgLogo, Second, type CoverProps, type DocContext, type MonthProps, type Template } from '../primitives';
 import { WavesStamp } from '../WavesStamp';
 
@@ -255,9 +255,13 @@ function Occasions({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
   );
 }
 
-/** The two month names in Thmanyah Serif Display Light, as in the reference calendar. */
+/**
+ * The month's name in Thmanyah Serif Display Light: in the calendar's own language, or the two names one
+ * under the other when it is bilingual, as in the reference.
+ */
 function MonthNames({ ctx, year, month0 }: { ctx: DocContext; year: number; month0: number }) {
   const showAr = ctx.langs.main === 'ar';
+  const showEn = !showAr || ctx.langs.second === 'en';
   return (
     <div className="rzp-names">
       {showAr && (
@@ -265,18 +269,22 @@ function MonthNames({ ctx, year, month0 }: { ctx: DocContext; year: number; mont
           <MonthOutline lang="ar" month0={month0} name={monthName('ar', year, month0)} />
         </h2>
       )}
-      <p className="rzp-month-en" lang="en" dir="ltr">
-        <MonthOutline lang="en" month0={month0} name={monthName('en', year, month0)} />
-      </p>
+      {showEn && (
+        <p className="rzp-month-en" lang="en" dir="ltr">
+          <MonthOutline lang="en" month0={month0} name={monthName('en', year, month0)} />
+        </p>
+      )}
     </div>
   );
 }
 
 function Month({ ctx, month }: MonthProps) {
   const { design, langs } = ctx;
-  const theme = monthTheme(month.month0);
+  const theme = monthTheme(month.month0, ctx.art);
   const dows = weekDows(design.weekStart);
   const weeks = gridDays(month);
+  const dowLang: Lang = langs.main === 'ar' && !langs.second ? 'ar' : 'en';
+  const weekDir = dowLang === 'ar' ? 'rtl' : 'ltr';
   return (
     <Backdrop theme={theme} lang={ctx.langs.main} onPhoto={<PhotoSide year={month.year} logo={theme.logo} />}>
       <Brand ctx={ctx} />
@@ -284,16 +292,16 @@ function Month({ ctx, month }: MonthProps) {
       {design.showHijri && langs.main === 'ar' && (
         <p className="rzp-hijri">{hijriRange(langs.main, month.year, month.month0)}</p>
       )}
-      {/* As in the reference: the week reads left to right under English day names. */}
-      <div className="rzp-dows" dir="ltr">
+      {/* An Arabic calendar reads right to left under Arabic day names; the bilingual one is the reference's. */}
+      <div className="rzp-dows" dir={weekDir} data-lang={dowLang}>
         {dows.map((dow) => (
           <span key={dow} className="rzp-dow">
-            {weekdayName('en', dow, 'short')}
+            {weekdayName(dowLang, dow, 'short')}
             <Second lang={langs.second ? 'ar' : null}>{langs.second && weekdayName('ar', dow, 'short')}</Second>
           </span>
         ))}
       </div>
-      <div className="rzp-grid" dir="ltr" style={{ '--weeks': weeks.length } as CSSProperties}>
+      <div className="rzp-grid" dir={weekDir} style={{ '--weeks': weeks.length } as CSSProperties}>
         {weeks.flat().map(({ iso, inMonth }) => {
           const day = Number(iso.slice(8));
           if (!inMonth)
@@ -349,7 +357,7 @@ function Cover({ ctx }: CoverProps) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="rzp-photo"
-        src={drawn ? `/calendar/cover-${ARTWORK_YEAR}.webp` : '/calendar/cover-blank.webp'}
+        src={photoSrc(ctx.art, drawn ? `cover-${ARTWORK_YEAR}` : 'cover-blank')}
         alt={drawn ? String(ARTWORK_YEAR) : ''}
       />
       {!drawn && (

@@ -30,7 +30,11 @@ describe('scoreEvent', () => {
   it('ranks health day above water day for government+health', () => {
     const s = sel({ sector: 'government', fields: ['health'] });
     expect(scoreEvent(healthDay, s).score).toBeGreaterThan(scoreEvent(waterDay, s).score);
-    expect(scoreEvent(healthDay, s).score).toBe(62);
+    expect(scoreEvent(healthDay, s).score).toBe(76);
+  });
+
+  it('an occasion made for the chosen field is highly relevant on that alone', () => {
+    expect(scoreEvent(healthDay, sel({ fields: ['health'] })).score).toBeGreaterThanOrEqual(70);
   });
 
   it('national day scores at least 70 for any selection', () => {

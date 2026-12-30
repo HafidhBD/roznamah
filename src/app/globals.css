@@ -47,8 +47,8 @@
   --line: #e6e1ec;
   --line-strong: #cbc2d7;
   --bg-subtle: #f6f3f9;
-  /* Thmanyah Sans for everything on the public site (loaded by next/font as --font-thmanyah). */
-  --font-ui: var(--font-thmanyah), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Thmanyah Sans for everything on the public site (its files are declared above). */
+  --font-ui: 'Thmanyah Sans', 'Thmanyah Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: var(--font-ui);
   --font-label-face: var(--font-ui);
   --r-ctl: 6px;
@@ -62,6 +62,48 @@
   --brand-rule: rgb(255 255 255 / 0.2);
   --brand-outline: #9466bd;
   --brand-wash: #efe7f6;
+}
+
+/* Thmanyah Sans (ثمانية), the public site's one typeface: text, headings and labels. The files are the foundry's
+   own, repacked as WOFF2 without other changes, for this site alone under its licence. Weights the family lacks
+   resolve to the nearest: 600 → Bold, 800 → Black. The fallback is measured to it, so nothing jumps on arrival. */
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('/fonts/thmanyah/thmanyahsans-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('/fonts/thmanyah/thmanyahsans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('/fonts/thmanyah/thmanyahsans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('/fonts/thmanyah/thmanyahsans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Sans';
+  src: url('/fonts/thmanyah/thmanyahsans-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Thmanyah Fallback';
+  src: local('Arial');
+  ascent-override: 96.94%;
+  descent-override: 24.23%;
+  line-gap-override: 0%;
+  size-adjust: 103.16%;
 }
 
 @theme inline {
@@ -265,8 +307,9 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 /* ───────────── Hero: «الحي يحييك 2027» ─────────────
    Laid out on the reference artboard (2000×789): every length inside the stage is in cqw of the stage, so
    the composition scales as one picture. Columns sit behind the ribbon; the ribbon weaves through the year
-   (back ribbon, then the year, then the ribbon's front pieces). On phones the stage is wider than the
-   screen so the year stays large and the inner columns frame it; logo and buttons leave the stage. */
+   (back ribbon, then the year, then the ribbon's front pieces). On phones the picture is re-set rather than
+   shrunk: the two big columns stand at the screen's edges in front of the ribbon, tall enough to recognise the
+   faces, the small ones look out from behind the year, and logo and buttons leave the stage. */
 .rz-hero {
   --mx: 0;
   --my: 0;
@@ -292,10 +335,8 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 .rz-hero__stage {
   position: relative;
   container-type: inline-size;
-  width: 150%;
-  margin-inline: -25%;
-  aspect-ratio: 2000 / 789;
-  margin-block: 8px 4px;
+  aspect-ratio: 100 / 80;
+  margin-block: 16px 20px;
 }
 .rz-hero__actions {
   position: relative;
@@ -309,7 +350,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
     padding: 0;
   }
   .rz-hero__stage {
-    width: 100%;
+    aspect-ratio: 2000 / 789;
     margin: 0;
   }
   .rz-hero__logo {
@@ -335,19 +376,42 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 .rz-col {
   position: absolute;
   z-index: 1;
+  --depth: 0;
   translate: calc(var(--mx) * var(--depth) * -1px) calc(var(--my) * var(--depth) * -1px);
 }
 /* The big outer columns stand in front of the ribbon, the small inner ones behind it, as in the reference. */
 .rz-col--lb,
 .rz-col--rb { z-index: 3; }
-.rz-col--lb { left: 5.3cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 9s; --delay: 0ms; }
-.rz-col--ls { left: 17.25cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 7.5s; --delay: 160ms; }
-.rz-col--rs { left: 75.05cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 8s; --delay: 240ms; }
-.rz-col--rb { left: 85.8cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 10s; --delay: 80ms; }
+.rz-col--lb { left: 1.5cqw; top: 1cqw; width: 22cqw; }
+.rz-col--ls { left: 26.5cqw; top: 9cqw; width: 17cqw; }
+.rz-col--rs { left: 56.5cqw; top: 9cqw; width: 17cqw; }
+.rz-col--rb { left: 76.5cqw; top: 1cqw; width: 22cqw; }
+@media (min-width: 48rem) {
+  .rz-col--lb { left: 5.3cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 9s; --delay: 0ms; }
+  .rz-col--ls { left: 17.25cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 7.5s; --delay: 160ms; }
+  .rz-col--rs { left: 75.05cqw; top: 6.6cqw; width: 7.55cqw; --depth: 13; --float: 8s; --delay: 240ms; }
+  .rz-col--rb { left: 85.8cqw; top: 4cqw; width: 8.9cqw; --depth: 22; --float: 10s; --delay: 80ms; }
+}
 .rz-col__frame {
   position: relative;
-  filter: drop-shadow(0 1.6cqw 2cqw rgb(16 0 16 / 0.45));
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), filter 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The shadow under a column: a soft shape of its own on phones, cut from the photograph's outline above that. */
+.rz-col__frame::before {
+  content: '';
+  position: absolute;
+  inset: 12% 2% -1%;
+  border-radius: 3cqw;
+  background: rgb(16 0 16 / 0.6);
+  box-shadow: 0 2.4cqw 5cqw 1cqw rgb(16 0 16 / 0.6);
+}
+@media (min-width: 48rem) {
+  .rz-col__frame::before {
+    display: none;
+  }
+  .rz-col__frame {
+    filter: drop-shadow(0 1.6cqw 2cqw rgb(16 0 16 / 0.45));
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), filter 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 .rz-col__frame--big { aspect-ratio: 454 / 1574; }
 .rz-col__frame--small { aspect-ratio: 383 / 1331; }
@@ -369,6 +433,20 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   pointer-events: none;
   translate: calc(var(--mx) * -7px) calc(var(--my) * -5px);
 }
+@media (max-width: 47.99rem) {
+  /* Ribbon and year, enlarged about the year's own middle and lowered to the columns' middle. */
+  .rz-hero__center {
+    transform-origin: 49.6cqw 20cqw;
+    transform: translateY(20cqw) scale(1.17);
+  }
+  /* Dimmed, so the year's thin strokes read over them. */
+  .rz-col__frame--small .rz-col__img {
+    opacity: 0.55;
+  }
+  .rz-col__frame--small .rz-col__img--in {
+    --shown: 0.55;
+  }
+}
 .rz-hero__wave {
   position: absolute;
   inset: 0;
@@ -384,7 +462,11 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   height: auto;
 }
 .rz-hero__ribbon {
-  filter: drop-shadow(0 1cqw 1.2cqw rgb(16 0 16 / 0.35));
+}
+@media (min-width: 48rem) {
+  .rz-hero__ribbon {
+    filter: drop-shadow(0 1cqw 1.2cqw rgb(16 0 16 / 0.35));
+  }
 }
 .rz-hero__ribbon--front {
   /* The same ribbon drawn again over the year, cut to the pieces that pass in front of it: the pixels are
@@ -392,6 +474,12 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   filter: none;
   -webkit-mask: url('/hero/ribbon-front.webp') 0 0 / 100% 100% no-repeat;
   mask: url('/hero/ribbon-front.webp') 0 0 / 100% 100% no-repeat;
+}
+@media (max-width: 47.99rem) {
+  .rz-hero__ribbon--front {
+    -webkit-mask-image: url('/hero/ribbon-front-1100.webp');
+    mask-image: url('/hero/ribbon-front-1100.webp');
+  }
 }
 .rz-hero__year,
 .rz-hero__sheen--year {
@@ -404,20 +492,33 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 }
 /* No shadow on the year: it would fall on the ribbon only between the front pieces and mark every cut. */
 .rz-hero__sheen {
-  opacity: 0;
-  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%) no-repeat;
-  background-size: 45% 100%;
-  background-position: -60% 0;
-  mix-blend-mode: soft-light;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
+  display: none;
 }
-.rz-hero__sheen--ribbon { -webkit-mask-image: url('/hero/ribbon.webp'); mask-image: url('/hero/ribbon.webp'); }
-.rz-hero__sheen--front { -webkit-mask-image: url('/hero/ribbon-front.webp'); mask-image: url('/hero/ribbon-front.webp'); }
-.rz-hero__sheen--year {
-  -webkit-mask-image: url('/hero/year-2027.webp');
-  mask-image: url('/hero/year-2027.webp');
-  mix-blend-mode: overlay;
+@media (min-width: 48rem) {
+  .rz-hero__sheen {
+    display: block;
+    overflow: hidden;
+    mix-blend-mode: soft-light;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+  }
+  /* The light is a layer of its own that slides, so a pass costs the page no repainting. */
+  .rz-hero__sheen::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 45%;
+    transform: translateX(-101%);
+    background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%);
+  }
+  .rz-hero__sheen--ribbon { -webkit-mask-image: url('/hero/ribbon.webp'); mask-image: url('/hero/ribbon.webp'); }
+  .rz-hero__sheen--front { -webkit-mask-image: url('/hero/ribbon-front.webp'); mask-image: url('/hero/ribbon-front.webp'); }
+  .rz-hero__sheen--year {
+    -webkit-mask-image: url('/hero/year-2027.webp');
+    mask-image: url('/hero/year-2027.webp');
+    mix-blend-mode: overlay;
+  }
 }
 
 /* Buttons: plum glass, light from below */
@@ -476,9 +577,20 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   }
 }
 
-/* Motion: an orchestrated entrance, then slow life. Nothing moves for visitors who prefer less motion. */
+/* Motion: an orchestrated entrance, then slow life. Nothing moves for visitors who prefer less motion. Phones
+   get the changing photographs and a short entrance, in opacity and transform alone: no loops, masks in motion,
+   or filters, so an older phone scrolls past without a stutter. */
 @media (prefers-reduced-motion: no-preference) {
-  .rz-col__float {
+  .rz-col__img--in {
+    animation: rz-photo-fade 700ms ease-out both;
+  }
+  .rz-col--lb .rz-col__float,
+  .rz-col--rb .rz-col__float {
+    animation: rz-col-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .rz-col .rz-col__float {
     animation:
       rz-col-in 1300ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay) both,
       rz-float var(--float) ease-in-out calc(var(--delay) + 1300ms) infinite;
@@ -503,14 +615,11 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   .rz-hero__year {
     animation: rz-year-in 1400ms cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
   }
-  .rz-hero__sheen--ribbon,
-  .rz-hero__sheen--front {
-    animation:
-      rz-ribbon-in 1700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both,
-      rz-sheen 7s cubic-bezier(0.45, 0, 0.25, 1) 2200ms infinite;
+  .rz-hero__sheen::before {
+    animation: rz-sheen 7s cubic-bezier(0.45, 0, 0.25, 1) 2200ms infinite;
   }
-  .rz-hero__sheen--year {
-    animation: rz-sheen 7s cubic-bezier(0.45, 0, 0.25, 1) 2650ms infinite;
+  .rz-hero__sheen--year::before {
+    animation-delay: 2650ms;
   }
   .rz-hero__logo img {
     animation: rz-logo-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
@@ -521,6 +630,17 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   .rz-hero__actions > :nth-child(2) {
     animation-delay: 1250ms;
   }
+}
+.rz-hero[data-offscreen] :is(*, *::before) {
+  animation-play-state: paused;
+}
+@keyframes rz-photo-fade {
+  from { opacity: 0; }
+  to { opacity: var(--shown, 1); }
+}
+@keyframes rz-col-rise {
+  from { transform: translateY(6cqw); }
+  to { transform: none; }
 }
 @keyframes rz-col-in {
   from { opacity: 0; transform: translateY(14cqw); }
@@ -551,9 +671,8 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   to { opacity: 1; transform: none; filter: none; }
 }
 @keyframes rz-sheen {
-  0% { opacity: 1; background-position: 160% 0; }
-  32% { opacity: 1; background-position: -60% 0; }
-  33%, 100% { opacity: 0; background-position: -60% 0; }
+  0% { transform: translateX(223%); }
+  32%, 100% { transform: translateX(-101%); }
 }
 @keyframes rz-logo-in {
   from { opacity: 0; transform: translateY(-10px); }
@@ -584,6 +703,14 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 }
 .rz-glass-btn:active {
   filter: brightness(0.94);
+}
+.rz-glass-note {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #fff;
 }
 .rz-glass-btn:disabled {
   cursor: progress;
@@ -938,7 +1065,7 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
     translate: -50% -50%;
   }
   .rz-answers__row {
-    height: 692px;
+    height: 772px;
     gap: 0 2.2cqw;
     align-items: stretch;
     transition: grid-template-columns 640ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -1013,9 +1140,14 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   .rz-answer__name {
     font-size: clamp(17px, 1.82cqw, 20px);
   }
+  /* The tick drops under a word too long to share its line. */
   .rz-answer__chosen {
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
     margin-top: 4px;
+  }
+  [dir='ltr'] .rz-answer__chosen {
+    font-size: 16px;
   }
   /* The open card's content keeps the open width while the card grows, so nothing reflows on the way. */
   .rz-answer__body,
@@ -1034,11 +1166,15 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
     transition: none;
   }
   .rz-answer__options {
-    column-gap: 32px;
+    column-gap: 24px;
   }
   .rz-option {
-    min-height: 53px;
+    min-height: 49px;
     font-size: clamp(17px, 1.82cqw, 20px);
+  }
+  [dir='ltr'] .rz-option {
+    gap: 10px;
+    font-size: 17px;
   }
 }
 

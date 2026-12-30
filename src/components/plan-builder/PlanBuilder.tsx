@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, buttonClass, Container, cx } from '@/components/ui';
 import { JourneyBar, JourneyCount } from '@/components/site/JourneyBar';
-import { t, type Lang } from '@/i18n/core';
+import { t, tn, type Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
 import { AnswerPanels, type AnswerStep } from './AnswerPanels';
+import { declined, reconcile, setDeclined } from './declined';
 import { DraftFailureAlert } from './DraftFailureAlert';
 import { RecommendationList } from './RecommendationList';
 import { useDraftEvents } from './useDraftEvents';
@@ -38,6 +39,10 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   // Saved answers are suggested for straight away (below), so the first paint already says so.
   const [loading, setLoading] = useState(returning);
   const [failed, setFailed] = useState(false);
+  /** Pressed «اقترح المناسبات» without a sector and a field to suggest for. */
+  const [unanswered, setUnanswered] = useState(false);
+  /** Everything suggested was just put in the calendar. */
+  const [autoAdded, setAutoAdded] = useState(false);
   const draft = useDraftEvents(initial.events);
 
   const latest = useRef({ sel, startMonth });
@@ -56,7 +61,10 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
     }).catch(() => {});
   };
 
+  const answered = Boolean(sel.sector && sel.fields.length);
+
   const change = (nextSel: Selections, nextMonth: string) => {
+    if (nextSel.sector && nextSel.fields.length) setUnanswered(false);
     setSel(nextSel);
     setStartMonth(nextMonth);
     latest.current = { sel: nextSel, startMonth: nextMonth };
@@ -91,7 +99,8 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
     resultsTitle.current?.scrollIntoView();
   }, [recs]);
 
-  const recommend = async () => {
+  /** `fill` (the button, not a returning visit) also puts every suggestion in the calendar. */
+  const recommend = async (fill: boolean) => {
     setLoading(true);
     setFailed(false);
     try {
@@ -102,7 +111,18 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
         body: JSON.stringify({ selections: sel, startMonth }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      setRecs((await res.json()).items);
+      const items: Recommendation[] = (await res.json()).items;
+      if (fill) {
+        const { add, remove } = reconcile({
+          before: (recs ?? []).map((r) => r.eventId),
+          now: items.map((r) => r.eventId),
+          has: draft.has,
+          declined: declined(),
+        });
+        draft.change(add, remove);
+        setAutoAdded(items.length > 0);
+      }
+      setRecs(items);
     } catch {
       setFailed(true);
     } finally {
@@ -115,12 +135,11 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   useEffect(() => {
     if (autoRan.current) return;
     autoRan.current = true;
-    if (returning) void recommend();
+    if (returning) void recommend(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const highNotAdded = (recs ?? []).filter((r) => r.band === 'high' && !draft.has(r.eventId));
-  const hasHigh = (recs ?? []).some((r) => r.band === 'high');
 
   const failure = draft.failure && (
     <DraftFailureAlert lang={lang} failure={draft.failure} onDismiss={draft.clearFailure} testId="plan-error" />
@@ -175,12 +194,18 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
           disabled={loading}
           aria-busy={loading}
           onClick={() => {
+            if (!answered) return setUnanswered(true);
             goToResults.current = true;
-            void recommend();
+            void recommend(true);
           }}
         >
           {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
         </button>
+        {unanswered && (
+          <p role="alert" data-testid="plan-need-answers" className="rz-glass-note">
+            {t(lang, 'plan.needAnswers')}
+          </p>
+        )}
       </AnswerPanels>
 
       <Container className="py-16 md:py-24">
@@ -211,18 +236,25 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
               >
                 {t(lang, 'plan.results.title')}
                 <span className="tabular font-label text-sm font-medium text-muted">
-                  {recs.length} {t(lang, 'plan.results.count')}
+                  {tn(lang, 'plan.results.count', recs.length)}
                 </span>
               </h2>
-              <Button
-                variant="secondary"
-                data-testid="add-high"
-                disabled={highNotAdded.length === 0}
-                onClick={() => draft.add(highNotAdded.map((r) => r.eventId))}
-              >
-                {t(lang, hasHigh ? 'plan.addAllHigh' : 'plan.addAllHigh.none')}
-              </Button>
+              {highNotAdded.length > 0 && (
+                <Button
+                  variant="secondary"
+                  data-testid="add-high"
+                  onClick={() => draft.add(highNotAdded.map((r) => r.eventId))}
+                  className="self-start sm:self-auto"
+                >
+                  {t(lang, 'plan.addAllHigh')}
+                </Button>
+              )}
             </div>
+            {autoAdded && draft.failure !== 'add' && (
+              <Alert tone="info" testId="auto-added" className="mb-6" onDismiss={() => setAutoAdded(false)} dismissLabel={t(lang, 'calendar.err.dismiss')}>
+                {t(lang, 'plan.results.autoAdded')}
+              </Alert>
+            )}
             {recs.length === 0 ? (
               <p className="border-t-2 border-ink py-8 text-muted">{t(lang, 'plan.results.empty')}</p>
             ) : (
@@ -231,7 +263,16 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
                 lang={lang}
                 has={draft.has}
                 isBusy={draft.isBusy}
-                onToggle={(id) => (draft.has(id) ? draft.remove(id) : draft.add([id]))}
+                onAdd={draft.add}
+                onRemove={(ids) => {
+                  // Emptying the whole list starts it over; it says nothing about each occasion.
+                  const all = ids.length === recs.length;
+                  if (all) {
+                    draft.change([], ids);
+                    setDeclined([]);
+                  } else draft.remove(ids);
+                  setAutoAdded(false);
+                }}
               />
             )}
           </section>
@@ -247,7 +288,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
             </Link>
           }
         >
-          <JourneyCount count={draft.count} suffix={t(lang, 'plan.bar.suffix')} testId="plan-bar" />
+          <JourneyCount lang={lang} count={draft.count} testId="plan-bar" />
         </JourneyBar>
       ) : (
         failure && (

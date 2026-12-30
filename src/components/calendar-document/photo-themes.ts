@@ -1,10 +1,16 @@
 /**
- * The photo template's twelve month themes. Each month has its own photo (public/calendar/photos/
- * MM.webp, 1-based; its right half arrives already frosted) and a tint taken from that frosted half, laid over the frosted panel so white text
+ * The photo template's twelve month themes. Each month has its own photo (public/calendar/photos,
+ * MM.jpg, 1-based; its right half arrives already frosted) and a tint taken from that frosted half, laid over the frosted panel so white text
  * always reads. A month whose photo is not installed yet falls back to a soft gradient in its tint.
  * Months that carry a partner's logo in the reference calendar show it at the foot of the photo
  * (public/calendar/logos/MM.webp, already in the reference's white or colour treatment).
+ *
+ * Each picture comes in two weights: `full` for paper, and `light` for the screen (the studio's preview and the
+ * digital PDF). They are JPEGs because Chromium puts a JPEG in the PDF as it is, and unpacks anything else.
  */
+export type ArtWeight = 'full' | 'light';
+
+export const photoSrc = (weight: ArtWeight, name: string) => `/calendar/photos/${weight}/${name}.jpg`;
 
 type Theme = {
   /** The frosted panel's tint (and the fallback gradient's base). */
@@ -41,7 +47,7 @@ export type MonthTheme = Required<Omit<Theme, 'logo'>> & {
   logo: { src: string; name: string; width: number } | null;
 };
 
-export function monthTheme(month0: number): MonthTheme {
+export function monthTheme(month0: number, weight: ArtWeight): MonthTheme {
   const n = month0 + 1;
   const mm = String(n).padStart(2, '0');
   const { logo, ...theme } = THEMES[month0];
@@ -49,7 +55,7 @@ export function monthTheme(month0: number): MonthTheme {
     shade: [12, 34],
     ...theme,
     n,
-    photo: PHOTO_MONTHS.has(n) ? `/calendar/photos/${mm}.webp` : null,
-    logo: logo ? { ...logo, src: `/calendar/logos/${mm}.webp` } : null,
+    photo: PHOTO_MONTHS.has(n) ? photoSrc(weight, mm) : null,
+    logo: logo ? { ...logo, src: `/calendar/logos/${weight === 'light' ? 'light/' : ''}${mm}.webp` } : null,
   };
 }

@@ -96,7 +96,7 @@ for (const run of RUNS) {
     await page.getByTestId('sector-private').click();
     await page.getByTestId('chip-retail').click();
     await page.getByTestId('step-use').click();
-    await page.getByTestId('chip-marketing').click();
+    await page.getByTestId('answer-use').getByTestId('chip-marketing').click();
     // A start month the picker offers whose span holds a seeded White Friday (default first), so the
     // journey does not depend on the current year having one.
     const select = page.getByTestId('start-month');
@@ -118,10 +118,8 @@ for (const run of RUNS) {
     const whiteFridayCard = cards.filter({ hasText: run.whiteFriday });
     await expect(whiteFridayCard).toHaveCount(1);
 
-    await page.getByTestId('add-high').click();
-    await expect(page.getByTestId('plan-count')).toHaveText(String(high.length));
-    await expect(page.getByTestId('add-high')).toBeDisabled();
-    const added = high.length;
+    const added = items.length;
+    await expect(page.getByTestId('plan-bar')).toHaveAttribute('data-count', String(added));
     await expect(whiteFridayCard.getByTestId('rec-toggle')).toHaveAttribute('aria-pressed', 'true');
     for (const c of await page.context().cookies()) if (c.name === 'rz_draft') draftTokens.push(c.value);
     await noHorizontalScroll(page, 'landing with results');
@@ -131,7 +129,7 @@ for (const run of RUNS) {
     // ---- calendar: White Friday in its month ----
     await page.getByTestId('plan-bar-link').click();
     await expect(page).toHaveURL(/\/calendar$/);
-    await expect(page.getByTestId('calendar-count')).toHaveText(String(added));
+    await expect(page.getByTestId('calendar-count')).toHaveAttribute('data-count', String(added));
     await page.getByTestId(`strip-${whiteFridayMonth}`).click();
     const whiteFridayPills = page.locator(`[data-testid^="day-${whiteFridayMonth}-"]`).getByTestId('pill');
     await expect(whiteFridayPills.filter({ hasText: run.whiteFriday })).toHaveCount(1);
@@ -158,6 +156,7 @@ for (const run of RUNS) {
     await expect(page.getByTestId('format-A4')).toBeChecked();
     await expect(page.getByTestId('dl-org')).toHaveValue(run.org);
     await expect(page.getByTestId('dl-sector')).toHaveValue('private');
+    await expect(page.getByTestId('format-digital')).toBeChecked();
     await page.getByTestId('dl-email').fill(run.email);
     await noHorizontalScroll(page, 'download dialog');
     await page.getByTestId('download-submit').click();
@@ -172,7 +171,8 @@ for (const run of RUNS) {
     const file = page.getByTestId('file-roznamah-wall-A4.pdf');
     await expect(file).toBeVisible({ timeout: 90_000 });
     await expect(page.getByTestId('download-page')).toHaveAttribute('data-state', 'ready');
-    await expect(page.getByTestId('file-details')).toHaveText(run.pages);
+    await expect(page.getByTestId('file-roznamah-digital.pdf')).toBeVisible();
+    await expect(page.getByTestId('file-details')).toHaveText([run.pages, run.pages]);
     await noHorizontalScroll(page, 'download page');
     await shot(page, run, 'download');
 

@@ -14,16 +14,15 @@ test.afterAll(async () => {
   await sql.end();
 });
 
-/** Answers, asks for suggestions and adds the high matches; returns how many. */
+/** Answers and asks for suggestions, which all go in the calendar; returns how many. */
 async function plan(page: Page) {
   await page.goto('/');
   await page.getByTestId('sector-private').click();
   await page.getByTestId('chip-retail').click();
   await page.getByTestId('recommend-btn').click();
   await expect(page.getByTestId('rec-card').first()).toBeVisible();
-  await page.getByTestId('add-high').click();
-  await expect(page.getByTestId('add-high')).toBeDisabled();
-  const n = Number(await page.getByTestId('plan-count').innerText());
+  await expect(page.locator('[data-testid="rec-toggle"][aria-busy]')).toHaveCount(0);
+  const n = Number(await page.getByTestId('plan-bar').getAttribute('data-count'));
   expect(n).toBeGreaterThan(1);
   return n;
 }
@@ -68,9 +67,9 @@ test('the browser Back button shows the saved work, not the page as it first loa
   await page.getByTestId('plan-bar-link').click();
   await page.getByTestId('view-list').click();
   await page.getByTestId('list-remove').first().click();
-  await expect(page.getByTestId('calendar-count')).toHaveText(String(n - 1));
+  await expect(page.getByTestId('calendar-count')).toHaveAttribute('data-count', String(n - 1));
   await page.goBack();
-  await expect(page.getByTestId('plan-count')).toHaveText(String(n - 1));
+  await expect(page.getByTestId('plan-bar')).toHaveAttribute('data-count', String(n - 1));
   await expect(page.getByTestId('sector-private')).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByTestId('nav-studio').click();

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { cx, focusRing } from '@/components/ui';
+import { splitCount, tn, type Lang } from '@/i18n/core';
 
 /**
  * The floating purple bar every stage shares: the way back at the start, where you stand in the middle,
@@ -57,17 +58,24 @@ export function JourneyBar({
   );
 }
 
-/** «11 مناسبة في تقويمك» — the count as the bar's figure. */
-export function JourneyCount({ count, suffix, testId }: { count: number; suffix: string; testId: string }) {
+/** «3 مناسبات في تقويمك»: the count as the bar's figure, the noun in the form its number takes. */
+export function JourneyCount({ lang, count, testId }: { lang: Lang; count: number; testId: string }) {
+  const [figure, rest] = splitCount(tn(lang, 'plan.bar.suffix', count), count);
   return (
-    <p className="flex items-baseline gap-2 font-label text-sm text-on-brand-muted" data-testid={testId}>
-      <span
-        data-testid={testId === 'plan-bar' ? 'plan-count' : undefined}
-        className="tabular font-display text-[26px] leading-none font-extrabold text-white"
-      >
-        {count}
-      </span>{' '}
-      {suffix}
+    <p
+      className="flex items-baseline gap-2 font-label text-sm leading-tight text-on-brand-muted"
+      data-testid={testId}
+      data-count={count}
+    >
+      {figure && (
+        <span
+          data-testid={testId === 'plan-bar' ? 'plan-count' : undefined}
+          className="tabular font-display text-[26px] leading-none font-extrabold text-white"
+        >
+          {figure}
+        </span>
+      )}{' '}
+      {rest}
     </p>
   );
 }

@@ -31,7 +31,10 @@ const rows: Record<TaxonomyGroup, Row[]> = {
     ['real_estate', 'العقار والإنشاءات', 'Real estate & construction'],
     ['logistics', 'النقل والخدمات اللوجستية', 'Transport & logistics'],
     ['food_hospitality', 'الأغذية والضيافة', 'Food & hospitality'],
-    ['hr', 'الموارد البشرية والعمل', 'HR & labour'],
+    ['hr', 'الموارد البشرية والعمل', 'HR & labor'],
+    ['pr', 'العلاقات العامة', 'Public relations'],
+    ['marketing', 'التسويق', 'Marketing'],
+    ['media', 'الإعلام', 'Media'],
   ],
   audience: [
     ['general', 'الجمهور العام', 'General public'],
@@ -43,7 +46,7 @@ const rows: Record<TaxonomyGroup, Row[]> = {
     ['disability', 'ذوو الإعاقة', 'Persons with disabilities'],
     ['employees', 'الموظفون', 'Employees'],
     ['professionals', 'المختصون', 'Professionals'],
-    ['customers', 'العملاء/المستهلكون', 'Customers / consumers'],
+    ['customers', 'العملاء والمستهلكون', 'Customers and consumers'],
   ],
   use: [
     ['awareness', 'حملة توعوية', 'Awareness campaign'],
