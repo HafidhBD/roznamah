@@ -1329,6 +1329,10 @@
   top: 47mm;
   margin: 0;
 }
+/* One name alone stands midway between the top and the Hijri months. */
+.rzp-page[data-kind='month'] .rzp-names:has(> :only-child) {
+  top: 56mm;
+}
 .rzp-page[data-kind='month'] .rzp-month-ar {
   font-size: 40pt;
   font-weight: 300;
@@ -1436,4 +1440,10 @@
   left: auto;
   right: 9mm;
   bottom: 5.5mm;
+}
+
+/* The digital PDF: every shadowed word becomes a picture of its own in the file, a thousand in all, which makes
+   phones slow to turn its pages. Text sits on the tinted panel, so it reads without them. */
+.rz-doc[data-digital] * {
+  text-shadow: none;
 }

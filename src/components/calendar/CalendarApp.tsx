@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, buttonClass, Container, cx, focusRing, SegmentedControl } from '@/components/ui';
 import { JourneyBar, JourneyCount } from '@/components/site/JourneyBar';
-import { t, type Lang } from '@/i18n/core';
+import { splitCount, t, tn, type Lang } from '@/i18n/core';
 import { DraftFailureAlert } from '@/components/plan-builder/DraftFailureAlert';
 import { useDraftEvents } from '@/components/plan-builder/useDraftEvents';
 import type { CalendarEventView } from '@/lib/draft';
@@ -92,7 +92,8 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
   const failureText =
     draft.failure && !dismissed ? t(lang, draft.failure === 'add' ? 'calendar.err.add' : 'calendar.err.remove') : null;
   const dayItems = day ? items.filter((it) => covers(it.occ, day)) : [];
-  const empty = draft.events.length === 0;
+  const empty = draft.count === 0;
+  const [figure, countText] = splitCount(tn(lang, 'calendar.count', draft.count), draft.count);
 
   const openCustom = (date?: string) => {
     const d = date ?? (month.key === today.slice(0, 7) ? today : `${month.key}-01`);
@@ -123,14 +124,17 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
             <h1 className="font-display text-[44px] leading-[1.05] font-black text-white md:text-[64px]">
               {t(lang, 'calendar.title')}
             </h1>
-            <p className="flex items-baseline gap-2.5 font-label text-sm font-medium text-on-brand-muted">
-              <span
-                data-testid="calendar-count"
-                className="tabular font-display text-[32px] leading-none font-extrabold text-white md:text-[40px]"
-              >
-                {draft.count}
-              </span>{' '}
-              {t(lang, 'calendar.count')}
+            <p
+              data-testid="calendar-count"
+              data-count={draft.count}
+              className="flex items-baseline gap-2.5 font-label text-sm font-medium text-on-brand-muted"
+            >
+              {figure && (
+                <span className="tabular font-display text-[32px] leading-none font-extrabold text-white md:text-[40px]">
+                  {figure}
+                </span>
+              )}{' '}
+              {countText}
             </p>
           </div>
           <Button variant="inverse" size="lg" data-testid="add-custom" onClick={() => openCustom()}>
@@ -308,7 +312,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
             </Link>
           }
         >
-          <JourneyCount count={draft.count} suffix={t(lang, 'plan.bar.suffix')} testId="journey-count" />
+          <JourneyCount lang={lang} count={draft.count} testId="journey-count" />
         </JourneyBar>
       )}
 

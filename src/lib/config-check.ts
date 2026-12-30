@@ -51,9 +51,14 @@ function mailProblems(env: Env, set: (k: string) => boolean): string[] {
 /** Reserved example domains (RFC 2606): never a real mailbox. */
 const EXAMPLE_DOMAIN = /@(?:[^@]+\.)?example\.(?:com|net|org)$/i;
 
+/** The company's own mailbox, shown when the configured address is only the server's host name, which takes no mail. */
+const COMPANY_EMAIL = 'info@waves.sa';
+const SERVER_HOST = /@srv\d+\.hstgr\.cloud$/i;
+
 /** The address /privacy shows for deletion requests, or null when none is configured. */
 export function privacyContact(env: Env = process.env): string | null {
   const email = env.PRIVACY_EMAIL?.trim();
+  if (email && SERVER_HOST.test(email)) return COMPANY_EMAIL;
   return email && !EXAMPLE_DOMAIN.test(email) ? email : null;
 }
 

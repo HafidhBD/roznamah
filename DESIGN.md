@@ -323,13 +323,21 @@ A ruled 6px track; the active segment is solid purple with white text. Arrow key
 A 44×24 square-cornered track (3px) with an 18px square knob; purple when on.
 
 ### Closing band
-The approved footer artwork, rebuilt live (`ClosingBand`, `public/band`): plum with the hero's photographs sunk into it. At the start, the invitation («اختر قطاعك ومجالك..») in Thmanyah Light with the glass button; in the middle, the two printed desk calendars; at the end, the Great Place To Work badge over the «الحي يحييك» and Waves marks. Text and button are never part of the picture. Below 64rem the three parts stack. The white colophon stays under it.
+The approved footer artwork, rebuilt live (`ClosingBand`, `public/band`): plum with the hero's photographs sunk into it. At the start, the invitation («اختر قطاعك ومجالك») in Thmanyah Light with the glass button; in the middle, the two printed wall calendars; at the end, the Great Place To Work badge over the «الحي يحييك» and Waves marks. Text and button are never part of the picture. Below 64rem the three parts stack. The white colophon stays under it.
 
 ### Glass button (`.rz-glass-btn`)
 For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. White solid buttons on plum are reserved for "next" inside an open card.
 
 ### Plan Builder (signature)
 Four standing cards on a full-bleed plum stage (`AnswerPanels`), a silver ribbon passing behind them and an offset purple back card behind each. One card is open and wide with its options in two columns read downward (a round tick for the single-choice sector, square ticks elsewhere; chosen = silver tick and bold label), the count in words («اخترت مجالين») and a white "next" button; the closed ones are plum-washed photographs with a light numeral, the title, and the answer («حكومي ✓») or «اختياري». Choosing a sector opens the next card by itself after 380ms unless the visitor does something else or has already answered it. From 64rem the cards stand side by side and widths ease over 640ms; below, they stack and open downward. When a card opens, focus moves to its title. The start month is a bare bold select; «اقترح المناسبات» is a glass button. Until suggestions exist, a short white strip says where they will appear, and keeps the stage apart from the closing band. The final kaf of the display headings uses Thmanyah's long alternate (`ss01`), as in the artwork.
+
+### Phone hero, and the cost of motion
+On phones the hero is re-set, not shrunk: the two big columns stand whole at the screen's edges, in front of the ribbon; the small ones, dimmed, look out from behind the year. Phones get the changing photographs and a short entrance in `opacity` and `transform` alone. Moving masks, blend modes, blurs and endless loops start at 768px, and every loop stops while the hero is off screen.
+
+Pictures come in the size they are shown at (`-800`, `-1100`, `phone/`, `-strip`), and a changed picture that must show at once gets a new file name, because browsers keep the old one for a day. Fonts are WOFF2 in `public/fonts`; only the first screen's two weights are preloaded.
+
+### Everything suggested is in
+Asking for suggestions puts all of them in the calendar, and the visitor takes out what does not suit: each line's button reads «مضافة», and one button removes or adds all that the filter shows. Changes show at once and are saved behind the visitor. What was taken out stays out when suggestions are asked for again.
 
 ### Suggestions index
 Rows, not cards, and no label above the title: purple rank numeral, Title Small occasion name, then a tag row led by the kind (square colour marker and kind name) followed by the reasons, minus any reason that only restates the kind, Gregorian date with confirmed/estimated badge and Hijri line, a square 6px fit bar with the score, and the add toggle (secondary "add", primary "added"). An added row takes the Lavender Wash.
@@ -361,7 +369,7 @@ Tables, inline styles and the literal palette constant; Waves logo, Readex headi
 ### Calendar Document (print)
 Modern, official and photo templates in the customer's palette, out-of-month days quiet, cell line budgets measured in millimetres, never-clipped «+N» lines, grids sized to the month's weeks.
 
-The photo template's cover is the supplied artwork (`public/calendar/cover-2027.webp`): plum cloth, the year woven with the ribbon, the calligraphy. Only the customer's own words are added: logo or name above the year, title, subtitle and (when the calendar does not start in January) the range under the calligraphy, contacts at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
+The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon, the calligraphy. Only the customer's own words are added: logo or name above the year, title, subtitle and (when the calendar does not start in January) the range under the calligraphy, contacts at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
 
 The signature (`WavesStamp`) is two lines, «تصميم وإعداد» over the Waves logo, flush with the right edge at the foot of every page of every template.
 

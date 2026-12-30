@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
 import type { CustomPayload, CustomResult } from '@/components/plan-builder/useDraftEvents';
 import { Button, cx, focusRing, inputClass } from '@/components/ui';
+import { colorName } from '@/lib/color-names';
 import { Modal } from './Modal';
 import { monthLabel, pad, spanMonths } from './util';
 
@@ -109,14 +110,14 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
         </label>
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1.5 font-label text-sm font-medium text-ink">{t(lang, 'calendar.custom.date')}</legend>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
             <select
               data-testid="custom-day"
               aria-label={t(lang, 'calendar.custom.day')}
               value={Number(date.slice(8, 10))}
               onChange={(e) => pickDate(monthKey, Number(e.target.value))}
               aria-invalid={!!errors.date}
-              className={`${field} w-24 shrink-0`}
+              className={field}
             >
               {Array.from({ length: daysInMonth }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
@@ -150,7 +151,8 @@ export function CustomEventForm({ lang, min, max, defaultDate, primary, onSubmit
                 type="button"
                 data-testid={`custom-color-${c.slice(1)}`}
                 aria-pressed={color === c}
-                aria-label={c}
+                aria-label={colorName(lang, c)}
+                title={colorName(lang, c)}
                 onClick={() => setColor(c)}
                 className={cx(
                   'size-10 rounded-tag border-2 border-white transition-shadow duration-150',

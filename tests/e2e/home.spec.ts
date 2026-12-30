@@ -136,7 +136,7 @@ test('the closing band carries the invitation, the printed calendar and the mark
   await page.goto('/');
   const band = page.getByTestId('closing-band');
   await band.scrollIntoViewIfNeeded();
-  await expect(band.getByRole('heading')).toHaveText('اختر قطاعك ومجالك..');
+  await expect(band.getByRole('heading')).toHaveText('اختر قطاعك ومجالك');
   await expect(band.getByRole('link', { name: 'خطّط تقويمك' })).toHaveAttribute('href', '#plan');
   await expect(band.getByAltText('Great Place To Work')).toBeVisible();
   await expect
@@ -192,9 +192,9 @@ test('with the plan bar showing, the footer controls stay reachable', async ({ b
     const page = await ctx.newPage();
     await page.goto('/');
     await page.getByTestId('sector-private').click();
+    await page.getByTestId('chip-retail').click();
     await page.getByTestId('recommend-btn').click();
-    await page.getByTestId('rec-card').first().getByTestId('rec-toggle').click();
-    await expect(page.getByTestId('plan-count')).toHaveText('1');
+    await expect(page.getByTestId('plan-bar')).toBeVisible();
     await remember(ctx);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect
@@ -216,9 +216,9 @@ test('with the plan bar showing, the footer tint reaches the end of the page', a
   const page = await ctx.newPage();
   await page.goto('/');
   await page.getByTestId('sector-private').click();
+  await page.getByTestId('chip-retail').click();
   await page.getByTestId('recommend-btn').click();
-  await page.getByTestId('rec-card').first().getByTestId('rec-toggle').click();
-  await expect(page.getByTestId('plan-count')).toHaveText('1');
+  await expect(page.getByTestId('plan-bar')).toBeVisible();
   await remember(ctx);
   const gap = await page.getByTestId('site-footer').evaluate((el) => {
     return document.documentElement.scrollHeight - Math.round(el.getBoundingClientRect().bottom + scrollY);

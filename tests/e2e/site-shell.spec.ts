@@ -84,3 +84,30 @@ test('privacy marks a missing contact address instead of linking a made-up one',
   await expect(page.locator('a[href^="mailto:"][href*="example."]')).toHaveCount(0);
   await expect(page.getByTestId('privacy-email-unset')).toBeVisible();
 });
+
+test('an address the site does not have gets the site’s own page, in the visitor’s language', async ({ page }) => {
+  const res = await page.goto('/no-such-page');
+  expect(res!.status()).toBe(404);
+  await expect(page.getByTestId('not-found')).toContainText('تعذّر العثور على هذه الصفحة');
+  await expect(page.getByTestId('nav-calendar').first()).toBeVisible();
+  await page.getByTestId('not-found').getByRole('link').click();
+  await expect(page.getByTestId('hero')).toBeVisible();
+});
+
+test('on a phone the two big hero columns stand in front of the ribbon, whole and in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const cols = await page.getByTestId('hero-photo').evaluateAll((all) =>
+    all.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width, z: Number(getComputedStyle(el).zIndex) };
+    }),
+  );
+  const ribbon = await page.locator('.rz-hero__center').evaluate((el) => Number(getComputedStyle(el).zIndex));
+  for (const c of [cols[0], cols[3]]) {
+    expect(c.z).toBeGreaterThan(ribbon);
+    expect(c.left).toBeGreaterThanOrEqual(0);
+    expect(c.right).toBeLessThanOrEqual(390);
+    expect(c.width).toBeGreaterThan(75);
+  }
+});

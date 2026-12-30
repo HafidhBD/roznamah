@@ -1,54 +1,29 @@
 import type { Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
+import { dateFormat, dateRange, fullDate, gregorianLocale, monthName, parseIso } from '@/lib/dates/labels';
 import type { Occurrence } from '@/lib/dates/occurrences';
 
 /** One occurrence of one draft event: the unit the month and list views render. */
 export type CalendarItem = { event: CalendarEventView; occ: Occurrence };
 
-export const parseIso = (iso: string) => new Date(`${iso}T12:00:00Z`);
+export { dateRange, fullDate, parseIso };
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 
-const locale = (lang: Lang) => (lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB');
-
-export function monthLabel(lang: Lang, year: number, month0: number, style: 'long' | 'short' = 'long') {
-  // en-GB abbreviates September as «Sept»; en-US keeps every short month at three letters.
-  return new Intl.DateTimeFormat(style === 'short' && lang === 'en' ? 'en-US' : locale(lang), {
-    timeZone: 'UTC',
-    month: style,
-    year: style === 'long' ? 'numeric' : undefined,
-  }).format(new Date(Date.UTC(year, month0, 1, 12)));
-}
+export const monthLabel = (lang: Lang, year: number, month0: number, style: 'long' | 'short' = 'long') =>
+  style === 'short' ? monthName(lang, year, month0, 'short') : `${monthName(lang, year, month0)} ${year}`;
 
 /** The month's name alone (no year), for the poster-scale month heading. */
-export function monthOnly(lang: Lang, year: number, month0: number) {
-  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', month: 'long' }).format(
-    new Date(Date.UTC(year, month0, 1, 12)),
-  );
-}
+export const monthOnly = (lang: Lang, year: number, month0: number) => monthName(lang, year, month0);
 
-export function dayLabel(lang: Lang, iso: string) {
-  return new Intl.DateTimeFormat(locale(lang), {
-    timeZone: 'UTC',
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(parseIso(iso));
-}
-
-export function shortDate(lang: Lang, iso: string) {
-  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(
+export const dayLabel = (lang: Lang, iso: string) =>
+  dateFormat(gregorianLocale(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(
     parseIso(iso),
   );
-}
 
-export function weekdayLabel(lang: Lang, dow: number, style: 'short' | 'long' = 'short') {
+export const weekdayLabel = (lang: Lang, dow: number, style: 'short' | 'long' = 'short') =>
   // 2027-01-03 is a Sunday.
-  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', weekday: style }).format(
-    new Date(Date.UTC(2027, 0, 3 + dow, 12)),
-  );
-}
+  dateFormat(gregorianLocale(lang), { weekday: style }).format(new Date(Date.UTC(2027, 0, 3 + dow, 12)));
 
 export function flattenItems(events: CalendarEventView[]): CalendarItem[] {
   return events

@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Modal } from '@/components/calendar/Modal';
 import { Alert, Button, cx, inputClass } from '@/components/ui';
-import { t, type Lang, type MessageKey } from '@/i18n/core';
-import type { PageFormat } from '@/lib/print-sizes';
+import { t, tn, type Lang, type MessageKey } from '@/i18n/core';
+import { DIGITAL_FORMAT, type PageFormat } from '@/lib/print-sizes';
 
 export type SectorOption = { key: string; label: string };
 
@@ -29,13 +29,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^(05\d{8}|\+9665\d{8})$/;
 const SIZES: Size[] = ['A4', 'A3'];
 
-function validate(v: { email: string; orgName: string; phone: string; sizes: Size[] }) {
+function validate(v: { email: string; orgName: string; phone: string; formats: PageFormat[] }) {
   const errors: Partial<Record<FieldName, MessageKey>> = {};
   if (!EMAIL.test(v.email.trim())) errors.email = 'dl.err.email';
   if (!v.orgName.trim()) errors.orgName = 'dl.err.org';
   const phone = v.phone.replace(/[\s-]/g, '');
   if (phone && !PHONE.test(phone)) errors.phone = 'dl.err.phone';
-  if (!v.sizes.length) errors.formats = 'dl.err.formats';
+  if (!v.formats.length) errors.formats = 'dl.err.formats';
   return errors;
 }
 
@@ -43,12 +43,15 @@ function Field({
   id,
   label,
   error,
+  hint,
   lang,
   children,
 }: {
   id: string;
   label: string;
   error?: MessageKey;
+  /** Help that stays under the field while the visitor types. */
+  hint?: MessageKey;
   lang: Lang;
   children: ReactNode;
 }) {
@@ -58,6 +61,11 @@ function Field({
         {label}
       </label>
       {children}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="text-xs text-muted">
+          {t(lang, hint)}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} data-testid={`${id}-error`} className="text-[13px] text-danger">
           {t(lang, error)}
@@ -165,6 +173,7 @@ export function DownloadDialog({
   const uid = useId();
   const [sizes, setSizes] = useState<Size[]>(['A4']);
   const [bleed, setBleed] = useState(false);
+  const [digital, setDigital] = useState(true);
   const [email, setEmail] = useState('');
   const [orgName, setOrgName] = useState(initialOrg);
   const [sector, setSector] = useState(initialSector ?? '');
@@ -173,10 +182,14 @@ export function DownloadDialog({
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [serverError, setServerError] = useState<MessageKey | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
-  const errors = validate({ email, orgName, phone, sizes });
+  const formats: PageFormat[] = [
+    ...sizes.map((size) => ({ kind: 'wall' as const, size, bleed })),
+    ...(digital ? [DIGITAL_FORMAT] : []),
+  ];
+  const errors = validate({ email, orgName, phone, formats });
   const shown = (f: FieldName) => (submitted || touched[f] ? errors[f] : undefined);
   const blur = (f: FieldName) => () => setTouched((s) => ({ ...s, [f]: true }));
   const toggleSize = (size: Size, on: boolean) =>
@@ -193,7 +206,7 @@ export function DownloadDialog({
       document.getElementById(id(first!))?.focus();
       return;
     }
-    if (turnstileSiteKey && !captcha) return setServerError('dl.err.captcha');
+    if (turnstileSiteKey && !captcha) return setServerError(t(lang, 'dl.err.captcha'));
     setBusy(true);
     try {
       await beforeSubmit();
@@ -205,25 +218,29 @@ export function DownloadDialog({
           orgName: orgName.trim(),
           sector: sector || null,
           phone: phone.trim() || undefined,
-          formats: sizes.map((size) => ({ kind: 'wall', size, bleed })),
+          formats,
           turnstileToken: captcha ?? undefined,
         }),
       });
       if (res.ok) return setSentTo(email.trim());
       const body = await res.json().catch(() => ({}));
       const known: Record<string, MessageKey> = {
-        rate_limited: 'dl.err.rate_limited',
         captcha_failed: 'dl.err.captcha',
         email_failed: 'dl.err.email_failed',
       };
       if (body.error === 'invalid_body' && body.fields) {
         setTouched({ email: true, orgName: true, phone: true });
-        if (body.fields.email) return setServerError('dl.err.email');
-        if (body.fields.phone) return setServerError('dl.err.phone');
+        if (body.fields.email) return setServerError(t(lang, 'dl.err.email'));
+        if (body.fields.phone) return setServerError(t(lang, 'dl.err.phone'));
       }
-      setServerError(known[body.error] ?? 'dl.err.generic');
+      if (res.status === 429) {
+        const minutes = Number(body.retryMinutes) || 60;
+        const time = minutes >= 60 ? t(lang, 'dl.time.hour') : tn(lang, 'dl.time.minutes', minutes);
+        return setServerError(t(lang, 'dl.err.rate_limited').replace('{time}', time));
+      }
+      setServerError(t(lang, known[body.error] ?? 'dl.err.generic'));
     } catch {
-      setServerError('dl.err.generic');
+      setServerError(t(lang, 'dl.err.generic'));
     } finally {
       setBusy(false);
     }
@@ -287,6 +304,13 @@ export function DownloadDialog({
           >
             {t(lang, 'dl.formats')}
           </legend>
+          <FormatOption
+            testId="format-digital"
+            checked={digital}
+            onChange={setDigital}
+            title={t(lang, 'dl.format.digital')}
+            desc={t(lang, 'dl.format.digital.desc')}
+          />
           <div className="grid gap-2 sm:grid-cols-2">
             {SIZES.map((size) => (
               <FormatOption
@@ -299,13 +323,16 @@ export function DownloadDialog({
               />
             ))}
           </div>
-          <FormatOption
-            testId="format-bleed"
-            checked={bleed}
-            onChange={setBleed}
-            title={t(lang, 'dl.bleed')}
-            desc={t(lang, 'dl.bleed.desc')}
-          />
+          {/* Bleed belongs to the paper sizes, so it goes with them. */}
+          {sizes.length > 0 && (
+            <FormatOption
+              testId="format-bleed"
+              checked={bleed}
+              onChange={setBleed}
+              title={t(lang, 'dl.bleed')}
+              desc={t(lang, 'dl.bleed.desc')}
+            />
+          )}
           {shown('formats') && (
             <p id={`${id('formats')}-error`} data-testid="formats-error" className="text-[13px] text-danger">
               {t(lang, 'dl.err.formats')}
@@ -364,7 +391,7 @@ export function DownloadDialog({
                 ))}
               </select>
             </Field>
-            <Field id={id('phone')} label={t(lang, 'dl.phone')} error={shown('phone')} lang={lang}>
+            <Field id={id('phone')} label={t(lang, 'dl.phone')} error={shown('phone')} hint="dl.phone.hint" lang={lang}>
               <input
                 id={id('phone')}
                 data-testid="dl-phone"
@@ -377,8 +404,7 @@ export function DownloadDialog({
                 onChange={(e) => setPhone(e.target.value)}
                 onBlur={blur('phone')}
                 aria-invalid={Boolean(shown('phone'))}
-                aria-describedby={describedBy('phone')}
-                placeholder="05XXXXXXXX"
+                aria-describedby={describedBy('phone') ?? `${id('phone')}-hint`}
                 className={cx(inputClass, 'text-start')}
               />
             </Field>
@@ -389,12 +415,20 @@ export function DownloadDialog({
 
         {serverError && (
           <Alert tone="danger" testId="download-error">
-            {t(lang, serverError)}
+            {serverError}
           </Alert>
         )}
 
         <div className="flex flex-col gap-2">
-          <Button type="submit" size="lg" data-testid="download-submit" loading={busy}>
+          <Button
+            type="submit"
+            size="lg"
+            data-testid="download-submit"
+            loading={busy}
+            // Pressing it must not first leave the field: the field's error would appear and move the button away
+            // from under the finger, and the press would be lost.
+            onMouseDown={(e) => e.preventDefault()}
+          >
             {t(lang, busy ? 'dl.submitting' : 'dl.submit')}
           </Button>
           <p data-testid="download-notice" className="text-center text-xs leading-relaxed text-muted">

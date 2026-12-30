@@ -23,8 +23,9 @@ test.afterAll(async () => {
 const START = '2027-01-01';
 const NATIONAL = 'اليوم الوطني';
 
-async function seed(page: Page, titles: string[]) {
-  expect((await page.request.patch('/api/draft', { data: { startMonth: START } })).ok()).toBeTruthy();
+async function seed(page: Page, titles: string[], design?: { language: string }) {
+  const data = { startMonth: START, ...(design && { design }) };
+  expect((await page.request.patch('/api/draft', { data })).ok()).toBeTruthy();
   if (titles.length) {
     const recs = await page.request.post('/api/recommendations', {
       data: { selections: { sector: null, fields: [], audiences: [], uses: [] }, startMonth: START },
@@ -57,7 +58,7 @@ test('the photo template is the default, first of the three cards', async ({ pag
 });
 
 test('a photo month page: photo, frosted panel, both month names, stacked year, one row per week', async ({ page }) => {
-  await seed(page, []);
+  await seed(page, [], { language: 'bi' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
   await goToPage(page, 2); // February 2027
@@ -169,7 +170,7 @@ test('the cover is the supplied 2027 artwork, with the signature at the right an
   await page.goto('/studio');
   const cover = preview(page).locator('[data-page="cover"]');
   const art = cover.locator('.rzp-photo');
-  await expect(art).toHaveAttribute('src', '/calendar/cover-2027.webp');
+  await expect(art).toHaveAttribute('src', '/calendar/photos/light/cover-2027.jpg');
   await expect.poll(() => art.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(cover.locator('[data-waves-stamp]')).toBeVisible();
   await expect(cover).toHaveText('تصميم وإعداد');
@@ -186,7 +187,7 @@ test('a calendar of another year keeps the cover’s cloth and ribbon with its o
   expect((await page.request.patch('/api/draft', { data: { startMonth: '2028-01-01' } })).ok()).toBeTruthy();
   await page.goto('/studio');
   const cover = preview(page).locator('[data-page="cover"]');
-  await expect(cover.locator('.rzp-photo')).toHaveAttribute('src', '/calendar/cover-blank.webp');
+  await expect(cover.locator('.rzp-photo')).toHaveAttribute('src', '/calendar/photos/light/cover-blank.jpg');
   await expect(cover.locator('.rzp-cover-year')).toHaveText('2028');
 });
 
@@ -235,8 +236,8 @@ test('every month shows its own installed photo, and the cover its artwork', asy
   for (const index of [0, 1, 6, 12]) {
     await goToPage(page, index);
     const img = preview(page).locator('[data-page] img.rzp-photo');
-    const file = index === 0 ? 'cover-2027' : `photos/${String(index).padStart(2, '0')}`;
-    await expect(img).toHaveAttribute('src', `/calendar/${file}.webp`);
+    const file = index === 0 ? 'cover-2027' : String(index).padStart(2, '0');
+    await expect(img).toHaveAttribute('src', `/calendar/photos/light/${file}.jpg`);
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   }
 });
@@ -274,21 +275,28 @@ test('month geometry follows the reference: grid from 118 mm, occasions from ~20
   expect(g.listPt).toBeGreaterThanOrEqual(10.5);
 });
 
-test('as in the reference, the week runs left to right under English day names, even in Arabic', async ({ page }) => {
-  await seed(page, []);
-  await page.goto('/studio');
-  await goToPage(page, 9);
-  const month = preview(page).locator('[data-page="month"]');
-  const dows = month.locator('.rzp-dow');
-  await expect(dows).toHaveCount(7);
-  const first = (await dows.first().textContent())!.trim();
-  expect(first).toMatch(/^[A-Z][a-z]{2}$/);
-  const [a, b] = await Promise.all([dows.nth(0).boundingBox(), dows.nth(6).boundingBox()]);
-  expect(a!.x).toBeLessThan(b!.x);
-  const cells = month.locator('.rzp-grid > *');
-  const [c0, c6] = await Promise.all([cells.nth(0).boundingBox(), cells.nth(6).boundingBox()]);
-  expect(c0!.x).toBeLessThan(c6!.x);
-});
+for (const { language, first, ltr } of [
+  // As in the reference: a bilingual calendar's week runs left to right under English day names.
+  { language: 'bi', first: /^Sun/, ltr: true },
+  // One in Arabic alone is Arabic throughout: its month name, its day names and the way its week runs.
+  { language: 'ar', first: /^الأحد$/, ltr: false },
+]) {
+  test(`the week's names and direction in a ${language} calendar`, async ({ page }) => {
+    await seed(page, [], { language });
+    await page.goto('/studio');
+    await goToPage(page, 9);
+    const month = preview(page).locator('[data-page="month"]');
+    await expect(month.locator('.rzp-month-en')).toHaveCount(ltr ? 1 : 0);
+    const dows = month.locator('.rzp-dow');
+    await expect(dows).toHaveCount(7);
+    expect((await dows.first().textContent())!.trim()).toMatch(first);
+    const cells = month.locator('.rzp-grid > *');
+    for (const row of [dows, cells]) {
+      const [a, b] = await Promise.all([row.nth(0).boundingBox(), row.nth(6).boundingBox()]);
+      expect(a!.x < b!.x).toBe(ltr);
+    }
+  });
+}
 
 test('month names are set in the licensed display face as outlines; its font file never reaches the browser', async ({
   page,
@@ -298,7 +306,7 @@ test('month names are set in the licensed display face as outlines; its font fil
   page.on('request', (r) => {
     if (/serif-?display/i.test(r.url())) fontFiles.push(r.url());
   });
-  await seed(page, []);
+  await seed(page, [], { language: 'bi' });
   await page.goto('/studio');
   await goToPage(page, 9);
   const month = preview(page).locator('[data-page="month"]');
@@ -325,7 +333,7 @@ test('months from the reference carry their partner logo at the foot of the phot
   await goToPage(page, 1); // January: Sports Boulevard
   const month = preview(page).locator('[data-page="month"]');
   const logo = month.locator('img.rzp-partner');
-  await expect(logo).toHaveAttribute('src', '/calendar/logos/01.webp');
+  await expect(logo).toHaveAttribute('src', '/calendar/logos/light/01.webp');
   await expect(logo).toHaveAttribute('alt', 'المسار الرياضي');
   await expect
     .poll(() => logo.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth))

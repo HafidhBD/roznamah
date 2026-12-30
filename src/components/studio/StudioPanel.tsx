@@ -21,6 +21,7 @@ import { JourneyBar } from '@/components/site/JourneyBar';
 import { useReportCount } from '@/components/site/JourneyProvider';
 import { closeDownload, openDownload } from '@/components/site/nav';
 import { t, type Lang, type MessageKey } from '@/i18n/core';
+import { colorName } from '@/lib/color-names';
 import { FONT_KEYS, HEX_COLOR, TEMPLATE_KEYS, type Design, type TemplateKey } from '@/lib/design';
 import type { CalendarEventView } from '@/lib/draft';
 import { assembleSnapshot } from '@/lib/snapshot-core';
@@ -552,7 +553,7 @@ export function StudioPanel({
                         type="button"
                         data-testid="palette-swatch"
                         data-color={c}
-                        aria-label={c}
+                        aria-label={`${colorName(lang, c)} ${c}`}
                         title={c}
                         onClick={() => update({ [paletteTarget]: c })}
                         className={cx(

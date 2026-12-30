@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import '../globals.css';
-import { thmanyah } from '../fonts/thmanyah';
 import { ContentPolicy } from '@/components/ContentPolicy';
 import { getLang, t, type MessageKey } from '@/i18n';
 import { BottomSteps } from '@/components/site/JourneyNav';
@@ -37,21 +36,33 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     href: n.href,
     id: n.id,
     label: t(lang, n.key),
+    doneLabel: t(lang, n.id === 'home' ? 'nav.doneF' : 'nav.done'),
   }));
 
   return (
     <html lang={lang} dir={dir} data-scroll-behavior="smooth">
       <head>
         <ContentPolicy />
+        {/* The two weights the first screen is set in; the others load when a page uses them. */}
+        {['Regular', 'Medium'].map((w) => (
+          <link
+            key={w}
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            href={`/fonts/thmanyah/thmanyahsans-${w}.woff2`}
+            crossOrigin="anonymous"
+          />
+        ))}
       </head>
       <body
-        className={`${thmanyah.variable} rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}
+        className="rz-poster flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
       >
         <JourneyProvider initialCount={count}>
           <SiteHeader lang={lang} items={items} />
           <main className="flex-1">{children}</main>
           <SiteFooter lang={lang} />
-          <BottomSteps items={items} label={t(lang, 'nav.steps')} doneLabel={t(lang, 'nav.done')} />
+          <BottomSteps items={items} label={t(lang, 'nav.steps')} />
         </JourneyProvider>
       </body>
     </html>

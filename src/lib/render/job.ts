@@ -1,6 +1,6 @@
 /**
  * The `render-download` job: renders every requested format of a download to
- * FILES_DIR/<id>/roznamah-wall-<size>[-bleed].pdf and records the file list.
+ * FILES_DIR/<id>/ (see `fileName`) and records the file list.
  */
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';

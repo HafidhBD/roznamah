@@ -2,6 +2,8 @@ export type NavItem = {
   href: string;
   id: 'home' | 'calendar' | 'studio' | 'download';
   label: string;
+  /** Read after the name once the stage is behind the visitor, in the name's gender: «التقويم (مكتمل)». */
+  doneLabel: string;
 };
 
 /** The studio with the download dialog open: stage 4 has an address, so links, reload and Back all work. */

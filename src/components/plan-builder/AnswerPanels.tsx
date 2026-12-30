@@ -110,8 +110,11 @@ export function AnswerPanels({ lang, steps, children }: Props) {
                   data-testid={`answer-${step.key}`}
                 >
                   <div className="rz-answer__card">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- decoration, sized in CSS */}
-                    <img className="rz-answer__photo" src={`/plan/${i + 1}.webp`} alt="" loading="lazy" />
+                    <picture>
+                      <source media="(max-width: 63.99rem)" srcSet={`/plan/${i + 1}-strip.webp`} />
+                      {/* eslint-disable-next-line @next/next/no-img-element -- decoration, sized in CSS */}
+                      <img className="rz-answer__photo" src={`/plan/${i + 1}.webp`} alt="" loading="lazy" decoding="async" />
+                    </picture>
                     {!isOpen && (
                       <h3 className="rz-answer__closed">
                         <button

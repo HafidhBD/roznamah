@@ -180,7 +180,7 @@ function Cover({ ctx }: CoverProps) {
           <Second lang={langs.second}>{ctx.t2('doc.yearAtGlance')}</Second>
           {count > 0 && (
             <span className="rzm-glance-count">
-              {count} {ctx.t('doc.occasionsCount')}
+              {ctx.tn('calendar.count.short', count)}
             </span>
           )}
         </h3>

@@ -1,4 +1,5 @@
 import type { Lang } from '@/i18n/core';
+import { dateFormat } from './labels';
 
 export type HijriDate = { year: number; month: number; day: number };
 
@@ -36,12 +37,14 @@ export function hijriToGregorian(hYear: number, hMonth: number, hDay: number): D
   throw new Error(`No Gregorian date found for Hijri ${hYear}-${hMonth}-${hDay}`);
 }
 
+/** «1 شوال 1448 هـ», "1 Shawwal 1448 AH". */
 export function formatHijri(d: Date, lang: Lang): string {
-  const locale = lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-u-ca-islamic-umalqura-nu-latn';
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(d);
+  if (lang === 'ar')
+    return dateFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(d);
+  const { day, year } = toHijri(d);
+  return `${day} ${dateFormat('en-u-ca-islamic-umalqura-nu-latn', { month: 'long' }).format(d)} ${year} AH`;
 }

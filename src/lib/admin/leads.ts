@@ -35,6 +35,7 @@ export function leadWhere(f: LeadFilters): SQL | undefined {
 const riyadhDate = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 
 function formatLabel(f: FormatRequest): string {
+  if (f.kind === 'digital') return t('ar', 'admin.leads.format.digital');
   const base = `${t('ar', 'admin.leads.format.wall')} ${f.size}`;
   return f.bleed ? `${base} (${t('ar', 'admin.leads.format.bleed')})` : base;
 }

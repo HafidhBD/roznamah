@@ -43,7 +43,7 @@ test('month view, custom occasion add/remove, list view, back to home', async ({
   await page.getByTestId('nav-calendar').first().click();
   await expect(page).toHaveURL(/\/calendar$/);
 
-  await expect(page.getByTestId('calendar-count')).toHaveText('1');
+  await expect(page.getByTestId('calendar-count')).toHaveAttribute('data-count', '1');
   await page.getByTestId('strip-2027-09').click();
   await expect(page.getByTestId('month-title')).toContainText('2027');
   await expect(page.getByTestId('day-2027-09-23').getByTestId('pill')).toHaveText(NATIONAL);
@@ -59,7 +59,7 @@ test('month view, custom occasion add/remove, list view, back to home', async ({
   expect(labels.join(' ')).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
   await page.getByTestId('custom-submit').click();
   await expect(page.getByTestId('custom-form')).toBeHidden();
-  await expect(page.getByTestId('calendar-count')).toHaveText('2');
+  await expect(page.getByTestId('calendar-count')).toHaveAttribute('data-count', '2');
   await expect(page.getByTestId('day-2027-05-10').getByTestId('pill')).toHaveText('ذكرى تأسيس الشركة');
 
   // remove it from the day panel
@@ -68,7 +68,7 @@ test('month view, custom occasion add/remove, list view, back to home', async ({
   await expect(page.getByTestId('day-none')).toBeVisible();
   await page.getByTestId('modal-close').click();
   await expect(page.getByTestId('day-2027-05-10').getByTestId('pill')).toHaveCount(0);
-  await expect(page.getByTestId('calendar-count')).toHaveText('1');
+  await expect(page.getByTestId('calendar-count')).toHaveAttribute('data-count', '1');
 
   // list view: months in order, with the occasion in September
   await page.getByTestId('view-list').click();
@@ -146,13 +146,13 @@ test('failures are shown to the visitor, and the form validates inline', async (
   await page.goto('/calendar');
   await page.getByTestId('strip-2027-09').click();
 
-  await page.route('**/api/draft/events?id=*', (route) => route.fulfill({ status: 500, body: '{}' }));
+  await page.route('**/api/draft/events', (route) => route.fulfill({ status: 500, body: '{}' }));
   await page.getByTestId('day-2027-09-23').click();
   await page.getByTestId('day-remove').click();
   await expect(page.getByTestId('day-error')).toBeVisible();
   await expect(page.getByTestId('calendar-error')).toBeVisible();
   await expect(page.getByTestId('day-item')).toHaveCount(1);
-  await page.unroute('**/api/draft/events?id=*');
+  await page.unroute('**/api/draft/events');
   await page.getByTestId('modal-close').click();
 
   await page.getByTestId('add-custom').click();
@@ -171,7 +171,7 @@ test('failures are shown to the visitor, and the form validates inline', async (
   await page.getByTestId('custom-month').selectOption('2027-02');
   await page.getByTestId('custom-day').selectOption('2');
   await page.getByTestId('custom-submit').click();
-  await expect(page.getByTestId('custom-error-date')).toHaveText('التاريخ خارج فترة التقويم الممتدة 12 شهرًا.');
+  await expect(page.getByTestId('custom-error-date')).toHaveText('اختر تاريخًا ضمن فترة تقويمك (12 شهرًا).');
 });
 
 test('weekStart follows the draft design (Monday first)', async ({ page }) => {

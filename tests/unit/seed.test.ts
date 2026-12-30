@@ -26,7 +26,7 @@ describe('seed', () => {
     const second = await counts();
     expect(second).toEqual(first);
     expect(first.events).toBeGreaterThanOrEqual(60);
-    expect(first.terms).toBe(4 + 14 + 10 + 5);
+    expect(first.terms).toBe(4 + 17 + 10 + 5);
   });
 
   it('has the national day with the right date', async () => {

@@ -3,7 +3,7 @@ import { t, type Lang } from '@/i18n';
 
 /**
  * The closing band, from the approved footer artwork (public/band): the invitation at the start, the printed
- * desk calendar in the middle, and the marks at the end, over the hero's photographs sunk into plum. The text
+ * wall calendar in the middle, and the marks at the end, over the hero's photographs sunk into plum. The text
  * and the button are live, so both languages, zoom and screen readers get them.
  */
 export function ClosingBand({ lang }: { lang: Lang }) {
@@ -20,7 +20,9 @@ export function ClosingBand({ lang }: { lang: Lang }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- static artwork, intrinsic size known */}
         <img
           className="rz-closing__mockup"
-          src="/band/mockup.webp"
+          src="/band/wall-mockup.webp"
+          srcSet="/band/wall-mockup-800.webp 800w, /band/wall-mockup.webp 1140w"
+          sizes="(max-width: 63.99rem) 440px, 34vw"
           alt={t(lang, 'home.band.mockup')}
           width={1140}
           height={862}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, buttonClass, Container, cx, focusRing } from '@/components/ui';
 import { DOWNLOAD_HREF } from '@/components/site/nav';
-import { t, type Lang, type MessageKey } from '@/i18n/core';
+import { t, tn, type Lang, type MessageKey } from '@/i18n/core';
 import type { DownloadStatus } from '@/lib/downloads';
 import type { DownloadFile } from '@/db/schema';
 
@@ -93,12 +93,16 @@ function Icon({ kind }: { kind: 'clock' | 'check' | 'alert' | 'file' }) {
 function fileLabel(lang: Lang, file: DownloadFile) {
   const m = /^roznamah-wall-(A4|A3)(-bleed)?\.pdf$/.exec(file.name);
   const details = [
-    file.pages ? `${file.pages} ${t(lang, 'dlp.file.pages')}` : null,
+    file.pages ? tn(lang, 'dlp.file.pages', file.pages) : null,
     m?.[2] ? t(lang, 'dlp.file.bleed') : null,
     mb(lang, file.size),
   ];
   return {
-    title: m ? `${t(lang, 'dlp.file.wall')} ${m[1]}` : file.name,
+    title: m
+      ? t(lang, `dl.format.${m[1] as 'A4' | 'A3'}`)
+      : file.name === 'roznamah-digital.pdf'
+        ? t(lang, 'dlp.file.digital')
+        : file.name,
     sub: details.filter(Boolean).join(' · '),
   };
 }

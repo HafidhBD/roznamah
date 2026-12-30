@@ -5,6 +5,10 @@
  */
 export type HeroPhoto = { src: string; big?: true };
 
+/** The same photo at a phone's size (260 px wide) beside the full one; `sizes` picks between them. */
+export const heroSrcSet = (src: string) => `${src.replace('/photos/', '/photos/phone/')} 260w, ${src} 454w`;
+export const HERO_SIZES = '(max-width: 47.99rem) 22vw, 454px';
+
 const photo = (n: number, big?: true): HeroPhoto => ({
   src: `/hero/photos/${String(n).padStart(2, '0')}.webp`,
   ...(big && { big }),

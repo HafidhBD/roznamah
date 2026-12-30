@@ -8,6 +8,13 @@
       "when": 1795702853199,
       "tag": "0000_first_reavers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798620303299,
+      "tag": "0001_copy_review",
+      "breakpoints": true
     }
   ]
 }

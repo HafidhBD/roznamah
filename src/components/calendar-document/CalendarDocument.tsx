@@ -54,7 +54,7 @@ type Props = {
 };
 
 export function CalendarDocument({ data, format = DEFAULT_FORMAT, mode, pages }: Props) {
-  const ctx = makeContext(data);
+  const ctx = makeContext(data, mode === 'print' && format.kind === 'wall' ? 'full' : 'light');
   const { design, langs } = ctx;
   const want = (i: number) => !pages || pages.includes(i);
   const { width, height } = pageSizeMm(format);
@@ -73,6 +73,7 @@ export function CalendarDocument({ data, format = DEFAULT_FORMAT, mode, pages }:
       className="rz-doc"
       data-template={design.template}
       data-mode={mode}
+      data-digital={(mode === 'print' && format.kind === 'digital') || undefined}
       data-lang={design.language}
       lang={langs.main}
       dir={langs.dir}

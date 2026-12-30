@@ -15,4 +15,8 @@ describe('privacyContact', () => {
     expect(privacyContact({ PRIVACY_EMAIL: 'privacy@example.com' })).toBeNull();
     expect(privacyContact({ PRIVACY_EMAIL: 'x@mail.example.org' })).toBeNull();
   });
+
+  it('shows the company mailbox instead of an address on the server’s own host name', () => {
+    expect(privacyContact({ PRIVACY_EMAIL: 'privacy@srv123.hstgr.cloud' })).toBe('info@waves.sa');
+  });
 });

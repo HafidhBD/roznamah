@@ -3,8 +3,8 @@
 import { formatHijri, toHijri } from '@/lib/dates/hijri';
 import { monthGrid } from '@/lib/dates/month-grid';
 import { cx } from '@/components/ui';
-import { t, type Lang } from '@/i18n/core';
-import { covers, parseIso, weekdayLabel, type CalendarItem } from './util';
+import { t, tn, type Lang } from '@/i18n/core';
+import { covers, fullDate, parseIso, weekdayLabel, type CalendarItem } from './util';
 
 type Props = {
   lang: Lang;
@@ -83,7 +83,11 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                 type="button"
                 data-testid={`day-${iso}`}
                 data-count={dayItems.length}
-                aria-label={`${formatHijri(parseIso(iso), lang)} · ${iso}`}
+                aria-label={[
+                  fullDate(lang, iso),
+                  formatHijri(parseIso(iso), lang),
+                  ...(dayItems.length ? [tn(lang, 'calendar.count.short', dayItems.length)] : []),
+                ].join(lang === 'ar' ? '، ' : ', ')}
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
                 onClick={() => onSelect(iso)}

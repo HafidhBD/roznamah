@@ -3,7 +3,7 @@
 import { Badge, Button, focusRing, cx } from '@/components/ui';
 import { formatHijri } from '@/lib/dates/hijri';
 import { t, type Lang } from '@/i18n/core';
-import { monthLabel, parseIso, shortDate, type CalendarItem } from './util';
+import { dateRange, monthLabel, parseIso, type CalendarItem } from './util';
 
 type Props = {
   lang: Lang;
@@ -33,7 +33,6 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
           </h3>
           <ul className="flex flex-col divide-y divide-line border-b border-line">
             {rows.map((it) => {
-              const range = it.occ.end !== it.occ.start;
               const estimated = it.occ.status === 'estimated';
               return (
                 <li
@@ -64,10 +63,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                       </span>
                       <span className="flex flex-col gap-1 text-[13px] text-muted">
                         <span className="flex flex-wrap items-center gap-2">
-                          <span>
-                            {shortDate(lang, it.occ.start)}
-                            {range ? ` – ${shortDate(lang, it.occ.end)}` : ''}
-                          </span>
+                          <span>{dateRange(lang, it.occ.start, it.occ.end)}</span>
                           {estimated && <Badge tone="warning">{t(lang, 'plan.status.estimated')}</Badge>}
                           {it.event.custom && <Badge tone="brand">{t(lang, 'calendar.legend.custom')}</Badge>}
                         </span>
@@ -79,6 +75,7 @@ export function ListView({ lang, items, isBusy, onRemove, onSelect }: Props) {
                     variant="ghost"
                     size="sm"
                     data-testid="list-remove"
+                    aria-label={t(lang, 'calendar.removeOne').replace('{title}', it.event.title)}
                     disabled={isBusy(it.event.id)}
                     onClick={() => onRemove(it.event.id)}
                     className="shrink-0 text-muted hover:bg-danger-soft hover:text-danger"

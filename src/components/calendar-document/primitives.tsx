@@ -1,7 +1,8 @@
 /** Building blocks shared by both templates. */
 import type { CSSProperties, FC, ReactNode } from 'react';
-import { t, type Lang, type MessageKey } from '@/i18n/core';
+import { t, tn, type Lang, type MessageKey } from '@/i18n/core';
 import type { Design } from '@/lib/design';
+import type { ArtWeight } from './photo-themes';
 import type { CalendarSnapshot, SnapshotEvent, SnapshotMonth } from '@/lib/snapshot-core';
 import {
   daySpan,
@@ -27,6 +28,8 @@ export type DocContext = {
   langs: DocLangs;
   /** Copy in the main document language. */
   t: (key: MessageKey) => string;
+  /** A counted message in the main language, its noun in the right form. */
+  tn: (key: MessageKey, n: number) => string;
   /** Copy in the bilingual companion language, or null. */
   t2: (key: MessageKey) => string | null;
   logo: string | null;
@@ -34,9 +37,11 @@ export type DocContext = {
   org2: string | null;
   title: string;
   colorOf: (ev: SnapshotEvent) => string;
+  /** Which weight of the photographs to use. */
+  art: ArtWeight;
 };
 
-export function makeContext(snap: CalendarSnapshot): DocContext {
+export function makeContext(snap: CalendarSnapshot, art: ArtWeight = 'full'): DocContext {
   const { design } = snap;
   const langs = docLangs(design.language);
   const org = orgName(design, langs.main);
@@ -46,12 +51,14 @@ export function makeContext(snap: CalendarSnapshot): DocContext {
     design,
     langs,
     t: (key) => t(langs.main, key),
+    tn: (key, n) => tn(langs.main, key, n),
     t2: (key) => (langs.second ? t(langs.second, key) : null),
     logo: snap.logoDataUrl,
     org,
     org2: org2 && org2 !== org ? org2 : null,
     title: docTitle(design, langs.main, snap),
     colorOf: (ev) => eventColor(ev, design),
+    art,
   };
 }
 

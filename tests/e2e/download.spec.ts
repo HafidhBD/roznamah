@@ -57,12 +57,13 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   const dialog = page.getByTestId('download-dialog');
   await expect(dialog).toBeVisible();
   // Finishing the calendar is where Waves hands over its gift.
-  await expect(dialog.locator('h2')).toHaveText('الحي يحيّيك، وويفز تهديك');
-  await expect(dialog.getByTestId('dialog-subtitle')).toHaveText('تقويم 2027 بتوقيعك');
+  await expect(dialog.locator('h2')).toHaveText('تحميل تقويمك');
+  await expect(dialog.getByTestId('dialog-subtitle')).toHaveText('الحي يحيّيك، وويفز تهديك تقويم 2027 بتوقيعك');
   await expect(dialog).toHaveAttribute('role', 'dialog');
   await expect(dialog).toHaveAttribute('aria-modal', 'true');
 
-  // defaults: A4 on, A3 and bleed off; org prefilled; exact notice linking /privacy
+  // defaults: the phone's version and A4 on, A3 and bleed off; org prefilled; exact notice linking /privacy
+  await expect(page.getByTestId('format-digital')).toBeChecked();
   await expect(page.getByTestId('format-A4')).toBeChecked();
   await expect(page.getByTestId('format-A3')).not.toBeChecked();
   await expect(page.getByTestId('format-bleed')).not.toBeChecked();
@@ -71,7 +72,7 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
     'بإرسالك توافق على سياسة الخصوصية، وقد تتواصل معك ويفز بخصوص خدماتها',
   );
   await expect(page.getByTestId('download-notice').getByRole('link')).toHaveAttribute('href', '/privacy');
-  await expect(dialog.locator('input[type="checkbox"]')).toHaveCount(3); // no consent checkbox
+  await expect(dialog.locator('input[type="checkbox"]')).toHaveCount(4); // no consent checkbox
 
   // inline validation
   await page.getByTestId('dl-phone').fill('12345');
@@ -93,15 +94,23 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   expect(outbox.messages).toHaveLength(1);
   const msg = outbox.messages[0];
   expect(msg.to).toEqual([EMAIL]);
-  expect(msg.subject).toBe(`تقويم ${ORG} جاهز للتحميل`);
+  expect(msg.subject).toBe(`رابط تحميل تقويم ${ORG}`);
   expect(msg.html).toContain('dir="rtl"');
-  expect(msg.html).toContain('/brand/waves.png');
+  expect(msg.html).toContain('/brand/waves-small.png');
   expect(msg.text).toContain('7');
   const link = /https?:\/\/[^\s"<]+\/download\/[A-Za-z0-9_-]{43}/.exec(msg.text)![0];
 
   // a repeat submit within 2 minutes reuses the download and sends no second email
   const again = await page.request.post('/api/downloads', {
-    data: { email: EMAIL, orgName: ORG, sector: 'private', formats: [{ kind: 'wall', size: 'A4', bleed: false }] },
+    data: {
+      email: EMAIL,
+      orgName: ORG,
+      sector: 'private',
+      formats: [
+        { kind: 'wall', size: 'A4', bleed: false },
+        { kind: 'digital', size: 'A4', bleed: false },
+      ],
+    },
   });
   expect(again.ok()).toBeTruthy();
   expect(
@@ -123,6 +132,10 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   const pdf = await res.body();
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
   expect(pdf.length).toBeGreaterThan(50 * 1024);
+
+  // The phone's version stays light enough for a chat.
+  const digital = await page.request.get((await page.getByTestId('file-roznamah-digital.pdf').getAttribute('href'))!);
+  expect((await digital.body()).length).toBeLessThan(4 * 1024 * 1024);
 });
 
 test('an unknown download link shows the request-again state', async ({ page }) => {

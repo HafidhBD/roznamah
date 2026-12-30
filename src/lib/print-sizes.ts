@@ -1,10 +1,16 @@
 /** Printed page formats: trim sizes and bleed in mm, and the `format` URL parameter codec. */
 import { z } from 'zod';
 
-export const pageFormatSchema = z
-  .object({ kind: z.literal('wall'), size: z.enum(['A4', 'A3']), bleed: z.boolean() })
-  .strict();
+/**
+ * `wall` is for paper (A4 or A3, with or without bleed). `digital` is for reading on a phone and sending in a
+ * chat: the same pages with small photos, a few megabytes in all.
+ */
+export const pageFormatSchema = z.union([
+  z.object({ kind: z.literal('wall'), size: z.enum(['A4', 'A3']), bleed: z.boolean() }).strict(),
+  z.object({ kind: z.literal('digital'), size: z.literal('A4'), bleed: z.literal(false) }).strict(),
+]);
 export type PageFormat = z.infer<typeof pageFormatSchema>;
+export const DIGITAL_FORMAT: PageFormat = { kind: 'digital', size: 'A4', bleed: false };
 export const DEFAULT_FORMAT: PageFormat = { kind: 'wall', size: 'A4', bleed: false };
 
 /** Trim size in mm (portrait). */

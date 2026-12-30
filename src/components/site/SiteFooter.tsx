@@ -11,11 +11,12 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark, intrinsic size known */}
           <img
-            src="/brand/waves.png"
+            src="/brand/waves-small.png"
             alt={t(lang, 'footer.wavesLogo')}
             data-testid="footer-waves-logo"
-            width={2364}
-            height={870}
+            width={400}
+            height={147}
+            loading="lazy"
             className="h-8 w-auto"
           />
           <span aria-hidden className="h-8 w-px bg-line" />

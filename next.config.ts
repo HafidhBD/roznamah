@@ -16,6 +16,16 @@ const nextConfig: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       ],
     },
+    // Artwork and fonts: kept by the browser, and refreshed in the background after a day. A changed picture gets a
+    // new file name when it must show at once.
+    {
+      source: '/:dir(hero|plan|band|brand|calendar)/:file*.:ext(webp|png|jpg)',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
+    },
+    {
+      source: '/fonts/:file*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    },
   ],
   // The e2e runner uses its own build dir so it can run beside a developer's `next dev` (one per distDir).
   distDir: process.env.NEXT_DIST_DIR || '.next',
