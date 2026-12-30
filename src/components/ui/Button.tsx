@@ -2,17 +2,17 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cx, focusRing } from './cx';
 
 /**
- * `primary` / `secondary` / `ghost` sit on white. `inverse` (white fill, purple text) and `outline-inverse`
- * (white rule, white text) sit on a purple band.
+ * `primary` / `secondary` / `ghost` sit on white. `inverse` and `outline-inverse` (white rule, white text) sit on a
+ * dark band. On the public site `btn-fill` (globals.css) gives `primary` and `inverse` the one filled look.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse' | 'outline-inverse';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-white shadow-ctl hover:bg-brand-strong',
+  primary: 'btn-fill bg-brand text-white shadow-ctl hover:bg-brand-strong',
   secondary: 'border border-line-strong bg-surface text-ink hover:border-brand hover:text-brand',
   ghost: 'text-brand hover:bg-brand-soft',
-  inverse: 'bg-white text-brand hover:bg-brand-wash',
+  inverse: 'btn-fill bg-white text-brand hover:bg-brand-wash',
   'outline-inverse': 'border border-white/45 text-white hover:border-white hover:bg-white/10',
 };
 const SIZE: Record<ButtonSize, string> = {
