@@ -27,7 +27,8 @@ vi.mock('@/lib/email', async (importOriginal) => ({
 }));
 
 const renderMode = { fail: false };
-vi.mock('@/lib/render/pdf', () => ({
+vi.mock('@/lib/render/pdf', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/render/pdf')>()),
   renderPdf: vi.fn(async (_id: string, _format: unknown, outPath: string) => {
     if (renderMode.fail) throw new Error('chromium crashed');
     const { writeFile } = await import('node:fs/promises');

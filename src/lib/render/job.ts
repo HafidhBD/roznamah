@@ -9,7 +9,7 @@ import type { Browser } from 'playwright';
 import { db } from '@/db/client';
 import { downloads, type DownloadFile } from '@/db/schema';
 import { downloadDir, fileName, STALE_AFTER_MS } from '@/lib/downloads';
-import { renderPdf } from '@/lib/render/pdf';
+import { renderPdf, safeMessage } from '@/lib/render/pdf';
 
 export type Attempt = { retryCount: number; retryLimit: number };
 
@@ -58,12 +58,13 @@ export async function processDownload(downloadId: string, browser: Browser, atte
     await db.update(downloads).set({ status: 'ready', files, error: null }).where(notFailed);
   } catch (err) {
     const final = attempt.retryCount >= attempt.retryLimit;
-    const error = err instanceof Error ? err.message : String(err);
+    const error = safeMessage(err);
+    console.error(`[worker] ${downloadId} failed (attempt ${attempt.retryCount + 1}): ${error}`);
     await db
       .update(downloads)
       .set({ status: final ? 'failed' : 'queued', error: error.slice(0, 2000) })
       .where(notFailed);
     if (final) await rm(dir, { recursive: true, force: true });
-    throw err;
+    throw new Error(error); // pg-boss stores it: no secret in there either
   }
 }

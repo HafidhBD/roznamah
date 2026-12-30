@@ -28,7 +28,7 @@ Stack: `db` (Postgres 17) · `migrate` (one-shot: migrations + insert-only seed)
 - **Image:** pushed by GitHub Actions to `ghcr.io/<owner>/roznamah` (lowercase). If the package is private, `docker login ghcr.io` on the VPS with a read-only PAT (`read:packages`), or make the package public.
 - **Turnstile (required for public launch):** create a Cloudflare Turnstile widget for `APP_HOST` and set **both** `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. The site key is read at request time and server-rendered into the download dialog (no rebuild needed). Leaving both empty turns the check off (private testing only). Setting only one is a misconfiguration: the app logs `CONFIG ERROR` at startup and every download is refused (`captcha_failed`, logged as `[turnstile] refusing download`).
 - Optional: `LEAD_NOTIFY_EMAILS`.
-- **Render URL:** the worker's Chromium loads `/print/...?key=<RENDER_SECRET>` from `RENDER_BASE_URL`, set to `http://app:3000` in the compose file, so the secret stays on the internal network and never passes through Traefik or its access logs. The worker waits for `app` to be healthy before starting.
+- **Render URL:** the worker's Chromium loads `/print/...?key=<RENDER_SECRET>` from `RENDER_BASE_URL`, set to `http://app:3000` in the compose file, so the secret stays on the internal network and never passes through Traefik or its access logs. The worker opens it by the container's address, because Chromium refuses plain http for the name `app`. The worker waits for `app` to be healthy before starting.
 
 ## 2. First deploy / النشر الأول
 
