@@ -5,10 +5,10 @@
  * Months that carry a partner's logo in the reference calendar show it at the foot of the photo
  * (public/calendar/logos/MM.webp, already in the reference's white or colour treatment).
  *
- * Each picture comes in two weights: `full` for paper, and `light` for the screen (the studio's preview and the
- * digital PDF). They are JPEGs because Chromium puts a JPEG in the PDF as it is, and unpacks anything else.
+ * Each picture comes in three weights: `full` for paper; `phone` for the digital PDF, every pixel of `full` a little
+ * more compressed, since it is read zoomed in; and `light`, smaller, for the studio's preview. They are JPEGs because Chromium puts a JPEG in the PDF as it is, and unpacks anything else.
  */
-export type ArtWeight = 'full' | 'light';
+export type ArtWeight = 'full' | 'phone' | 'light';
 
 export const photoSrc = (weight: ArtWeight, name: string) => `/calendar/photos/${weight}/${name}.jpg`;
 
@@ -56,6 +56,6 @@ export function monthTheme(month0: number, weight: ArtWeight): MonthTheme {
     ...theme,
     n,
     photo: PHOTO_MONTHS.has(n) ? photoSrc(weight, mm) : null,
-    logo: logo ? { ...logo, src: `/calendar/logos/${weight === 'light' ? 'light/' : ''}${mm}.webp` } : null,
+    logo: logo ? { ...logo, src: `/calendar/logos/${weight === 'full' ? '' : `${weight}/`}${mm}.webp` } : null,
   };
 }

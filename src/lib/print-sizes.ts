@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 /**
  * `wall` is for paper (A4 or A3, with or without bleed). `digital` is for reading on a phone and sending in a
- * chat: the same pages with small photos, a few megabytes in all.
+ * chat: the same pages with their photos more compressed, about five megabytes in all.
  */
 export const pageFormatSchema = z.union([
   z.object({ kind: z.literal('wall'), size: z.enum(['A4', 'A3']), bleed: z.boolean() }).strict(),

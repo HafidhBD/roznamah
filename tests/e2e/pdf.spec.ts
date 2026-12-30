@@ -8,7 +8,7 @@ import { PDFDocument } from 'pdf-lib';
 import postgres from 'postgres';
 import { defaultDesign, type Design } from '../../src/lib/design';
 import type { CalendarEventView } from '../../src/lib/draft';
-import { encodePageFormat } from '../../src/lib/print-sizes';
+import { DIGITAL_FORMAT, encodePageFormat } from '../../src/lib/print-sizes';
 import { renderPdf } from '../../src/lib/render/pdf';
 import { assembleSnapshot } from '../../src/lib/snapshot-core';
 import { containsArabicWord, joinSplitLetters, pdfText, tokensNear } from './pdf-text';
@@ -125,6 +125,17 @@ test.describe('wall PDF', () => {
     expect(Math.abs(size.width - 216 * PT_PER_MM)).toBeLessThanOrEqual(1);
     expect(Math.abs(size.height - 303 * PT_PER_MM)).toBeLessThanOrEqual(1);
     expectArabicText(out);
+  });
+
+  test('digital: the photos keep every pixel, in a file still light enough for a chat', async ({ request }, testInfo) => {
+    const query = `format=${encodePageFormat(DIGITAL_FORMAT)}&key=${encodeURIComponent(process.env.RENDER_SECRET!)}`;
+    const html = await (await request.get(`/print/${downloadIds.photo}?${query}`)).text();
+    expect(html).toContain('/calendar/photos/phone/01.jpg');
+    expect(html).toContain('/calendar/logos/phone/01.webp');
+    expect(html).not.toContain('/calendar/photos/light/');
+    const res = await renderPdf(downloadIds.photo, DIGITAL_FORMAT, testInfo.outputPath('digital.pdf'));
+    expect(res.pages).toBe(13);
+    expect(res.bytes).toBeLessThan(8_000_000);
   });
 
   test('A3 with bleed: 13 pages of (297+6)×(420+6) mm; Arabic and mixed text extract', async ({}, testInfo) => {
