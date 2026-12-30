@@ -105,7 +105,7 @@ export function MonthView({ lang, year, month0, weekStart, items, today, selecte
                 <span className="flex items-start justify-between gap-1">
                   <span
                     className={cx(
-                      'tabular flex size-6 items-center justify-center rounded-full font-display text-sm font-extrabold text-ink sm:size-8 sm:text-base',
+                      'tabular flex size-6 items-center justify-center rounded-full font-display text-sm font-bold text-ink sm:size-8 sm:text-base',
                       isToday && 'ring-2 ring-accent',
                     )}
                   >

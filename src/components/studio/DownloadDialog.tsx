@@ -267,11 +267,11 @@ export function DownloadDialog({
               />
             </svg>
           </span>
-          <h3 className="font-display text-2xl font-black text-ink">{t(lang, 'dl.success.title')}</h3>
+          <h3 className="font-display text-2xl font-bold text-ink">{t(lang, 'dl.success.title')}</h3>
           <p
             dir="ltr"
             data-testid="download-success-email"
-            className="max-w-full rounded-tag border border-line-strong px-3 py-1.5 font-mono text-sm break-all text-ink"
+            className="max-w-full rounded-tag border border-line-strong px-3 py-1.5 text-sm break-all text-ink"
           >
             {sentTo}
           </p>

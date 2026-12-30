@@ -1,6 +1,6 @@
 /** Pure helpers shared by the calendar document templates (labels, dates, colors). */
 import { t, type Lang, type MessageKey } from '@/i18n/core';
-import { toHijri } from '@/lib/dates/hijri';
+import { hijriMonths, toHijri } from '@/lib/dates/hijri';
 import type { Design } from '@/lib/design';
 import { PAGE_MM } from '@/lib/print-sizes';
 import type { CalendarSnapshot, SnapshotEvent, SnapshotMonth } from '@/lib/snapshot-core';
@@ -35,16 +35,8 @@ export const weekdayInitial = (l: Lang, dow: number) => t(l, 'doc.dowInitials').
 const hijriMonthName = (l: Lang, d: Date) => fmt(hLocale(l), { month: 'long' }, d);
 
 /** Hijri months a Gregorian month spans, e.g. «رجب – شعبان 1448» or «ذو الحجة 1448 – محرم 1449». */
-export function hijriRange(l: Lang, year: number, month0: number): string {
-  const first = noon(year, month0, 1);
-  const last = noon(year, month0 + 1, 0);
-  const a = toHijri(first);
-  const b = toHijri(last);
-  const suffix = t(l, 'doc.hijriRangeSuffix');
-  if (a.year === b.year && a.month === b.month) return `${hijriMonthName(l, first)} ${a.year}${suffix}`;
-  if (a.year === b.year) return `${hijriMonthName(l, first)} – ${hijriMonthName(l, last)} ${a.year}${suffix}`;
-  return `${hijriMonthName(l, first)} ${a.year} – ${hijriMonthName(l, last)} ${b.year}${suffix}`;
-}
+export const hijriRange = (l: Lang, year: number, month0: number): string =>
+  `${hijriMonths(l, year, month0)}${t(l, 'doc.hijriRangeSuffix')}`;
 
 /** The Hijri day label for a cell: the day number, with the month name on the 1st. */
 export function hijriDay(l: Lang, iso: string): { day: number; month: string | null } {

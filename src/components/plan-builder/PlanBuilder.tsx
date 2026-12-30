@@ -7,11 +7,14 @@ import { JourneyBar, JourneyCount } from '@/components/site/JourneyBar';
 import { t, tn, type Lang } from '@/i18n/core';
 import type { CalendarEventView } from '@/lib/draft';
 import type { Recommendation, Selections } from '@/lib/recommend';
-import { AnswerPanels, type AnswerStep } from './AnswerPanels';
 import { declined, reconcile, setDeclined } from './declined';
 import { DraftFailureAlert } from './DraftFailureAlert';
+import { LiveCalendar, previewCount } from './LiveCalendar';
+import type { Preview } from './preview';
+import { Questions, type AnswerStep } from './Questions';
 import { RecommendationList } from './RecommendationList';
 import { useDraftEvents } from './useDraftEvents';
+import { useLivePreview } from './useLivePreview';
 
 export type TaxonomyOption = { key: string; label: string };
 export type Taxonomy = Record<'sector' | 'field' | 'audience' | 'use', TaxonomyOption[]>;
@@ -25,6 +28,7 @@ type Props = {
     selections: Selections;
     startMonth: string;
     events: CalendarEventView[];
+    preview: Preview;
   };
 };
 
@@ -44,6 +48,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
   /** Everything suggested was just put in the calendar. */
   const [autoAdded, setAutoAdded] = useState(false);
   const draft = useDraftEvents(initial.events);
+  const preview = useLivePreview(lang, initial.preview, sel, startMonth);
 
   const latest = useRef({ sel, startMonth });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -166,47 +171,51 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
 
   return (
     <>
-      <AnswerPanels lang={lang} steps={steps}>
-        <label className="rz-start">
-          <span>{t(lang, 'plan.startMonth')}</span>
-          <span className="rz-start__field">
-            <select
-              id="start-month"
-              data-testid="start-month"
-              value={startMonth}
-              onChange={(e) => change(sel, e.target.value)}
-            >
-              {months.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="m3.5 6 4.5 4.5L12.5 6" />
-            </svg>
-          </span>
-        </label>
-        <button
-          type="button"
-          data-testid="recommend-btn"
-          className="rz-glass-btn"
-          disabled={loading}
-          aria-busy={loading}
-          onClick={() => {
-            if (!answered) return setUnanswered(true);
-            goToResults.current = true;
-            void recommend(true);
-          }}
-        >
-          {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
-        </button>
-        {unanswered && (
-          <p role="alert" data-testid="plan-need-answers" className="rz-glass-note">
-            {t(lang, 'plan.needAnswers')}
-          </p>
-        )}
-      </AnswerPanels>
+      <section id="plan" aria-labelledby="plan-title" className="rz-plan">
+        <Questions lang={lang} steps={steps}>
+          <p className="rz-ask__count">{previewCount(lang, preview)}</p>
+          <label className="rz-start">
+            <span>{t(lang, 'plan.startMonth')}</span>
+            <span className="rz-start__field">
+              <select
+                id="start-month"
+                data-testid="start-month"
+                value={startMonth}
+                onChange={(e) => change(sel, e.target.value)}
+              >
+                {months.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="m3.5 6 4.5 4.5L12.5 6" />
+              </svg>
+            </span>
+          </label>
+          <button
+            type="button"
+            data-testid="recommend-btn"
+            className="rz-ask__go"
+            disabled={loading}
+            aria-busy={loading}
+            onClick={() => {
+              if (!answered) return setUnanswered(true);
+              goToResults.current = true;
+              void recommend(true);
+            }}
+          >
+            {t(lang, loading ? 'plan.recommending' : 'plan.recommend')}
+          </button>
+          {unanswered && (
+            <p role="alert" data-testid="plan-need-answers" className="rz-ask__note">
+              {t(lang, 'plan.needAnswers')}
+            </p>
+          )}
+        </Questions>
+        <LiveCalendar lang={lang} preview={preview} startMonth={startMonth} />
+      </section>
 
       <Container className="py-16 md:py-24">
         {failed && (
@@ -219,7 +228,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
         <div id="results" className={cx(loading && !recs && 'min-h-screen')} />
         {!recs && !loading && (
           <div data-testid="results-waiting" className="flex flex-col items-start gap-2">
-            <h2 className="font-display text-[28px] leading-tight font-bold text-ink md:text-[36px]">
+            <h2 className="font-display text-[28px] leading-tight font-light text-ink md:text-[36px]">
               {t(lang, 'plan.waiting.title')}
             </h2>
             <p className="max-w-[60ch] text-[17px] leading-[1.8] text-muted">{t(lang, 'plan.waiting.body')}</p>
@@ -232,7 +241,7 @@ export function PlanBuilder({ lang, taxonomy, months, initial }: Props) {
                 id="results-title"
                 ref={resultsTitle}
                 tabIndex={-1}
-                className="flex scroll-mt-28 flex-wrap outline-none items-baseline gap-x-3 gap-y-1 font-display text-[32px] leading-tight font-black text-ink md:text-[40px]"
+                className="flex scroll-mt-28 flex-wrap outline-none items-baseline gap-x-3 gap-y-1 font-display text-[32px] leading-tight font-light text-ink md:text-[40px]"
               >
                 {t(lang, 'plan.results.title')}
                 <span className="tabular font-label text-sm font-medium text-muted">

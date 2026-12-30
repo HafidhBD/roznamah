@@ -21,7 +21,7 @@ export default async function Page() {
     <article data-testid="privacy" className="pb-16">
       <header className="rz-band">
         <Container size="narrow" className="flex flex-col gap-4 py-10 md:py-14">
-          <h1 className="font-display text-[40px] leading-[1.1] font-black text-white md:text-[56px]">
+          <h1 className="font-display text-[40px] leading-[1.1] font-light text-white md:text-[56px]">
             {t(lang, 'privacy.title')}
           </h1>
           <p className="text-[17px] leading-[1.8] text-on-brand-muted">{t(lang, 'privacy.intro')}</p>
@@ -30,12 +30,12 @@ export default async function Page() {
       <Container size="narrow" className="flex flex-col pt-4">
         {SECTIONS.map((s) => (
           <section key={s.title} className="flex flex-col gap-3 border-b border-line py-8">
-            <h2 className="font-display text-2xl font-extrabold text-ink">{t(lang, s.title)}</h2>
+            <h2 className="font-display text-2xl font-bold text-ink">{t(lang, s.title)}</h2>
             <p className="text-[17px] leading-[1.9] text-ink/85">{t(lang, s.body)}</p>
           </section>
         ))}
         <section className="flex flex-col gap-3 py-8">
-          <h2 className="font-display text-2xl font-extrabold text-ink">{t(lang, 'privacy.delete.title')}</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">{t(lang, 'privacy.delete.title')}</h2>
           <p className="text-[17px] leading-[1.9] text-ink/85">
             {t(lang, 'privacy.delete.body')}{' '}
             {email ? (

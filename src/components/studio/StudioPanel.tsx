@@ -104,7 +104,7 @@ function useDesignSaver() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 px-5 py-6">
-      <h2 className="font-display text-lg font-extrabold text-ink">{title}</h2>
+      <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -164,7 +164,7 @@ function ColorField({
             setText(e.target.value);
             if (HEX_COLOR.test(e.target.value)) onChange(e.target.value.toLowerCase());
           }}
-          className="tabular w-full min-w-0 bg-transparent font-mono text-sm text-ink uppercase outline-none"
+          className="tabular w-full min-w-0 bg-transparent text-sm text-ink uppercase outline-none"
         />
       </div>
     </div>
@@ -393,7 +393,7 @@ export function StudioPanel({
       <section className="rz-band">
         <Container className="py-10 md:py-14">
           <div className="flex max-w-xl flex-col gap-3">
-            <h1 className="font-display text-[44px] leading-[1.05] font-black text-white md:text-[64px]">
+            <h1 className="font-display text-[44px] leading-[1.05] font-light text-white md:text-[64px]">
               {t(lang, 'studio.title')}
             </h1>
             <p className="text-base leading-[1.7] text-on-brand-muted">{t(lang, 'studio.subtitle')}</p>

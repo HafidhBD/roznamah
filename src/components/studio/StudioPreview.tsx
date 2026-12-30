@@ -93,7 +93,7 @@ export function StudioPreview({ lang, snapshot }: { lang: Lang; snapshot: Calend
           <p
             data-testid="preview-index"
             data-index={index}
-            className="font-display text-xl font-black text-ink md:text-2xl"
+            className="font-display text-xl font-bold text-ink md:text-2xl"
             aria-live="polite"
           >
             {label(index)}

@@ -2,12 +2,13 @@ import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { PlanBuilder, type MonthOption, type Taxonomy } from '@/components/plan-builder/PlanBuilder';
+import { toPreview } from '@/components/plan-builder/preview';
 import { draftKey, getDraft, listEventViews } from '@/lib/draft';
 import { HeroStage } from '@/components/home/HeroStage';
 import { ClosingBand } from '@/components/home/ClosingBand';
 import { getLang, t, type Lang } from '@/i18n';
 import { DEFAULT_START_MONTH, startMonths } from '@/lib/edition';
-import type { Selections } from '@/lib/recommend';
+import { recommend, type Selections } from '@/lib/recommend';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +47,11 @@ export default async function Page() {
   }
 
   const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
-  const views = draft ? await listEventViews(draft, lang) : [];
+  const selections = draft?.selections ?? emptySelections;
+  const [views, suggested] = await Promise.all([
+    draft ? listEventViews(draft, lang) : [],
+    recommend(selections, startMonth),
+  ]);
 
   return (
     <>
@@ -65,9 +70,10 @@ export default async function Page() {
         taxonomy={taxonomy}
         months={monthOptions(lang, startMonth)}
         initial={{
-          selections: draft?.selections ?? emptySelections,
+          selections,
           startMonth,
           events: views,
+          preview: toPreview(lang, selections, suggested),
         }}
       />
       <ClosingBand lang={lang} />

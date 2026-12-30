@@ -134,7 +134,7 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
         <span className={cx('flex size-14 items-center justify-center rounded-panel p-3.5', tone)}>
           <Icon kind={icon} />
         </span>
-        <h1 className="font-display text-[36px] leading-[1.1] font-black text-white md:text-[52px]">
+        <h1 className="font-display text-[36px] leading-[1.1] font-light text-white md:text-[52px]">
           {t(lang, title)}
         </h1>
         {body && <p className="max-w-lg text-base leading-[1.8] text-on-brand-muted md:text-[17px]">{t(lang, body)}</p>}
@@ -255,14 +255,14 @@ export function DownloadStatusView({ lang, token, initial }: Props) {
                       <Icon kind="file" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="font-display text-lg font-extrabold break-words text-ink">{label.title}</span>
+                      <span className="font-display text-lg font-bold break-words text-ink">{label.title}</span>
                       <span
-                        className="tabular font-display text-xl leading-tight font-extrabold text-brand md:text-2xl"
+                        className="tabular font-display text-xl leading-tight font-bold text-brand md:text-2xl"
                         data-testid="file-details"
                       >
                         {label.sub}
                       </span>
-                      <span className="truncate font-mono text-[11px] text-muted">
+                      <span className="truncate text-[11px] text-muted">
                         <bdi>{f.name}</bdi>
                       </span>
                     </span>

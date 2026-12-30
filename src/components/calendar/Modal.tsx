@@ -69,7 +69,7 @@ export function Modal({ title, subtitle, closeLabel, onClose, testId, children }
       >
         <header className="rz-band flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pb-5 sm:px-6">
           <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-xl leading-snug font-extrabold text-white sm:text-2xl">{title}</h2>
+            <h2 className="font-display text-xl leading-snug font-bold text-white sm:text-2xl">{title}</h2>
             {subtitle && (
               <p data-testid="dialog-subtitle" className="font-label text-[15px] font-medium text-on-brand-muted">
                 {subtitle}

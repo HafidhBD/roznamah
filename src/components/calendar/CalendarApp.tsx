@@ -121,7 +121,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
       <section className="rz-band">
         <Container className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 py-10 md:py-14">
           <div className="flex flex-col gap-3">
-            <h1 className="font-display text-[44px] leading-[1.05] font-black text-white md:text-[64px]">
+            <h1 className="font-display text-[44px] leading-[1.05] font-light text-white md:text-[64px]">
               {t(lang, 'calendar.title')}
             </h1>
             <p
@@ -130,7 +130,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
               className="flex items-baseline gap-2.5 font-label text-sm font-medium text-on-brand-muted"
             >
               {figure && (
-                <span className="tabular font-display text-[32px] leading-none font-extrabold text-white md:text-[40px]">
+                <span className="tabular font-display text-[32px] leading-none font-bold text-white md:text-[40px]">
                   {figure}
                 </span>
               )}{' '}
@@ -167,7 +167,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
             >
               0
             </span>
-            <h2 className="font-display text-2xl font-extrabold text-ink md:text-[32px]">
+            <h2 className="font-display text-2xl font-bold text-ink md:text-[32px]">
               {t(lang, 'calendar.empty.title')}
             </h2>
             <p className="max-w-md text-base leading-[1.8] text-muted">{t(lang, 'calendar.empty.body')}</p>
@@ -230,7 +230,7 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
                             <span>{monthLabel(lang, m.year, m.month0, 'short')}</span>
                             <span
                               className={cx(
-                                'tabular font-display text-[13px] font-extrabold',
+                                'tabular font-display text-[13px] font-bold',
                                 on ? 'text-white' : n ? 'text-brand' : 'text-muted',
                               )}
                             >
@@ -247,10 +247,10 @@ export function CalendarApp({ lang, startMonth, weekStart, primary, today, selec
                   <h2
                     data-testid="month-title"
                     aria-live="polite"
-                    className="flex flex-wrap items-baseline gap-x-4 font-display text-[44px] leading-none font-black text-ink md:text-[80px]"
+                    className="flex flex-wrap items-baseline gap-x-4 font-display text-[44px] leading-none font-light text-ink md:text-[80px]"
                   >
                     <span>{monthOnly(lang, month.year, month.month0)}</span>
-                    <span className="tabular text-2xl font-extrabold text-brand md:text-[40px]">{month.year}</span>
+                    <span className="tabular text-2xl font-bold text-brand md:text-[40px]">{month.year}</span>
                   </h2>
                   <div className="flex shrink-0 gap-2 pb-1">
                     <button

@@ -215,7 +215,7 @@ Arabic is the first reading direction; English is the same build mirrored throug
 
 **Key Characteristics:**
 - Committed colour: purple bands own whole regions; white working surfaces in between.
-- Alexandria 900 for display and numerals, Alexandria 500–600 for labels and buttons, Plex Sans Arabic for paragraphs.
+- Thmanyah Sans throughout: Light for display, Bold for headings and numerals, Regular and Medium for text and labels.
 - Hard 1px rules (#e6e1ec, #cbc2d7) and 2px ink rules at the head of an index; no card shadows in flow.
 - Small square radii: 6px controls and panels, 3px tags, chips and paper.
 - Waves Blue only as a fill: the plan progress rule, the render progress bar, today's ring, the focus ring on purple.
@@ -242,7 +242,9 @@ Arabic is the first reading direction; English is the same build mirrored throug
 Forest / Mint (confirmed, saved), Amber / Cream (estimated), Brick / Blush (errors). On a purple band the save state uses a lit green, amber or white dot with lavender text instead.
 
 ### Named Rules
-**The Drench Rule.** Purple is applied as a whole band, edge to edge, or as a solid selected state. Never scatter purple tints as decoration across white.
+**The One Plum Rule.** Every dark ground on the site is `--plum` (#3b1b34), the hero's own: title bands, dialog heads, the journey bar, the live calendar, the closing band. Waves Purple is for what can be pressed or is chosen. This replaces the purple bands described elsewhere in this file.
+
+**The Drench Rule.** Colour is applied as a whole band, edge to edge, or as a solid selected state. Never scatter purple tints as decoration across white.
 
 **The Mark, Not Text Rule.** Waves Blue is a fill or ring, never text. Text links are Waves Purple, underlined.
 
@@ -253,6 +255,8 @@ Forest / Mint (confirmed, saved), Amber / Cream (estimated), Brick / Blush (erro
 **The Customer Palette Rule.** The calendar document takes colour only from `--p`, `--s` and `--p-ink` on its root. The default calendar is Waves Purple with a warm gold secondary (#d8a54f); a first visit's hero preview uses Waves Purple and Waves Blue.
 
 ## Typography
+
+**The site is set in Thmanyah Sans throughout**, in three voices: Light (300) for page titles and other display lines, Bold (700) for headings within a page and numerals, Regular and Medium for text and labels. Where the notes below name Alexandria, Plex or a 900 weight, this comes first.
 
 **Display / label face:** Alexandria (500, 600, 800, 900, self-hosted from `@fontsource/alexandria`)
 **Body face:** IBM Plex Sans Arabic (400, 500, 600)
@@ -326,10 +330,12 @@ A 44×24 square-cornered track (3px) with an 18px square knob; purple when on.
 The approved footer artwork, rebuilt live (`ClosingBand`, `public/band`): plum with the hero's photographs sunk into it. At the start, the invitation («اختر قطاعك ومجالك») in Thmanyah Light with the glass button; in the middle, the two printed wall calendars; at the end, the Great Place To Work badge over the «الحي يحييك» and Waves marks. Text and button are never part of the picture. Below 64rem the three parts stack. The white colophon stays under it.
 
 ### Glass button (`.rz-glass-btn`)
-For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. White solid buttons on plum are reserved for "next" inside an open card.
+For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. It is for the hero and the closing band only.
 
 ### Plan Builder (signature)
-Four standing cards on a full-bleed plum stage (`AnswerPanels`), a silver ribbon passing behind them and an offset purple back card behind each. One card is open and wide with its options in two columns read downward (a round tick for the single-choice sector, square ticks elsewhere; chosen = silver tick and bold label), the count in words («اخترت مجالين») and a white "next" button; the closed ones are plum-washed photographs with a light numeral, the title, and the answer («حكومي ✓») or «اختياري». Choosing a sector opens the next card by itself after 380ms unless the visitor does something else or has already answered it. From 64rem the cards stand side by side and widths ease over 640ms; below, they stack and open downward. When a card opens, focus moves to its title. The start month is a bare bold select; «اقترح المناسبات» is a glass button. Until suggestions exist, a short white strip says where they will appear, and keeps the stage apart from the closing band. The final kaf of the display headings uses Thmanyah's long alternate (`ss01`), as in the artwork.
+Two halves edge to edge (`Questions`, `LiveCalendar`): white at the start with the four questions, plum at the end with the calendar the answers are making. The questions are one list between 1px rules. One is open under a 2px purple rule: a bold title, a hint, and its options in two columns read downward, each with a line icon (Lucide drawings kept in `icons.tsx`); a chosen one takes the Lavender Wash and a tick. The closed ones show the question small and the answer bold, with «تغيير», or «اختر» while unanswered; the whole row is the button. Choosing a sector opens the next question by itself after 380ms unless the visitor does something else or has already answered it. When a question opens, focus moves to its title.
+
+The live calendar is a wall calendar's sheet: the wire, the month's own plum-washed photograph (`public/plan/month`), the month with its five best fitting days in purple circles, and their names. Under it, what the answers bring in words and the twelve months with their counts; pressing one turns the leaf (520ms). The year stands at the photograph's head on wide sheets and at its foot on phones and over the two portraits: nothing is written over a face or the flag. It stays on its month while answers change, so the days are seen to light up. Before any answer it shows the national and religious occasions. From 64rem it stays in view while the questions scroll; below, it follows them, and the count is repeated over the button.
 
 ### Phone hero, and the cost of motion
 On phones the hero is re-set, not shrunk: the two big columns stand whole at the screen's edges, in front of the ribbon; the small ones, dimmed, look out from behind the year. Phones get the changing photographs and a short entrance in `opacity` and `transform` alone. Moving masks, blend modes, blurs and endless loops start at 768px, and every loop stops while the hero is off screen.
@@ -358,6 +364,8 @@ Title band; the save state and the download button live in the Journey Bar. Sett
 A title band holding a squared status mark, the status title and explanation; below, the blue render progress bar with three squared steps, or the file rows (purple file tile, Title Small name, the page count and size set in Alexandria 800 at 20–24px tabular purple, primary download), or the alert and "request again" button.
 
 ### Navigation
+The header opens with the Waves mark, a hairline and the calendar's name in Thmanyah Bold, as one link home; between 768 and 1023px only the mark shows, to leave the stages room.
+
 Header: white, 1px rule; the wordmark in purple, then the journey as the only navigation: four numbered stages (occasions, calendar, studio, download), each a 24px square numeral and a label. The current stage is a solid purple square under a 3px bar on the header rule; a stage behind you shows a tick in a purple outline once the calendar holds an occasion; a stage ahead is a ruled square in muted ink. From 1024px a short rule joins them, purple once passed. «ابدأ» shows only before the first occasion is added. Mobile: the same four stages along the bottom, numeral over label. Footer: a white colophon with the Waves logo, a vertical rule, the service line, privacy and language.
 
 ### Admin Panel
@@ -380,13 +388,13 @@ The signature (`WavesStamp`) is two lines, «تصميم وإعداد» over the 
 
 ## Motion
 
-One authored moment: on the home hero the H1 clip-reveals upward, the lead, stats and actions rise 12px and fade in 80ms apart, and the printed sheet rises 24px (600–700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), only under `prefers-reduced-motion: no-preference`. The plan builder's cards widen over 640ms. Everything else is a 150ms colour transition. Reduced motion removes the entrance and makes transitions instant.
+One authored moment: on the home hero the H1 clip-reveals upward, the lead, stats and actions rise 12px and fade in 80ms apart, and the printed sheet rises 24px (600–700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), only under `prefers-reduced-motion: no-preference`. The live calendar's leaf falls into place over 520ms. Everything else is a 150ms colour transition. Reduced motion removes the entrance and makes transitions instant.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** drench whole regions in Waves Purple and keep working surfaces white with rules.
-- **Do** set display type and numerals in Alexandria 900 at poster scale, and labels in Alexandria.
+- **Do** set display type and numerals in Thmanyah Light at display scale.
 - **Do** use `inverse` buttons and Waves Blue focus rings on purple.
 - **Do** put new site tokens under `.rz-poster` or under new names.
 - **Do** show the real calendar, straight, as paper.

@@ -48,3 +48,14 @@ export function formatHijri(d: Date, lang: Lang): string {
   const { day, year } = toHijri(d);
   return `${day} ${dateFormat('en-u-ca-islamic-umalqura-nu-latn', { month: 'long' }).format(d)} ${year} AH`;
 }
+
+/** Hijri months a Gregorian month spans: «رجب – شعبان 1448», «ذو الحجة 1448 – محرم 1449». */
+export function hijriMonths(lang: Lang, year: number, month0: number): string {
+  const days = [new Date(Date.UTC(year, month0, 1, 12)), new Date(Date.UTC(year, month0 + 1, 0, 12))];
+  const locale =
+    lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-u-ca-islamic-umalqura-nu-latn';
+  const [from, to] = days.map((d) => dateFormat(locale, { month: 'long' }).format(d));
+  const [a, b] = days.map(toHijri);
+  if (a.year !== b.year) return `${from} ${a.year} – ${to} ${b.year}`;
+  return a.month === b.month ? `${from} ${a.year}` : `${from} – ${to} ${a.year}`;
+}

@@ -66,7 +66,7 @@ export function DayPanel({ lang, iso, items, recs, isBusy, onRemove, onAdd, onAd
             >
               <Dot color={it.event.color} />
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-[15px] font-extrabold break-words text-ink">
+                <span className="block font-display text-[15px] font-bold break-words text-ink">
                   {it.event.title}
                 </span>
                 {it.occ.status === 'estimated' && (
