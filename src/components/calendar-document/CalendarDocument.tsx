@@ -54,7 +54,7 @@ type Props = {
 };
 
 export function CalendarDocument({ data, format = DEFAULT_FORMAT, mode, pages }: Props) {
-  const ctx = makeContext(data, mode === 'print' && format.kind === 'wall' ? 'full' : 'light');
+  const ctx = makeContext(data, mode !== 'print' ? 'light' : format.kind === 'wall' ? 'full' : 'phone');
   const { design, langs } = ctx;
   const want = (i: number) => !pages || pages.includes(i);
   const { width, height } = pageSizeMm(format);
