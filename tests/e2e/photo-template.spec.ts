@@ -122,7 +122,7 @@ test('contact fields print at the foot of every page, and only when filled', asy
   await expect(page.getByTestId('contact-website')).toHaveValue('example.com');
 });
 
-test('the Waves stamp closes the panel: bottom right, under the contact line, with no plate', async ({ page }) => {
+test('the Waves stamp closes the panel: bottom right, large enough to read, the contacts beside it, with no plate', async ({ page }) => {
   await seed(page, []);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
@@ -147,20 +147,43 @@ test('the Waves stamp closes the panel: bottom right, under the contact line, wi
       logoUnderText: logo.top >= text.bottom - 1 && Math.abs(mm(logo.right - text.right)) < 0.5,
       words: s.textContent,
       bottom: mm(art.bottom - b.bottom),
-      belowContacts: b.top >= c.bottom,
+      logoWidth: mm(logo.width),
+      besideContacts: c.right <= b.left && c.bottom <= logo.bottom + 1,
       plate: getComputedStyle(s).backgroundColor,
       logo: s.querySelector('img')!.getAttribute('src'),
     };
   });
   expect(geo.inPanel).toBe(true);
   expect(geo.right).toBeLessThan(12);
-  expect(geo.left).toBeGreaterThan(180);
+  expect(geo.left).toBeGreaterThan(170);
+  expect(geo.logoWidth).toBeGreaterThan(20);
   expect(geo.logoUnderText).toBe(true);
   expect(geo.words).toBe('تصميم وإعداد');
   expect(geo.bottom).toBeLessThan(9);
-  expect(geo.belowContacts).toBe(true);
+  expect(geo.besideContacts).toBe(true);
   expect(geo.plate).toBe('rgba(0, 0, 0, 0)');
   expect(geo.logo).toBe('/brand/waves-white.png');
+
+  // The cover, in English, whose stamp has the longer words: the contacts stay clear of it.
+  expect((await page.request.patch('/api/draft', { data: { design: { language: 'en' } } })).ok()).toBeTruthy();
+  await page.reload();
+  for (const [index, kind] of [
+    [0, 'cover'],
+    [5, 'month'],
+  ] as const) {
+    await goToPage(page, index);
+    const sheet = preview(page).locator(`[data-page="${kind}"]`);
+    await expect
+      .poll(
+        () =>
+          sheet.evaluate((el) => {
+            const c = el.querySelector('[data-contacts]')!.getBoundingClientRect();
+            return c.width && el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().left - c.right;
+          }),
+        { message: kind },
+      )
+      .toBeGreaterThan(0);
+  }
 });
 
 test('the cover is the supplied 2027 artwork, with the signature at the right and nothing else until filled', async ({
@@ -217,12 +240,15 @@ for (const language of ['ar', 'bi'] as const) {
       const fits = await month.evaluate((el) => {
         const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
         const contacts = el.querySelector('[data-contacts]')!.getBoundingClientRect();
-        const body = el.querySelector<HTMLElement>('.rzp-panel-body')!;
-        const box = body.getBoundingClientRect();
-        const scale = box.height / body.offsetHeight; // the preview scales the page to fit
-        // The contact line stays inside the panel's padding box: nothing is pushed toward the trim.
-        const inner = box.bottom - parseFloat(getComputedStyle(body).paddingBottom) * scale;
-        return list.bottom <= contacts.top && contacts.bottom <= inner + 0.5;
+        const stamp = el.querySelector('[data-waves-stamp]')!.getBoundingClientRect();
+        const art = el.querySelector('.rz-art')!.getBoundingClientRect();
+        const mm = art.width / 210; // the preview scales the page to fit
+        // The foot keeps its margin: nothing is pushed toward the trim, or under the stamp.
+        return (
+          list.bottom <= Math.min(contacts.top, stamp.top) &&
+          contacts.right <= stamp.left &&
+          contacts.bottom <= art.bottom - 6.5 * mm
+        );
       });
       expect(fits, `page ${index}`).toBe(true);
     }

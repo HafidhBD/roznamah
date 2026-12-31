@@ -285,8 +285,8 @@
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.9mm;
-  font-size: 5.8pt;
+  gap: 0.7mm;
+  font-size: 6.8pt;
   line-height: 1.1;
   color: var(--muted);
   white-space: nowrap;
@@ -296,7 +296,7 @@
 }
 .rz-stamp-logo {
   display: block;
-  height: 4.6mm;
+  height: 6mm;
   width: auto;
 }
 
@@ -996,10 +996,16 @@
 }
 /* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
 .rz-stamp--on-photo {
+  gap: 1.3mm;
+  font-size: 8.8pt;
   color: #fff;
   text-shadow: 0 0.2mm 0.8mm rgb(0 0 0 / 0.45);
 }
+.rz-stamp--on-photo[dir='ltr'] {
+  font-size: 7.6pt; /* the English words are longer */
+}
 .rz-stamp--on-photo .rz-stamp-logo {
+  height: 8.4mm;
   filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
 }
 /* The partner logo sits centred at the foot of the photo, as in the reference. */
@@ -1303,9 +1309,12 @@
 }
 .rzp-cover .rzp-contacts {
   position: absolute;
-  left: 34mm;
-  right: 34mm;
+  left: 46mm;
+  right: 46mm;
   bottom: 7mm;
+  width: auto;
+  align-content: center;
+  min-height: 8.4mm;
   margin: 0;
   padding: 0;
   font-family: var(--geometric);
@@ -1414,13 +1423,18 @@
   font-size: 9pt;
 }
 .rzp-page[data-kind='month'] .rzp-contacts {
+  /* Beside the stamp, level with its logo, so a larger stamp takes no room from the occasions. */
   top: auto;
-  bottom: 14.5mm;
+  bottom: 7mm;
+  align-content: center;
+  justify-content: flex-start;
+  width: auto;
+  min-height: 8.4mm;
   margin: 0;
   padding: 0;
   left: 9mm;
-  right: 9mm;
-  gap: 1.6mm 3mm;
+  right: 44mm;
+  gap: 1.2mm 3mm;
   font-family: var(--geometric);
   font-size: 7.6pt;
   font-weight: 500;
@@ -1433,13 +1447,17 @@
   display: block;
   margin-inline: auto;
 }
-/* The stamp closes the page: bottom right, under the contact line, on the months as on the cover. */
+/* The Arabic stamp is narrower than the English one. */
+.rz-doc[data-lang]:not([data-lang='en']) .rzp-page[data-kind='month'] .rzp-contacts {
+  right: 36mm;
+}
+/* The stamp closes the page: bottom right, the contacts to its left, on the months as on the cover. */
 .rzp-page[data-kind='month'] .rzp-panel-body > .rzp-stamp,
 .rzp-cover > .rzp-stamp {
   position: absolute;
   left: auto;
   right: 9mm;
-  bottom: 5.5mm;
+  bottom: 7mm;
 }
 
 /* The digital PDF: every shadowed word becomes a picture of its own in the file, a thousand in all, which makes
