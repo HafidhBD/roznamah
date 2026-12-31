@@ -102,9 +102,9 @@ describe('draft API', () => {
     expect(ev.title).toBe(row.titleAr);
   });
 
-  it('rejects an invalid design color and leaves the design unchanged', async () => {
+  it('rejects a change to the look and leaves the design unchanged', async () => {
     const { token } = await fresh();
-    const bad = await PATCH(req('PATCH', '/api/draft', token, { design: { primary: 'red' } }));
+    const bad = await PATCH(req('PATCH', '/api/draft', token, { design: { primary: '#112233' } }));
     expect(bad.status).toBe(400);
     const j = await (await GET(req('GET', '/api/draft', token))).json();
     expect(j.calendar.design.primary).toBe('#662d91');
@@ -113,16 +113,15 @@ describe('draft API', () => {
   it('merges a partial design, normalizes startMonth and validates selections', async () => {
     const { token } = await fresh();
     const ok = await PATCH(
-      req('PATCH', '/api/draft', token, { startMonth: '2027-03-17', design: { primary: '#112233', title: 'x'.repeat(120) } }),
+      req('PATCH', '/api/draft', token, { startMonth: '2027-03-17', design: { language: 'en', weekStart: 1 } }),
     );
     expect(ok.status).toBe(200);
     const j = await ok.json();
     expect(j.calendar.startMonth).toBe('2027-03-01');
-    expect(j.calendar.design.primary).toBe('#112233');
-    expect(j.calendar.design.secondary).toBe('#d8a54f');
+    expect(j.calendar.design).toMatchObject({ language: 'en', weekStart: 1, showHijri: true, primary: '#662d91' });
     expect((await PATCH(req('PATCH', '/api/draft', token, { startMonth: '1999-12-01' }))).status).toBe(400);
     expect((await PATCH(req('PATCH', '/api/draft', token, { startMonth: '2101-01' }))).status).toBe(400);
-    expect((await PATCH(req('PATCH', '/api/draft', token, { design: { title: 'x'.repeat(121) } }))).status).toBe(400);
+    expect((await PATCH(req('PATCH', '/api/draft', token, { design: { weekStart: 3 } }))).status).toBe(400);
     expect((await PATCH(req('PATCH', '/api/draft', token, { design: { bogus: 1 } }))).status).toBe(400);
     expect((await PATCH(req('PATCH', '/api/draft', token, { selections: { sector: 1 } }))).status).toBe(400);
     const sel = { sector: 'tech', fields: ['a'], audiences: [], uses: [] };

@@ -1,6 +1,6 @@
 /**
  * The whole customer journey, as a visitor does it: landing → recommendations → add all high matches →
- * calendar (White Friday in its month) → studio (name, logo, official template) → download A4 →
+ * calendar (White Friday in its month) → studio (calendar options) → download A4 →
  * emailed link (memory outbox) → file listed. Arabic on a phone, then English on a laptop.
  * Every page: no horizontal scroll and no console errors.
  *
@@ -12,7 +12,6 @@ import { expect, test, type Page } from '@playwright/test';
 import postgres from 'postgres';
 
 const SHOTS = process.env.JOURNEY_SCREENSHOTS;
-const LOGO = path.join(__dirname, '../fixtures/logo.png');
 /** Seeded White Friday dates (annual_manual: only the years the seed/admin filled in). */
 let whiteFridayDates: string[] = [];
 /** Exclusive end of the 12-month span starting at `month` (YYYY-MM-01). */
@@ -29,8 +28,24 @@ type Run = {
 };
 
 const RUNS: Run[] = [
-  { lang: 'ar', width: 390, height: 844, email: 'journey-ar@example.com', org: 'متاجر الرحلة 2027', whiteFriday: 'الجمعة البيضاء', pages: /13 صفحة/ },
-  { lang: 'en', width: 1366, height: 900, email: 'journey-en@example.com', org: 'Journey Stores', whiteFriday: 'White Friday', pages: /13 pages/ },
+  {
+    lang: 'ar',
+    width: 390,
+    height: 844,
+    email: 'journey-ar@example.com',
+    org: 'متاجر الرحلة 2027',
+    whiteFriday: 'الجمعة البيضاء',
+    pages: /13 صفحة/,
+  },
+  {
+    lang: 'en',
+    width: 1366,
+    height: 900,
+    email: 'journey-en@example.com',
+    org: 'Journey Stores',
+    whiteFriday: 'White Friday',
+    pages: /13 pages/,
+  },
 ];
 
 let sql: ReturnType<typeof postgres>;
@@ -54,7 +69,9 @@ test.afterAll(async () => {
   for (const { id } of downloads) rmSync(path.join(files, id), { recursive: true, force: true });
   await sql`delete from leads where email = any(${emails})`;
   if (draftTokens.length) {
-    const calendars = await sql<{ id: string }[]>`delete from calendars where draft_token = any(${draftTokens}) returning id`;
+    const calendars = await sql<
+      { id: string }[]
+    >`delete from calendars where draft_token = any(${draftTokens}) returning id`;
     const uploads = path.resolve(process.env.UPLOAD_DIR || './var/uploads');
     for (const { id } of calendars) rmSync(path.join(uploads, id), { recursive: true, force: true });
   }
@@ -136,16 +153,12 @@ for (const run of RUNS) {
     await noHorizontalScroll(page, 'calendar');
     await shot(page, run, 'calendar');
 
-    // ---- studio: name, logo, official template ----
+    // ---- studio: a bilingual calendar in Waves' design ----
     await nav(page, run, 'studio').click();
     await expect(page).toHaveURL(/\/studio$/);
-    await page.getByTestId(run.lang === 'ar' ? 'org-name-ar' : 'org-name-en').fill(run.org);
-    await expect(page.getByTestId('preview').locator('[data-page="cover"]')).toContainText(run.org);
-    await page.getByTestId('logo-input').setInputFiles(LOGO);
-    await expect(page.getByTestId('preview').locator('[data-page="cover"] img[data-logo]')).toBeVisible();
-    await page.getByTestId('template-official').click();
-    await expect(page.getByTestId('template-official')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('preview').locator('[data-template]')).toHaveAttribute('data-template', 'official');
+    await expect(page.getByTestId('preview').locator('[data-page="cover"] [data-waves-sign]')).toBeVisible();
+    await page.getByTestId('language-bi').click();
+    await expect(page.getByTestId('preview').locator('.rz-doc')).toHaveAttribute('data-lang', 'bi');
     await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
     await noHorizontalScroll(page, 'studio');
     await shot(page, run, 'studio');
@@ -154,7 +167,7 @@ for (const run of RUNS) {
     await page.getByTestId('download').click();
     await expect(page.getByTestId('download-dialog')).toBeVisible();
     await expect(page.getByTestId('format-A4')).toBeChecked();
-    await expect(page.getByTestId('dl-org')).toHaveValue(run.org);
+    await page.getByTestId('dl-org').fill(run.org);
     await expect(page.getByTestId('dl-sector')).toHaveValue('private');
     await expect(page.getByTestId('format-digital')).toBeChecked();
     await page.getByTestId('dl-email').fill(run.email);

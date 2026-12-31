@@ -197,7 +197,7 @@ export async function listEventViews(
   const overrides = ids.length
     ? await db.select().from(eventOccurrences).where(inArray(eventOccurrences.eventId, ids))
     : [];
-  const primary = calendar.design.primary;
+  const { primary } = defaultDesign;
   const views: CalendarEventView[] = rows.map(({ ce, ev }) => {
     if (ev) return eventView(ce.id, ev, overrides, calendar.startMonth, lang, primary);
     const date = ce.customDate ?? calendar.startMonth;

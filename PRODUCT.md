@@ -12,13 +12,13 @@ web
 - **Also supported (product spec):** any Saudi organization (government, private, nonprofit, semi-government) building its own calendar, usually through someone in marketing or communications.
 - **Internal:** the Waves team, in the admin panel. They manage occasions (dates, confirmed/estimated status), review leads and export them.
 
-The job: get from "which occasions matter to this client this year" to a print-ready, branded 12-month calendar in minutes, without registering first.
+The job: get from "which occasions matter to this client this year" to a print-ready 12-month calendar in minutes, without registering first.
 
 ## Product Purpose
 
-Roznamah (رَزنامة) is a free service from Waves (شركة ويفز للتسويق). Visitors pick a sector, fields, audiences and uses. Roznamah suggests ranked occasions (Saudi national, religious/Hijri, international, sector, commercial seasons) and explains why each one was suggested. The visitor edits them on a monthly calendar, brands it in the Studio (logo, colors, font, template, cover) and gets the files by email.
+Roznamah (رَزنامة) is a free service from Waves (شركة ويفز للتسويق). Visitors pick a sector, fields, audiences and uses. Roznamah suggests ranked occasions (Saudi national, religious/Hijri, international, sector, commercial seasons) and explains why each one was suggested. The visitor edits them on a monthly calendar, checks it in the Preview (language, first day of the week, Hijri dates) and gets the files by email.
 
-The business reason is lead generation for Waves. Every download goes through an email address, and every output file carries the "Designed by Waves" stamp. Success means a visitor gets from the homepage to a branded file in their inbox in under five minutes, and Waves collects a qualified lead.
+The business reason is lead generation for Waves. Every download goes through an email address, and every output file carries the "Designed by Waves" stamp. Success means a visitor gets from the homepage to a finished file in their inbox in under five minutes, and Waves collects a qualified lead.
 
 ## Positioning
 
@@ -28,7 +28,7 @@ Saudi content comes first. National and religious occasions use Umm al-Qura Hijr
 
 - Arabic-first (RTL) with full English. The visitor's UI language sets the calendar's default language.
 - Must work very well on mobile. There is a bottom navigation bar on small screens.
-- Flow: Home (plan builder) → Calendar (month/list, add custom occasions) → Studio (identity + live preview) → download dialog (email) → email with a signed link valid for 7 days → download page that polls while files render.
+- Flow: Home (plan builder) → Calendar (month/list, add custom occasions) → Studio, shown as «المعاينة» / Preview (calendar options + live preview) → download dialog (email) → email with a signed link valid for 7 days → download page that polls while files render.
 - Outputs **available today**: a wall-calendar PDF (A4 or A3, optionally with 3mm bleed and crop marks for the printer).
 - **Planned, not built yet:** desk calendar (A5 landscape), year-on-a-page (A3/A2), ICS, social images (1080×1080, 1080×1350, 1080×1920) and an Excel content plan. Never present these as available.
 
@@ -36,7 +36,7 @@ Saudi content comes first. National and religious occasions use Umm al-Qura Hijr
 
 - Next.js 16 (App Router), Tailwind CSS 4, PostgreSQL/Drizzle, pg-boss worker. PDFs and PNGs are rendered by Chromium from `/print/[downloadId]`.
 - Visitor work is a server-side draft tied to an httpOnly cookie. No visitor ever sees another visitor's data.
-- The calendar documents (`src/components/calendar-document/`) carry the **customer's** identity (their logo, colors, font and template). The Waves stamp is fixed and cannot be removed.
+- The calendar documents (`src/components/calendar-document/`) carry **Waves'** identity, the same for everyone (decided by Waves, 2026-12-31): the photo template, its colours and font, and the signature with Waves' logo, accounts and site. The customer edits the occasions and how the calendar reads (`CUSTOMER_FIELDS` in `src/lib/design.ts`), and the server refuses anything else. The modern and official templates remain in the code but are not offered.
 - Fonts bundled: IBM Plex Sans Arabic, Tajawal, Cairo, Readex Pro, Noto Kufi Arabic.
 - Hosted on the Waves VPS (Hostinger, Docker Compose behind Traefik), which is shared with other Waves apps.
 - Download email is sent through Microsoft Graph (or Resend), so the markup must be email-client safe.
@@ -58,7 +58,7 @@ Saudi content comes first. National and religious occasions use Umm al-Qura Hijr
 1. Show value before asking for anything. No forced sign-up and no long forms before the visitor sees their calendar.
 2. Dates must be trustworthy. A Hijri date is never shown as certain unless it has been confirmed.
 3. The output is the product. What gets printed must be good enough for a professional designer to hand to a client.
-4. The customer's brand belongs to the customer. Waves is present as the host and the stamp, never on top of the client's identity.
+4. The calendar is Waves' gift and carries Waves' name. The customer makes it theirs through its occasions, not through branding.
 5. Arabic is the primary language, not a translation.
 
 ## Accessibility & Inclusion

@@ -11,7 +11,6 @@ export type SectorOption = { key: string; label: string };
 
 type Props = {
   lang: Lang;
-  orgName: string;
   sector: string | null;
   sectors: SectorOption[];
   turnstileSiteKey: string | null;
@@ -162,7 +161,6 @@ function Turnstile({ siteKey, lang, onToken }: { siteKey: string; lang: Lang; on
 
 export function DownloadDialog({
   lang,
-  orgName: initialOrg,
   sector: initialSector,
   sectors,
   turnstileSiteKey,
@@ -175,7 +173,7 @@ export function DownloadDialog({
   const [bleed, setBleed] = useState(false);
   const [digital, setDigital] = useState(true);
   const [email, setEmail] = useState('');
-  const [orgName, setOrgName] = useState(initialOrg);
+  const [orgName, setOrgName] = useState('');
   const [sector, setSector] = useState(initialSector ?? '');
   const [phone, setPhone] = useState('');
   const [captcha, setCaptcha] = useState<string | null>(null);

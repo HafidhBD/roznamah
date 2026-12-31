@@ -30,7 +30,6 @@ export const allowSignIn = (ip: string) => allow(`sign-in:${ip}`, SIGN_IN.max, S
 /** Per address and generous: an office shares one, and the studio saves on every pause in typing. */
 const RULES: Rule[] = [
   { name: 'auth', ...SIGN_IN, match: (m, p) => m === 'POST' && p.startsWith('/api/auth/signin') },
-  { name: 'logo', max: 30, windowMs: 10 * MINUTE, match: (m, p) => m === 'POST' && p === '/api/draft/logo' },
   { name: 'download', max: 40, windowMs: 10 * MINUTE, match: (m, p) => m === 'POST' && p === '/api/downloads' },
   { name: 'api', max: 600, windowMs: MINUTE, match: (_m, p) => p.startsWith('/api/') },
 ];

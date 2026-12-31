@@ -375,13 +375,13 @@ Unchanged by this world: the incumbent system on `:root` (Mist sidebar, 8/12/16p
 Tables, inline styles and the literal palette constant; Waves logo, Readex heading, one purple `bgcolor` table-cell button, raw link under a rule. Unchanged by this world.
 
 ### Calendar Document (print)
-Modern, official and photo templates in the customer's palette, out-of-month days quiet, cell line budgets measured in millimetres, never-clipped «+N» lines, grids sized to the month's weeks.
+The photo template, in Waves' own colours, is the only one offered (modern and official stay in the code); out-of-month days quiet, cell line budgets measured in millimetres, never-clipped «+N» lines, grids sized to the month's weeks.
 
-The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon, the calligraphy. Only the customer's own words are added: logo or name above the year, title, subtitle and (when the calendar does not start in January) the range under the calligraphy, contacts at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
+The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon, the calligraphy. Nothing of the customer's is added to it, only (when the calendar does not start in January) the range under the calligraphy, and the signature at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
 
-The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6.4pt) that holds it whole. In the other two, a month of more than eight occasions lists its titles alone, in three or four columns.
+The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6.4pt) that holds it whole. In the modern and official ones, a month of more than eight occasions lists its titles alone, in three or four columns.
 
-The signature (`WavesStamp`) is two lines, «تصميم وإعداد» centred over the Waves logo, at the right edge at the foot of every page of every template. In the photo template its logo is 23mm wide, and the customer's contacts stand to its left.
+The signature (`WavesStamp`) closes every page of every template at the right edge of the foot: «تصميم وإعداد» centred over the Waves logo, 35mm wide in the photo template, and to its left, behind a hairline, Waves' accounts and site (`WAVES_ACCOUNTS`, as linked from waves.sa).
 
 ### Component Conventions
 **The Prop, Not Override Rule.** When a primitive needs a different look, add a prop (`variant`, `size`, `Container size="narrow"`), never a conflicting `className`.

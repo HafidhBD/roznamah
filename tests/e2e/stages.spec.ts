@@ -73,25 +73,24 @@ test('the browser Back button shows the saved work, not the page as it first loa
   await expect(page.getByTestId('sector-private')).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByTestId('nav-studio').click();
-  await page.getByTestId('org-name-ar').fill('جهة الرجوع');
+  await page.getByTestId('language-en').click();
   await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
   await page.getByTestId('nav-calendar').click();
   await expect(page).toHaveURL(/\/calendar$/);
   await page.goBack();
-  await expect(page.getByTestId('org-name-ar')).toHaveValue('جهة الرجوع');
+  await expect(page.getByTestId('language-en')).toHaveAttribute('aria-checked', 'true');
 });
 
 test('closing the download dialog keeps the studio as it was, even mid-save', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await plan(page);
   await page.getByTestId('nav-studio').click();
-  await page.getByTestId('org-name-ar').fill('جهة مستعجلة');
+  await page.getByTestId('language-en').click();
   await page.getByTestId('download').click();
-  await expect(page.getByTestId('dl-org')).toHaveValue('جهة مستعجلة');
   await page.getByTestId('modal-close').click();
   await expect(page.getByTestId('download-dialog')).toHaveCount(0);
   await expect(page).toHaveURL(/\/studio$/);
-  await expect(page.getByTestId('org-name-ar')).toHaveValue('جهة مستعجلة');
+  await expect(page.getByTestId('language-en')).toHaveAttribute('aria-checked', 'true');
 
   await page.goto('/studio?download=1'); // the emailed page's «اطلب مرة أخرى»
   await expect(page.getByTestId('download-dialog')).toBeVisible();

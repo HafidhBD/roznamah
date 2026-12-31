@@ -1,23 +1,23 @@
 import { expect, test } from '@playwright/test';
 
-test('preview column stays in view while settings scroll', async ({ browser }) => {
+test('the settings stay in view while the preview scrolls', async ({ browser }) => {
   // A fresh visitor: the studio previews the default design without creating a draft.
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto('/studio');
-  const preview = page.getByTestId('preview');
-  await expect(preview).toBeVisible();
-  await page.mouse.wheel(0, 1200);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
-
+  await expect(page.getByTestId('preview')).toBeVisible();
+  const settings = page.locator('main aside');
+  const before = await settings.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  // Far enough for the panel to have left the screen's top, short of the end of the preview.
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), before);
   const headerBottom = await page
     .locator('header')
     .first()
     .evaluate((el) => el.getBoundingClientRect().bottom);
-  const top = await preview.evaluate((el) => el.getBoundingClientRect().top);
   // Below the sticky site header, and still on screen.
-  expect(top).toBeGreaterThanOrEqual(headerBottom);
-  expect(top).toBeLessThan(900);
+  await expect
+    .poll(() => settings.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeGreaterThanOrEqual(headerBottom);
   await ctx.close();
 });
 
@@ -27,9 +27,9 @@ test('studio controls use the shared radiogroups and switches', async ({ browser
   await page.goto('/studio');
   await expect(page.getByTestId('language-ar')).toHaveAttribute('role', 'radio');
   await expect(page.getByTestId('toggle-hijri')).toHaveAttribute('role', 'switch');
-  await expect(page.getByTestId('font-plex')).toHaveAttribute('role', 'radio');
-  await expect(page.getByTestId('font-plex')).toHaveAttribute('aria-checked', /true|false/);
-  await expect(page.getByRole('radiogroup').filter({ has: page.getByTestId('font-plex') })).toHaveCount(1);
+  await expect(page.getByTestId('weekstart-0')).toHaveAttribute('role', 'radio');
+  await expect(page.getByTestId('weekstart-0')).toHaveAttribute('aria-checked', /true|false/);
+  await expect(page.getByRole('radiogroup').filter({ has: page.getByTestId('weekstart-0') })).toHaveCount(1);
   await ctx.close();
 });
 

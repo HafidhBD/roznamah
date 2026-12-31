@@ -21,18 +21,11 @@ export type Design = {
   showDescriptions: boolean;
   colorByKind: boolean;
   notesArea: boolean;
-  /** Optional contact line printed at the foot of the photo template's pages. */
-  website: string;
-  xHandle: string;
-  instagram: string;
-  linkedin: string;
 };
 
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const text = z.string().max(120);
 const hex = z.string().regex(HEX_COLOR);
-/** A single-line contact detail (handle or address). */
-const contact = z.string().max(80).regex(/^[^\r\n]*$/);
 
 export const designSchema = z.object({
   orgNameAr: text,
@@ -50,14 +43,16 @@ export const designSchema = z.object({
   showDescriptions: z.boolean(),
   colorByKind: z.boolean(),
   notesArea: z.boolean(),
-  website: contact,
-  xHandle: contact,
-  instagram: contact,
-  linkedin: contact,
 }) satisfies z.ZodType<Design>;
 
-/** Client-writable design fields. The logo path is set only by the logo upload route. */
-export const designPatchSchema = designSchema.omit({ logoPath: true }).partial().strict();
+/**
+ * What a customer may set: how the calendar reads. Its look is Waves' own and the same for everyone: the photo
+ * template, its colours and font, and the Waves signature, with no name, logo or title of the customer.
+ */
+export const CUSTOMER_FIELDS = { language: true, weekStart: true, showHijri: true, showDescriptions: true } as const;
+export type CustomerDesign = Pick<Design, keyof typeof CUSTOMER_FIELDS>;
+
+export const designPatchSchema = designSchema.pick(CUSTOMER_FIELDS).partial().strict();
 
 export const defaultDesign: Design = {
   orgNameAr: '',
@@ -75,8 +70,10 @@ export const defaultDesign: Design = {
   showDescriptions: true,
   colorByKind: false,
   notesArea: true,
-  website: '',
-  xHandle: '',
-  instagram: '',
-  linkedin: '',
 };
+
+/** The design a calendar is shown and printed with: Waves' own, and from the stored one only the customer's fields. */
+export function houseDesign(stored: Partial<Design> = {}): Design {
+  const { language, weekStart, showHijri, showDescriptions } = { ...defaultDesign, ...stored };
+  return { ...defaultDesign, language, weekStart, showHijri, showDescriptions };
+}

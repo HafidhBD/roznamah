@@ -2,7 +2,7 @@ import { DEFAULT_START_MONTH } from '@/lib/edition';
 import type { Metadata } from 'next';
 import { CalendarApp } from '@/components/calendar/CalendarApp';
 import { draftKey, getDraft, listEventViews } from '@/lib/draft';
-import { defaultDesign } from '@/lib/design';
+import { houseDesign } from '@/lib/design';
 import { getLang, t } from '@/i18n';
 import type { Selections } from '@/lib/recommend';
 
@@ -24,7 +24,7 @@ export default async function Page() {
   const draft = await getDraft();
   const now = new Date();
   const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
-  const design = draft?.design ?? defaultDesign;
+  const design = houseDesign(draft?.design);
   const events = draft ? await listEventViews(draft, lang) : [];
 
   return (
