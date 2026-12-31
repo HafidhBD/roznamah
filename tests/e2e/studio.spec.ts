@@ -225,7 +225,8 @@ test.describe('dense pages', () => {
         })
       ).ok(),
     ).toBeTruthy();
-    for (let i = 1; i <= 5; i++) {
+    // More than either template can name in one day, even in the main language alone.
+    for (let i = 1; i <= 9; i++) {
       const custom = {
         titleAr: `اجتماع مجلس الإدارة رقم ${i}`,
         titleEn: `Board meeting number ${i}`,

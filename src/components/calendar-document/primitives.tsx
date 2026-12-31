@@ -160,7 +160,7 @@ export function EventLabel({
   variant: 'pill' | 'line';
   /** Title lines this label may use (1 or 2). */
   lines: number;
-  /** Second-language lines this label may use (1 or 2). */
+  /** Second-language lines this label may use (1 or 2; 0 leaves the second language out). */
   secondLines?: number;
 }) {
   const color = ctx.colorOf(ev);
@@ -171,7 +171,7 @@ export function EventLabel({
     '--clamp': lines,
     '--clamp2': secondLines,
   } as CSSProperties;
-  const second = ctx.langs.second ? eventTitle(ev, ctx.langs.second) : null;
+  const second = ctx.langs.second && secondLines ? eventTitle(ev, ctx.langs.second) : null;
   return (
     <div className={`rz-ev rz-ev-${variant} ${estimated ? 'is-estimated' : ''}`} style={style} data-status={ev.status}>
       {variant === 'line' && <span className="rz-ev-mark" aria-hidden />}
@@ -199,12 +199,10 @@ export function CellEvents({
   variant: 'pill' | 'line';
 }) {
   if (!events.length) return null;
-  const { shown, clamps, seconds, more } = cellLayout(
-    events.length,
-    !!ctx.langs.second,
-    variant,
-    cellBudgetMm(ctx.design),
-  );
+  const budget = cellBudgetMm(ctx.design);
+  const both = cellLayout(events.length, !!ctx.langs.second, variant, budget);
+  // A crowded day of a bilingual calendar names every occasion in the main language rather than a few in both.
+  const { shown, clamps, seconds, more } = both.more ? cellLayout(events.length, false, variant, budget) : both;
   return (
     <>
       <div className="rz-cell-events">
@@ -215,7 +213,7 @@ export function CellEvents({
             ev={ev}
             variant={variant}
             lines={clamps[i]}
-            secondLines={seconds[i]}
+            secondLines={both.more ? 0 : seconds[i]}
           />
         ))}
       </div>
@@ -228,7 +226,10 @@ export function CellEvents({
   );
 }
 
-const MAX_NOTES = 8;
+/** Occasions the list holds with their descriptions; a busier month prints titles alone, in three or four columns. */
+const DESCRIBED_NOTES = 8;
+const THREE_COLUMNS = 15;
+const MAX_NOTES = 24;
 
 /** The month's occasions with a short description (design.showDescriptions). */
 export function OccasionNotes({
@@ -243,15 +244,20 @@ export function OccasionNotes({
   const items = monthOccasions(month);
   if (!ctx.design.showDescriptions || !items.length) return null;
   const shown = items.slice(0, MAX_NOTES);
+  const columns = items.length <= DESCRIBED_NOTES ? null : items.length <= THREE_COLUMNS ? 3 : 4;
   return (
-    <section className={`rz-notes rz-notes-${variant}`}>
+    <section
+      className={`rz-notes rz-notes-${variant}`}
+      data-columns={columns ?? undefined}
+      style={columns ? ({ '--columns': columns } as CSSProperties) : undefined}
+    >
       <h3 className="rz-section-title">
         {ctx.t('doc.occasions')}
         <Second lang={ctx.langs.second}>{ctx.t2('doc.occasions')}</Second>
       </h3>
       <ol className="rz-notes-list">
         {shown.map((ev) => {
-          const description = eventDescription(ev, ctx.langs.main);
+          const description = columns ? '' : eventDescription(ev, ctx.langs.main);
           return (
             <li
               key={`${ev.id}-${ev.start}`}

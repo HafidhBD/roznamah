@@ -179,32 +179,66 @@ function dateLabel(l: Lang, ev: SnapshotEvent): string {
 const sentence = (title: string) => `${title.trim().replace(/[.。]+$/, '')}.`;
 
 /*
- * Room for the occasion list, as in the reference: it starts at 208.5 mm and ends above the contact
- * line. Each entry is estimated in lines (a title column holds ~26 Arabic characters at 11 pt; a
- * title takes at most two lines, a second-language line one), and entries are added while they fit.
+ * Room for the occasion list, as in the reference: it starts at 208.5 mm and ends above the stamp. Every occasion
+ * of the month is printed: a busy month takes the first of these settings that holds its whole list, from the
+ * reference's 11 pt down. Sizes in mm unless named otherwise; `side` is the margin inside the 105 mm panel, and an
+ * `inline` list runs the second language on after the first instead of under it.
  */
 const LIST_MM = 65;
-const LINE_MM = 5.8;
-const LINE2_MM = 4.5;
-const GAP_MM = 2.8;
-const MORE_MM = 6;
-const CHARS_PER_LINE = 26;
+const PANEL_MM = 105;
+const PT_MM = 0.3528;
+const DATE_GAP_MM = 1.4;
+type ListStyle = { pt: number; side: number; gap: number; leading: number; inline?: boolean };
+const LIST_STYLES: ListStyle[] = [
+  { pt: 11, side: 19, gap: 2.8, leading: 1.5 },
+  { pt: 10.2, side: 16, gap: 2.4, leading: 1.46 },
+  { pt: 9.5, side: 13, gap: 2, leading: 1.43 },
+  { pt: 8.8, side: 11.25, gap: 1.7, leading: 1.4 },
+  { pt: 8.8, side: 11.25, gap: 1.7, leading: 1.4, inline: true },
+  { pt: 8.2, side: 11.25, gap: 1.4, leading: 1.38, inline: true },
+  { pt: 7.7, side: 11.25, gap: 1.1, leading: 1.36, inline: true },
+  { pt: 7.2, side: 11.25, gap: 0.8, leading: 1.34, inline: true },
+  { pt: 6.8, side: 11.25, gap: 0.6, leading: 1.32, inline: true },
+  { pt: 6.4, side: 11.25, gap: 0.5, leading: 1.3, inline: true },
+];
+/** Average advance of a letter, in ems, a little over the library's median title as measured in the font. */
+const EM = { ar: 0.39, en: 0.475 };
+const SECOND_EM = 0.8;
 
-/** Entries that fit the list, given each entry's text and whether it carries a second-language line. */
-export function fitOccasions(entries: { text: string; second: boolean }[]): number {
-  const cost = (e: { text: string; second: boolean }) =>
-    Math.min(2, Math.max(1, Math.ceil(e.text.length / CHARS_PER_LINE))) * LINE_MM + (e.second ? LINE2_MM : 0) + GAP_MM;
-  const total = entries.reduce((sum, e) => sum + cost(e), 0);
-  if (total <= LIST_MM + GAP_MM) return entries.length;
-  let used = MORE_MM;
-  let n = 0;
-  while (n < entries.length && used + cost(entries[n]) <= LIST_MM + GAP_MM) used += cost(entries[n++]);
-  return n;
+type ListEntry = { label: string; text: string; text2: string };
+
+/** Lines a text takes; one that wraps loses about half a word at the end of each. */
+const linesOf = (text: number, width: number, em: number) => (text <= width ? 1 : Math.ceil(text / (width - 1.5 * em)));
+
+function entryMm(e: ListEntry, s: ListStyle, main: Lang): number {
+  const em = s.pt * PT_MM;
+  const second = main === 'ar' ? EM.en : EM.ar;
+  const width = PANEL_MM - 2 * s.side - e.label.length * EM[main] * em - DATE_GAP_MM;
+  const text = e.text.length * EM[main] * em;
+  const text2 = e.text2.length * second * em * SECOND_EM;
+  if (s.inline || !e.text2) return linesOf(text + (text2 && text2 + 0.6 * em), width, em) * em * s.leading;
+  return linesOf(text, width, em) * em * s.leading + linesOf(text2, width, em) * em * SECOND_EM * 1.4;
+}
+
+/**
+ * The setting that prints the whole list, and how many entries it holds. Only a month that overflows even the
+ * smallest one (dozens of occasions, or many very long titles of the customer's own) is cut, with a «+N» line.
+ */
+export function fitOccasions(entries: ListEntry[], main: Lang): { style: ListStyle; shown: number } {
+  const height = (list: ListEntry[], s: ListStyle) =>
+    list.reduce((sum, e) => sum + entryMm(e, s, main), 0) + Math.max(0, list.length - 1) * s.gap;
+  const style = LIST_STYLES.find((s) => height(entries, s) <= LIST_MM);
+  if (style) return { style, shown: entries.length };
+  const last = LIST_STYLES[LIST_STYLES.length - 1];
+  const room = LIST_MM - last.gap - last.pt * PT_MM * last.leading;
+  let shown = 0;
+  while (shown < entries.length && height(entries.slice(0, shown + 1), last) <= room) shown++;
+  return { style: last, shown };
 }
 
 /**
  * The month's occasions in the lower part of the panel, one entry per date («26 يناير:» then the
- * titles, wrapped lines hanging under the titles), with a «+N» when the list is full.
+ * titles, wrapped lines hanging under the titles).
  */
 function Occasions({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
   const items = monthOccasions(month);
@@ -226,13 +260,25 @@ function Occasions({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
       : '';
     return { label, titles, titles2, count: evs.length };
   });
-  const shown = entries.slice(
-    0,
-    fitOccasions(entries.map((e) => ({ text: e.titles, second: !!e.titles2 && e.titles2 !== e.titles }))),
+  const fit = fitOccasions(
+    entries.map((e) => ({ label: `${e.label}:`, text: e.titles, text2: e.titles2 === e.titles ? '' : e.titles2 })),
+    main,
   );
+  const shown = entries.slice(0, fit.shown);
   const hidden = entries.slice(shown.length).reduce((n, e) => n + e.count, 0);
   return (
-    <ol className="rzp-occasions">
+    <ol
+      className="rzp-occasions"
+      data-inline={fit.style.inline || undefined}
+      style={
+        {
+          '--list-size': `${fit.style.pt}pt`,
+          '--list-side': `${fit.style.side}mm`,
+          '--list-gap': `${fit.style.gap}mm`,
+          '--list-leading': fit.style.leading,
+        } as CSSProperties
+      }
+    >
       {shown.map((e) => (
         <li key={e.label} className="rzp-occasion">
           <span className="rzp-occasion-date">{e.label}:</span>{' '}
