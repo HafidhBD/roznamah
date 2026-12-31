@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/db/client';
 import { calendars } from '@/db/schema';
-import { defaultDesign, designPatchSchema, designSchema } from '@/lib/design';
+import { defaultDesign, designPatchSchema, houseDesign } from '@/lib/design';
 import {
   draftFromRequest,
   langFromRequest,
@@ -27,7 +27,11 @@ async function payload(req: Request, draft: NonNullable<Awaited<ReturnType<typeo
   const { calendar } = draft;
   const events = await listEventViews(calendar, langFromRequest(req));
   return {
-    calendar: { startMonth: calendar.startMonth, selections: calendar.selections, design: calendar.design },
+    calendar: {
+      startMonth: calendar.startMonth,
+      selections: calendar.selections,
+      design: houseDesign(calendar.design),
+    },
     events,
   };
 }
@@ -54,11 +58,7 @@ export async function PATCH(req: Request) {
   if (startMonth) set.startMonth = startMonth;
   if (selections) set.selections = selections;
   if (design) {
-    const merged = designSchema.safeParse({ ...defaultDesign, ...draft.calendar.design, ...design });
-    if (!merged.success) {
-      return NextResponse.json({ error: 'invalid_body', issues: merged.error.issues }, { status: 400 });
-    }
-    // Merge in SQL so a concurrent write to other design fields (e.g. the logo upload) is kept.
+    // Merge in SQL so a concurrent write to another design field is kept.
     set.design = sql`${JSON.stringify(defaultDesign)}::jsonb || ${calendars.design} || ${JSON.stringify(design)}::jsonb`;
   }
   const [row] = await db.update(calendars).set(set).where(eq(calendars.id, draft.calendar.id)).returning();

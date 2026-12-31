@@ -301,21 +301,56 @@
   height: 2.2mm;
   border-radius: 0.6mm;
 }
-/* The signature: «تصميم وإعداد» centred over the Waves logo, at the right edge. */
+/* The signature: «تصميم وإعداد» centred over the Waves logo, at the right edge of the foot, and the accounts of
+   Waves in a row with ringed icons, to its left. */
+.rz-sign {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6mm;
+  color: var(--ink);
+}
+.rz-accounts {
+  display: flex;
+  align-items: center;
+  gap: 3.4mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--geometric);
+  font-size: 7pt;
+  font-weight: 500;
+  line-height: 1;
+}
+.rz-account {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  white-space: nowrap;
+}
+.rz-contact-icon {
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .rz-stamp {
   flex: none;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.7mm;
-  font-size: 6.8pt;
+  gap: 0.8mm;
+  font-size: 8pt;
   line-height: 1.1;
-  color: var(--muted);
   white-space: nowrap;
 }
 .rz-stamp-logo {
   display: block;
-  height: 6mm;
+  height: 8.8mm;
   width: auto;
 }
 
@@ -490,7 +525,7 @@
 }
 .rzm-footer {
   flex: none;
-  height: 13mm;
+  height: 16mm;
   margin: 4mm 12mm 0;
   display: flex;
   align-items: center;
@@ -504,7 +539,7 @@
   gap: 4mm;
   min-width: 0;
 }
-.rzm-footer .rz-stamp[dir='rtl'] {
+.rz-doc[dir='rtl'] .rzm-footer .rz-sign {
   order: -1;
 }
 .rzm-page-no {
@@ -839,14 +874,14 @@
 }
 .rzo-footer {
   flex: none;
-  height: 12mm;
+  height: 15mm;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 4mm;
 }
 /* The signature stands at the right edge in both directions, the page number at the left. */
-.rzo-footer .rz-stamp[dir='rtl'] {
+.rz-doc[dir='rtl'] .rzo-footer .rz-sign {
   order: -1;
 }
 .rz-doc[dir='ltr'] .rzo-footer-end {
@@ -1015,23 +1050,42 @@
 }
 /* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
 .rz-stamp--on-photo {
-  gap: 1.3mm;
-  font-size: 8.8pt;
+  gap: 1.1mm;
   color: #fff;
+  font-size: 11pt;
   text-shadow: 0 0.2mm 0.8mm rgb(0 0 0 / 0.45);
 }
 .rz-stamp--on-photo[dir='ltr'] {
-  font-size: 7.6pt; /* the English words are longer */
+  font-size: 7.4pt; /* the English words are longer */
 }
 .rz-stamp--on-photo .rz-stamp-logo {
-  height: 8.4mm;
+  height: 11.5mm;
   filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
+}
+/* The accounts, across from the stamp: bottom left, on the photo and on the cover. */
+.rzp-accounts {
+  position: absolute;
+  left: 9mm;
+  bottom: 7mm;
+}
+.rzp-accounts .rz-accounts {
+  gap: 5mm;
+  color: #fff;
+  font-size: 9.4pt;
+}
+/* The photo darkens toward its foot, so the accounts read on any of them. */
+.rzp-side::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--bleed)) calc(-1 * var(--bleed));
+  height: calc(34mm + var(--bleed));
+  background: linear-gradient(to top, rgb(20 10 18 / 0.78), rgb(20 10 18 / 0.58) 38%, transparent);
 }
 /* The partner logo sits centred at the foot of the photo, as in the reference. */
 .rzp-partner {
   position: absolute;
   left: 50%;
-  bottom: 14.5mm;
+  bottom: 18mm;
   height: auto;
   max-height: 42mm;
   object-fit: contain;
@@ -1196,37 +1250,6 @@
   font-size: 7.5pt;
   opacity: 0.8;
 }
-.rzp-contacts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.6mm 4.5mm;
-  width: 100%;
-  margin: auto 0 0;
-  padding: 4mm 0 0;
-  list-style: none;
-  font-size: 8pt;
-}
-.rzp-contact {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.3mm;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.rzp-contact-icon {
-  flex: none;
-  width: 3.4mm;
-  height: 3.4mm;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* photo cover: positions measured from the artwork (210 × 297 mm) */
 .rzp-cover {
   text-align: center;
@@ -1317,20 +1340,6 @@
 .rz-doc[dir] .rzp-cover .rz-second[dir] {
   text-align: center;
 }
-.rzp-cover .rzp-contacts {
-  position: absolute;
-  left: 46mm;
-  right: 46mm;
-  bottom: 7mm;
-  width: auto;
-  align-content: center;
-  min-height: 8.4mm;
-  margin: 0;
-  padding: 0;
-  font-family: var(--geometric);
-  font-size: 7.6pt;
-  font-weight: 500;
-}
 
 /* ---- photo month page: fixed positions measured from the reference (A4 artboard, mm) ---- */
 .rzp-page[data-kind='month'] .rzp-panel-body > * {
@@ -1402,7 +1411,7 @@
   background: var(--mark);
 }
 .rzp-page[data-kind='month'] .rzp-occasions {
-  top: 208.5mm;
+  top: 206mm;
   left: var(--list-side);
   right: var(--list-side);
   gap: var(--list-gap);
@@ -1439,36 +1448,11 @@
   padding: 0;
   font-size: 9pt;
 }
-.rzp-page[data-kind='month'] .rzp-contacts {
-  /* Beside the stamp, level with its logo, so a larger stamp takes no room from the occasions. */
-  top: auto;
-  bottom: 7mm;
-  align-content: center;
-  justify-content: flex-start;
-  width: auto;
-  min-height: 8.4mm;
-  margin: 0;
-  padding: 0;
-  left: 9mm;
-  right: 44mm;
-  gap: 1.2mm 3mm;
-  font-family: var(--geometric);
-  font-size: 7.6pt;
-  font-weight: 500;
-}
-.rzp-page[data-kind='month'] .rzp-contact-icon {
-  width: 3.8mm;
-  height: 3.8mm;
-}
 .rzp-names svg[data-outline] {
   display: block;
   margin-inline: auto;
 }
-/* The Arabic stamp is narrower than the English one. */
-.rz-doc[data-lang]:not([data-lang='en']) .rzp-page[data-kind='month'] .rzp-contacts {
-  right: 36mm;
-}
-/* The stamp closes the page: bottom right, the contacts to its left, on the months as on the cover. */
+/* The signature closes the page: bottom right, on the months as on the cover. */
 .rzp-page[data-kind='month'] .rzp-panel-body > .rzp-stamp,
 .rzp-cover > .rzp-stamp {
   position: absolute;

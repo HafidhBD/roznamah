@@ -74,7 +74,7 @@ const uniqueEmail = (tag: string) => {
 const A4 = { kind: 'wall', size: 'A4', bleed: false } as const;
 
 /** A real draft calendar made through the draft API (cookie token remembered for cleanup). */
-async function newDraft(design: Record<string, unknown> = { orgNameAr: 'شركة الاختبار' }) {
+async function newDraft(design: Record<string, unknown> = { language: 'ar' }) {
   const res = await draftRoute.PATCH(
     new Request('http://x/api/draft', {
       method: 'PATCH',
@@ -166,19 +166,19 @@ describe('createDownload', () => {
   });
 
   it('freezes the snapshot: later design changes do not alter downloads.snapshot', async () => {
-    const { token: draftToken, calendarId } = await newDraft({ orgNameAr: 'الاسم الأول' });
+    const { token: draftToken, calendarId } = await newDraft({ language: 'ar' });
     const { token } = await lib.createDownload(input(calendarId, uniqueEmail('frozen')));
     await draftRoute.PATCH(
       new Request('http://x/api/draft', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', cookie: `rz_draft=${draftToken}` },
-        body: JSON.stringify({ design: { orgNameAr: 'الاسم الثاني' } }),
+        body: JSON.stringify({ design: { language: 'en' } }),
       }),
     );
     const [row] = await db.select().from(downloads).where(eq(downloads.token, token));
-    expect(row.snapshot.design.orgNameAr).toBe('الاسم الأول');
+    expect(row.snapshot.design.language).toBe('ar');
     const [cal] = await db.select().from(calendars).where(eq(calendars.id, calendarId));
-    expect(cal.design.orgNameAr).toBe('الاسم الثاني');
+    expect(cal.design.language).toBe('en');
   });
 });
 
@@ -216,7 +216,7 @@ describe('createDownload (round 1 fixes)', () => {
       new Request('http://x/api/draft', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', cookie: `rz_draft=${draftToken}` },
-        body: JSON.stringify({ design: { orgNameAr: 'اسم معدّل' } }),
+        body: JSON.stringify({ design: { language: 'bi' } }),
       }),
     );
     const b = await lib.createDownload(input(calendarId, email));
@@ -224,7 +224,7 @@ describe('createDownload (round 1 fixes)', () => {
     expect(b.token).not.toBe(a.token);
     expect(sent).toHaveLength(2);
     const [row] = await db.select().from(downloads).where(eq(downloads.token, b.token));
-    expect(row.snapshot.design.orgNameAr).toBe('اسم معدّل');
+    expect(row.snapshot.design.language).toBe('bi');
   });
 
   it('adding or removing an occasion also counts as an edit', async () => {

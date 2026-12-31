@@ -20,7 +20,7 @@ import {
 import { MonthOutline } from '../MonthOutline';
 import { monthTheme, photoSrc, type MonthTheme } from '../photo-themes';
 import { OrgLogo, Second, type CoverProps, type DocContext, type MonthProps, type Template } from '../primitives';
-import { WavesStamp } from '../WavesStamp';
+import { WavesAccounts, WavesStamp } from '../WavesStamp';
 
 /**
  * The month photo under the whole page. Installed photos come with their right half already
@@ -102,57 +102,7 @@ function Brand({ ctx }: { ctx: DocContext }) {
   return <div className="rzp-brand" />;
 }
 
-const ICONS: Record<string, ReactNode> = {
-  website: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
-    </>
-  ),
-  x: <path d="M4 4l16 16M20 4L4 20" />,
-  instagram: (
-    <>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="0.6" />
-    </>
-  ),
-  linkedin: (
-    <>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" />
-      <path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1 1 2.1 2.6V16" />
-    </>
-  ),
-};
-
-const asHandle = (v: string) => (v.startsWith('@') || v.includes('/') ? v : `@${v}`);
-const asSite = (v: string) => v.replace(/^https?:\/\//i, '').replace(/\/$/, '');
-
-/** The customer's optional contact line, handles first and the site last as in the reference; nothing when empty. */
-function Contacts({ ctx }: { ctx: DocContext }) {
-  const { design } = ctx;
-  const items = [
-    { key: 'x', value: design.xHandle.trim() && asHandle(design.xHandle.trim()) },
-    { key: 'instagram', value: design.instagram.trim() && asHandle(design.instagram.trim()) },
-    { key: 'linkedin', value: design.linkedin.trim() },
-    { key: 'website', value: design.website.trim() && asSite(design.website.trim()) },
-  ].filter((i) => i.value);
-  if (!items.length) return null;
-  return (
-    <ul className="rzp-contacts" data-contacts dir="ltr">
-      {items.map((i) => (
-        <li key={i.key} className="rzp-contact" data-contact={i.key}>
-          <svg viewBox="0 0 24 24" aria-hidden className="rzp-contact-icon">
-            {ICONS[i.key]}
-          </svg>
-          <span>{i.value}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The sharp half: the stacked year at the top and the month's partner logo (if any) at the foot. */
+/** The sharp half: the stacked year at the top; the month's partner logo (if any) over Waves' accounts at the foot. */
 function PhotoSide({ year, logo = null }: { year: number; logo?: MonthTheme['logo'] }) {
   return (
     <>
@@ -161,6 +111,9 @@ function PhotoSide({ year, logo = null }: { year: number; logo?: MonthTheme['log
         // eslint-disable-next-line @next/next/no-img-element
         <img className="rzp-partner" src={logo.src} alt={logo.name} style={{ width: `${logo.width}mm` }} />
       )}
+      <div className="rzp-accounts">
+        <WavesAccounts />
+      </div>
     </>
   );
 }
@@ -179,12 +132,12 @@ function dateLabel(l: Lang, ev: SnapshotEvent): string {
 const sentence = (title: string) => `${title.trim().replace(/[.。]+$/, '')}.`;
 
 /*
- * Room for the occasion list, as in the reference: it starts at 208.5 mm and ends above the stamp. Every occasion
+ * Room for the occasion list, as in the reference: it starts at 206 mm and ends above the stamp. Every occasion
  * of the month is printed: a busy month takes the first of these settings that holds its whole list, from the
  * reference's 11 pt down. Sizes in mm unless named otherwise; `side` is the margin inside the 105 mm panel, and an
  * `inline` list runs the second language on after the first instead of under it.
  */
-const LIST_MM = 65;
+const LIST_MM = 64.5;
 const PANEL_MM = 105;
 const PT_MM = 0.3528;
 const DATE_GAP_MM = 1.4;
@@ -200,6 +153,7 @@ const LIST_STYLES: ListStyle[] = [
   { pt: 7.2, side: 11.25, gap: 0.8, leading: 1.34, inline: true },
   { pt: 6.8, side: 11.25, gap: 0.6, leading: 1.32, inline: true },
   { pt: 6.4, side: 11.25, gap: 0.5, leading: 1.3, inline: true },
+  { pt: 6, side: 11.25, gap: 0.4, leading: 1.26, inline: true },
 ];
 /** Average advance of a letter, in ems, a little over the library's median title as measured in the font. */
 const EM = { ar: 0.39, en: 0.475 };
@@ -207,8 +161,12 @@ const SECOND_EM = 0.8;
 
 type ListEntry = { label: string; text: string; text2: string };
 
-/** Lines a text takes; one that wraps loses about half a word at the end of each. */
-const linesOf = (text: number, width: number, em: number) => (text <= width ? 1 : Math.ceil(text / (width - 1.5 * em)));
+/**
+ * Lines a text takes. One estimated to all but fill the line is counted as wrapping, since titles vary in width;
+ * one that wraps loses about half a word at the end of each line.
+ */
+const linesOf = (text: number, width: number, em: number) =>
+  text <= width * 0.95 ? 1 : Math.max(2, Math.ceil(text / (width - 1.5 * em)));
 
 function entryMm(e: ListEntry, s: ListStyle, main: Lang): number {
   const em = s.pt * PT_MM;
@@ -378,7 +336,6 @@ function Month({ ctx, month }: MonthProps) {
         })}
       </div>
       <Occasions ctx={ctx} month={month} />
-      <Contacts ctx={ctx} />
     </Backdrop>
   );
 }
@@ -436,7 +393,9 @@ function Cover({ ctx }: CoverProps) {
           </p>
         )}
       </div>
-      <Contacts ctx={ctx} />
+      <div className="rzp-accounts">
+        <WavesAccounts />
+      </div>
       <div className="rzp-stamp">
         <WavesStamp lang={langs.main} onPhoto />
       </div>

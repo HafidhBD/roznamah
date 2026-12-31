@@ -48,15 +48,6 @@ async function goToPage(page: Page, index: number) {
   throw new Error(`could not reach page ${index}`);
 }
 
-test('the photo template is the default, first of the three cards', async ({ page }) => {
-  await page.goto('/studio');
-  await expect(preview(page).locator('[data-template]')).toHaveAttribute('data-template', 'photo');
-  const cards = page.locator('[data-testid^="template-"]');
-  await expect(cards).toHaveCount(3);
-  await expect(cards.first()).toHaveAttribute('data-testid', 'template-photo');
-  await expect(page.getByTestId('template-photo')).toHaveAttribute('aria-pressed', 'true');
-});
-
 test('a photo month page: photo, frosted panel, both month names, stacked year, one row per week', async ({ page }) => {
   await seed(page, [], { language: 'bi' });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -104,35 +95,14 @@ test('occasions: marked in the grid, listed under it, national days in their own
   await expect(month.locator('.rzp-occasion').first()).toContainText(`23 سبتمبر: ${NATIONAL}`);
 });
 
-test('contact fields print at the foot of every page, and only when filled', async ({ page }) => {
-  await seed(page, []);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/studio');
-  await expect(preview(page).locator('[data-contacts]')).toHaveCount(0);
-  await page.getByTestId('contact-website').fill('example.com');
-  await page.getByTestId('contact-instagram').fill('@example');
-  const contacts = preview(page).locator('[data-contacts]');
-  await expect(contacts).toContainText('example.com');
-  await expect(contacts).toContainText('@example');
-  await expect(contacts.locator('[data-contact]')).toHaveCount(2);
-  await goToPage(page, 5);
-  await expect(preview(page).locator('[data-contacts] [data-contact]')).toHaveCount(2);
-  await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
-  await page.reload();
-  await expect(page.getByTestId('contact-website')).toHaveValue('example.com');
-});
-
-test('the Waves stamp closes the panel: bottom right, large enough to read, the contacts beside it, with no plate', async ({
+test('the Waves stamp closes the panel: bottom right, large enough to read, its accounts across from it, with no plate', async ({
   page,
 }) => {
   await seed(page, []);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
-  await page.getByTestId('contact-website').fill('example.com');
-  await page.getByTestId('contact-instagram').fill('@example');
   await goToPage(page, 5);
   const month = preview(page).locator('[data-page="month"]');
-  await expect(month.locator('[data-contacts] [data-contact]')).toHaveCount(2);
   const geo = await month.evaluate((sheet) => {
     const art = sheet.querySelector('.rz-art')!.getBoundingClientRect();
     const mm = (px: number) => (px / art.width) * 210;
@@ -141,33 +111,41 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, the 
     const b = s.querySelector('[data-waves-stamp]')!.getBoundingClientRect();
     const text = s.querySelector('.rz-stamp-text')!.getBoundingClientRect();
     const logo = s.querySelector('.rz-stamp-logo')!.getBoundingClientRect();
-    const c = sheet.querySelector('[data-contacts]')!.getBoundingClientRect();
+    const accounts = sheet.querySelector('[data-waves-accounts]')!;
+    const c = accounts.getBoundingClientRect();
+    const partner = sheet.querySelector('.rzp-partner')!.getBoundingClientRect();
     return {
       inPanel: !!s.closest('.rzp-panel'),
       right: mm(art.right - b.right),
-      left: mm(b.left - art.left),
       logoUnderText:
         logo.top >= text.bottom - 1 && Math.abs(mm(logo.left + logo.right - text.left - text.right) / 2) < 0.5,
-      words: s.textContent,
+      words: s.querySelector('.rz-stamp')!.textContent,
       bottom: mm(art.bottom - b.bottom),
       logoWidth: mm(logo.width),
-      besideContacts: c.right <= b.left && c.bottom <= logo.bottom + 1,
+      // On the photo half, in line with the logo's foot, under the partner's logo.
+      accountsLeft: mm(c.left - art.left),
+      accountsInPhoto: mm(c.right - art.left) < 102 && Math.abs(mm(c.bottom - logo.bottom)) < 1,
+      underPartner: mm(c.top - partner.bottom),
+      accountPt: (parseFloat(getComputedStyle(accounts).fontSize) * 72) / 96,
       plate: getComputedStyle(s).backgroundColor,
       logo: s.querySelector('img')!.getAttribute('src'),
     };
   });
   expect(geo.inPanel).toBe(true);
   expect(geo.right).toBeLessThan(12);
-  expect(geo.left).toBeGreaterThan(170);
-  expect(geo.logoWidth).toBeGreaterThan(20);
+  expect(geo.logoWidth).toBeGreaterThan(30);
   expect(geo.logoUnderText).toBe(true);
   expect(geo.words).toBe('تصميم وإعداد');
   expect(geo.bottom).toBeLessThan(9);
-  expect(geo.besideContacts).toBe(true);
+  expect(geo.accountsLeft).toBeGreaterThan(8);
+  expect(geo.accountsLeft).toBeLessThan(12);
+  expect(geo.accountsInPhoto).toBe(true);
+  expect(geo.underPartner).toBeGreaterThan(3);
+  expect(geo.accountPt).toBeGreaterThanOrEqual(8);
   expect(geo.plate).toBe('rgba(0, 0, 0, 0)');
   expect(geo.logo).toBe('/brand/waves-white.png');
 
-  // The cover, in English, whose stamp has the longer words: the contacts stay clear of it.
+  // The cover, in English, whose stamp has the longer words: the accounts stay clear of it and on the sheet.
   expect((await page.request.patch('/api/draft', { data: { design: { language: 'en' } } })).ok()).toBeTruthy();
   await page.reload();
   for (const [index, kind] of [
@@ -180,8 +158,12 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, the 
       .poll(
         () =>
           sheet.evaluate((el) => {
-            const c = el.querySelector('[data-contacts]')!.getBoundingClientRect();
-            return c.width && el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().left - c.right;
+            const c = el.querySelector('[data-waves-accounts]')!.getBoundingClientRect();
+            const from = el.querySelector('.rz-art')!.getBoundingClientRect().left;
+            return (
+              c.width &&
+              Math.min(el.querySelector('.rz-stamp-text')!.getBoundingClientRect().left - c.right, c.left - from)
+            );
           }),
         { message: kind },
       )
@@ -189,9 +171,7 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, the 
   }
 });
 
-test('the cover is the supplied 2027 artwork, with the signature at the right and nothing else until filled', async ({
-  page,
-}) => {
+test('the cover is the supplied 2027 artwork, with the signature at the right and nothing else', async ({ page }) => {
   await seed(page, []);
   await page.goto('/studio');
   const cover = preview(page).locator('[data-page="cover"]');
@@ -199,13 +179,9 @@ test('the cover is the supplied 2027 artwork, with the signature at the right an
   await expect(art).toHaveAttribute('src', '/calendar/photos/light/cover-2027.jpg');
   await expect.poll(() => art.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   await expect(cover.locator('[data-waves-stamp]')).toBeVisible();
-  await expect(cover).toHaveText('تصميم وإعداد');
-
-  const design = { orgNameAr: 'جهة الاختبار', title: 'التقويم السنوي لجهة الاختبار' };
-  expect((await page.request.patch('/api/draft', { data: { design } })).ok()).toBeTruthy();
-  await page.reload();
-  await expect(cover.locator('.rzp-cover-org')).toHaveText('جهة الاختبار');
-  await expect(cover.locator('.rzp-cover-title')).toHaveText('التقويم السنوي لجهة الاختبار');
+  await expect(cover.locator('.rz-stamp')).toHaveText('تصميم وإعداد');
+  await expect(cover.locator('.rzp-cover-brand')).toHaveText('');
+  await expect(cover.locator('.rzp-cover-text')).toHaveText('');
 });
 
 test('a calendar of another year keeps the cover’s cloth and ribbon with its own year', async ({ page }) => {
@@ -218,11 +194,10 @@ test('a calendar of another year keeps the cover’s cloth and ribbon with its o
 });
 
 for (const language of ['ar', 'bi'] as const) {
-  test(`dense ${language} months keep the occasion list and contacts inside the panel`, async ({ page }) => {
+  test(`dense ${language} months keep the occasion list inside the panel, over the signature`, async ({ page }) => {
     test.setTimeout(90_000);
     await seed(page, []);
-    const design = { language, website: 'example.com', linkedin: 'linkedin.com/company/example' };
-    expect((await page.request.patch('/api/draft', { data: { design } })).ok()).toBeTruthy();
+    expect((await page.request.patch('/api/draft', { data: { design: { language } } })).ok()).toBeTruthy();
     // January 2027 needs six week rows, June five; fourteen two-line occasions in each.
     for (const month of ['01', '06']) {
       for (let i = 1; i <= 14; i++) {
@@ -239,19 +214,16 @@ for (const language of ['ar', 'bi'] as const) {
     for (const index of [1, 6]) {
       await goToPage(page, index);
       const month = preview(page).locator('[data-page="month"]');
+      // More than the panel holds at the smallest size: the rest is counted, never clipped.
       await expect(month.locator('.rzp-occasions-more')).toBeVisible();
       const fits = await month.evaluate((el) => {
         const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
-        const contacts = el.querySelector('[data-contacts]')!.getBoundingClientRect();
+        const accounts = el.querySelector('[data-waves-accounts]')!.getBoundingClientRect();
         const stamp = el.querySelector('[data-waves-stamp]')!.getBoundingClientRect();
         const art = el.querySelector('.rz-art')!.getBoundingClientRect();
         const mm = art.width / 210; // the preview scales the page to fit
         // The foot keeps its margin: nothing is pushed toward the trim, or under the stamp.
-        return (
-          list.bottom <= Math.min(contacts.top, stamp.top) &&
-          contacts.right <= stamp.left &&
-          contacts.bottom <= art.bottom - 6.5 * mm
-        );
+        return list.bottom <= stamp.top && Math.max(accounts.bottom, stamp.bottom) <= art.bottom - 6.5 * mm;
       });
       expect(fits, `page ${index}`).toBe(true);
     }
@@ -278,10 +250,7 @@ for (const language of ['ar', 'en', 'bi'] as const) {
       const room = await month.evaluate((el) => {
         const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
         const texts = [...el.querySelectorAll('.rzp-occasion-body')].map((t) => t.getBoundingClientRect());
-        const foot = Math.min(
-          el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().top,
-          el.querySelector('[data-contacts]')?.getBoundingClientRect().top ?? Infinity,
-        );
+        const foot = el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().top;
         return {
           foot: foot - list.bottom,
           inside: texts.every((t) => t.left >= list.left - 1 && t.right <= list.right + 1),
@@ -308,7 +277,7 @@ test('every month shows its own installed photo, and the cover its artwork', asy
   }
 });
 
-test('month geometry follows the reference: grid from 118 mm, occasions from ~209 mm in large type', async ({
+test('month geometry follows the reference: grid from 118 mm, occasions from ~206 mm in large type', async ({
   page,
 }) => {
   await seed(page, [NATIONAL]);
@@ -391,7 +360,7 @@ test('month names are set in the licensed display face as outlines; its font fil
   expect(fontFiles).toEqual([]);
 });
 
-test('months from the reference carry their partner logo at the foot of the photo, clear of the stamp', async ({
+test('months from the reference carry their partner logo at the foot of the photo, clear of the stamp and the accounts', async ({
   page,
 }) => {
   await seed(page, []);
@@ -412,12 +381,13 @@ test('months from the reference carry their partner logo at the foot of the phot
     return {
       centre: mm(l.left + l.width / 2 - art.left),
       bottom: mm(art.bottom - l.bottom),
+      overAccounts: mm(sheet.querySelector('[data-waves-accounts]')!.getBoundingClientRect().top - l.bottom),
       overlap: !(l.bottom <= s.top || s.bottom <= l.top || l.right <= s.left || s.right <= l.left),
     };
   });
   expect(Math.abs(geo.centre - 52.5)).toBeLessThan(1.5); // centred on the photo half
-  expect(geo.bottom).toBeGreaterThan(12);
-  expect(geo.bottom).toBeLessThan(18);
+  expect(geo.overAccounts).toBeGreaterThan(3); // at the foot, just over Waves' accounts
+  expect(geo.bottom).toBeLessThan(20);
   expect(geo.overlap).toBe(false);
 
   await goToPage(page, 3); // March has none in the reference

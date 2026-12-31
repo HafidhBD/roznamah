@@ -35,7 +35,7 @@ test.afterAll(async () => {
 
 async function buildDraft(page: Page) {
   expect(
-    (await page.request.patch('/api/draft', { data: { startMonth: '2027-01', design: { orgNameAr: ORG } } })).ok(),
+    (await page.request.patch('/api/draft', { data: { startMonth: '2027-01' } })).ok(),
   ).toBeTruthy();
   const recs = await page.request.post('/api/recommendations', {
     data: { selections: { sector: 'private', fields: [], audiences: [], uses: [] }, startMonth: '2027-01-01' },
@@ -58,16 +58,15 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   await expect(dialog).toBeVisible();
   // Finishing the calendar is where Waves hands over its gift.
   await expect(dialog.locator('h2')).toHaveText('تحميل تقويمك');
-  await expect(dialog.getByTestId('dialog-subtitle')).toHaveText('الحي يحيّيك، وويفز تهديك تقويم 2027 بتوقيعك');
+  await expect(dialog.getByTestId('dialog-subtitle')).toHaveText('الحي يحيّيك، وويفز تهديك تقويم 2027 بمناسباتك');
   await expect(dialog).toHaveAttribute('role', 'dialog');
   await expect(dialog).toHaveAttribute('aria-modal', 'true');
 
-  // defaults: the phone's version and A4 on, A3 and bleed off; org prefilled; exact notice linking /privacy
+  // defaults: the phone's version and A4 on, A3 and bleed off; exact notice linking /privacy
   await expect(page.getByTestId('format-digital')).toBeChecked();
   await expect(page.getByTestId('format-A4')).toBeChecked();
   await expect(page.getByTestId('format-A3')).not.toBeChecked();
   await expect(page.getByTestId('format-bleed')).not.toBeChecked();
-  await expect(page.getByTestId('dl-org')).toHaveValue(ORG);
   await expect(page.getByTestId('download-notice')).toHaveText(
     'بإرسالك توافق على سياسة الخصوصية، وقد تتواصل معك ويفز بخصوص خدماتها',
   );
@@ -81,6 +80,7 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
   await expect(dialog.getByTestId(/-phone-error$/)).toBeVisible();
   await page.getByTestId('dl-phone').fill('0512345678');
   await page.getByTestId('dl-email').fill(EMAIL);
+  await page.getByTestId('dl-org').fill(ORG);
   await page.getByTestId('dl-sector').selectOption('private');
   await expect(dialog.getByTestId(/-error$/)).toHaveCount(0);
   if (SCREENSHOTS) await dialog.screenshot({ path: path.join(SCREENSHOTS, 'task-11-dialog.png') });

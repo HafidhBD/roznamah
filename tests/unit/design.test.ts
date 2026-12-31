@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultDesign, designPatchSchema, designSchema, TEMPLATE_KEYS } from '@/lib/design';
+import { defaultDesign, designPatchSchema, houseDesign, TEMPLATE_KEYS } from '@/lib/design';
 
 describe('design model', () => {
   it('offers the photo template next to modern and official, and makes it the default', () => {
@@ -7,14 +7,30 @@ describe('design model', () => {
     expect(defaultDesign.template).toBe('photo');
   });
 
-  it('carries optional contact details, empty by default', () => {
-    expect(defaultDesign).toMatchObject({ website: '', xHandle: '', instagram: '', linkedin: '' });
-    expect(designSchema.safeParse(defaultDesign).success).toBe(true);
+  it('lets a customer set how the calendar reads, and nothing of how it looks', () => {
+    const reads = { language: 'bi', weekStart: 6, showHijri: false, showDescriptions: false };
+    expect(designPatchSchema.safeParse(reads).success).toBe(true);
+    for (const look of [
+      { orgNameAr: 'جهة' },
+      { title: 'عنوان' },
+      { primary: '#112233' },
+      { font: 'cairo' },
+      { template: 'official' },
+      { logoPath: 'a/b.png' },
+      { website: 'example.com' },
+    ])
+      expect(designPatchSchema.safeParse(look).success, JSON.stringify(look)).toBe(false);
   });
 
-  it('accepts short contact details and rejects long or multi-line ones', () => {
-    expect(designPatchSchema.safeParse({ website: 'www.example.sa', xHandle: 'org_sa' }).success).toBe(true);
-    expect(designPatchSchema.safeParse({ instagram: 'x'.repeat(81) }).success).toBe(false);
-    expect(designPatchSchema.safeParse({ linkedin: 'a\nb' }).success).toBe(false);
+  it("prints Waves' design whatever an older draft has stored", () => {
+    const old = {
+      orgNameAr: 'جهة',
+      logoPath: 'a/b.png',
+      primary: '#112233',
+      template: 'official',
+      language: 'en',
+    } as const;
+    expect(houseDesign(old)).toEqual({ ...defaultDesign, language: 'en' });
+    expect(houseDesign()).toEqual(defaultDesign);
   });
 });

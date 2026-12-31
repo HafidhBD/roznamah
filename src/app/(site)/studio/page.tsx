@@ -6,8 +6,7 @@ import { db } from '@/db/client';
 import { taxonomyTerms } from '@/db/schema';
 import { getLang, t } from '@/i18n';
 import { draftKey, getDraft, listEventViews, newDraftDesign } from '@/lib/draft';
-import { logoUrlFor, storedPalette } from '@/lib/logo';
-import { ownLogoPath } from '@/lib/snapshot';
+import { houseDesign } from '@/lib/design';
 import { turnstileSiteKey } from '@/lib/turnstile';
 
 export const dynamic = 'force-dynamic';
@@ -31,10 +30,9 @@ export default async function Page() {
       .orderBy(asc(taxonomyTerms.sort)),
   ]);
   // No draft yet: preview what the first save will create (calendar in the visitor's UI language).
-  const design = { ...newDraftDesign(lang), ...draft?.design };
+  const design = houseDesign(draft?.design ?? newDraftDesign(lang));
   const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
   const events = draft ? await listEventViews(draft, lang) : [];
-  const logoPath = draft ? ownLogoPath(draft.id, design.logoPath) : null;
   const sectors = sectorTerms.map((s) => ({
     key: s.key,
     label: lang === 'en' ? s.labelEn : s.labelAr,
@@ -49,8 +47,6 @@ export default async function Page() {
       turnstileSiteKey={turnstileSiteKey()}
       startMonth={startMonth}
       initialDesign={design}
-      initialLogoUrl={logoPath ? logoUrlFor(logoPath) : null}
-      initialPalette={await storedPalette(logoPath)}
       events={events}
     />
   );
