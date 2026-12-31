@@ -379,7 +379,9 @@ Modern, official and photo templates in the customer's palette, out-of-month day
 
 The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon, the calligraphy. Only the customer's own words are added: logo or name above the year, title, subtitle and (when the calendar does not start in January) the range under the calligraphy, contacts at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
 
-The signature (`WavesStamp`) is two lines, «تصميم وإعداد» over the Waves logo, flush with the right edge at the foot of every page of every template. In the photo template its logo is 23mm wide, and the customer's contacts stand to its left.
+The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6.4pt) that holds it whole. In the other two, a month of more than eight occasions lists its titles alone, in three or four columns.
+
+The signature (`WavesStamp`) is two lines, «تصميم وإعداد» centred over the Waves logo, at the right edge at the foot of every page of every template. In the photo template its logo is 23mm wide, and the customer's contacts stand to its left.
 
 ### Component Conventions
 **The Prop, Not Override Rule.** When a primitive needs a different look, add a prop (`variant`, `size`, `Container size="narrow"`), never a conflicting `className`.

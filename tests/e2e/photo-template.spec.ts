@@ -122,7 +122,9 @@ test('contact fields print at the foot of every page, and only when filled', asy
   await expect(page.getByTestId('contact-website')).toHaveValue('example.com');
 });
 
-test('the Waves stamp closes the panel: bottom right, large enough to read, the contacts beside it, with no plate', async ({ page }) => {
+test('the Waves stamp closes the panel: bottom right, large enough to read, the contacts beside it, with no plate', async ({
+  page,
+}) => {
   await seed(page, []);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
@@ -144,7 +146,8 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, the 
       inPanel: !!s.closest('.rzp-panel'),
       right: mm(art.right - b.right),
       left: mm(b.left - art.left),
-      logoUnderText: logo.top >= text.bottom - 1 && Math.abs(mm(logo.right - text.right)) < 0.5,
+      logoUnderText:
+        logo.top >= text.bottom - 1 && Math.abs(mm(logo.left + logo.right - text.left - text.right) / 2) < 0.5,
       words: s.textContent,
       bottom: mm(art.bottom - b.bottom),
       logoWidth: mm(logo.width),
@@ -251,6 +254,43 @@ for (const language of ['ar', 'bi'] as const) {
         );
       });
       expect(fits, `page ${index}`).toBe(true);
+    }
+  });
+}
+
+for (const language of ['ar', 'en', 'bi'] as const) {
+  test(`the busiest month prints every occasion of the library (${language})`, async ({ page }) => {
+    await seed(page, []);
+    const sql = postgres(process.env.DATABASE_URL!);
+    const ids = (await sql<{ id: string }[]>`select id from events where active and g_month in (4, 6)`).map(
+      (r) => r.id,
+    );
+    await sql.end();
+    expect((await page.request.post('/api/draft/events', { data: { eventIds: ids } })).ok()).toBeTruthy();
+    expect((await page.request.patch('/api/draft', { data: { design: { language } } })).ok()).toBeTruthy();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/studio');
+    for (const index of [4, 6]) {
+      await goToPage(page, index);
+      const month = preview(page).locator('[data-page="month"]');
+      await expect(month.locator('.rzp-occasion').nth(10)).toBeVisible();
+      await expect(month.locator('.rzp-occasions-more')).toHaveCount(0);
+      const room = await month.evaluate((el) => {
+        const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
+        const texts = [...el.querySelectorAll('.rzp-occasion-body')].map((t) => t.getBoundingClientRect());
+        const foot = Math.min(
+          el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().top,
+          el.querySelector('[data-contacts]')?.getBoundingClientRect().top ?? Infinity,
+        );
+        return {
+          foot: foot - list.bottom,
+          inside: texts.every((t) => t.left >= list.left - 1 && t.right <= list.right + 1),
+          apart: texts.every((t, i) => !i || t.top >= texts[i - 1].bottom - 1),
+        };
+      });
+      expect(room.foot, `page ${index}`).toBeGreaterThan(0);
+      expect(room.inside).toBe(true);
+      expect(room.apart).toBe(true);
     }
   });
 }

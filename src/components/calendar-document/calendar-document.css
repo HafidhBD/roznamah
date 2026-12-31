@@ -246,6 +246,28 @@
   overflow: hidden;
   color: var(--muted);
 }
+/* A busy month: titles alone in more columns, in the same height as eight occasions with descriptions. */
+.rz-notes[data-columns] .rz-notes-list {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 1mm 4mm;
+}
+.rz-notes[data-columns] .rz-note {
+  align-items: center;
+  gap: 1.6mm;
+  min-height: 5.6mm;
+  line-height: 1.25;
+}
+.rz-notes[data-columns] .rz-note-day {
+  min-width: 5.4mm;
+  height: 5.4mm;
+}
+.rz-notes[data-columns] .rz-note-title2 {
+  display: block;
+  margin: 0;
+}
+.rz-notes[data-columns='4'] .rz-note {
+  font-size: 5.6pt;
+}
 .rz-notes-more {
   margin-top: 1.5mm !important;
   font-size: 6pt;
@@ -279,20 +301,17 @@
   height: 2.2mm;
   border-radius: 0.6mm;
 }
-/* The signature: «تصميم وإعداد» with the Waves logo under it, both flush with the right edge. */
+/* The signature: «تصميم وإعداد» centred over the Waves logo, at the right edge. */
 .rz-stamp {
   flex: none;
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.7mm;
   font-size: 6.8pt;
   line-height: 1.1;
   color: var(--muted);
   white-space: nowrap;
-}
-.rz-stamp[dir='rtl'] {
-  align-items: flex-start;
 }
 .rz-stamp-logo {
   display: block;
@@ -1169,18 +1188,9 @@
   line-height: 1.5;
   text-align: start;
 }
-.rzp-occasion-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
 .rzp-occasion2 {
+  display: block;
   font-size: 0.8em;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  overflow: hidden;
 }
 .rzp-occasions-more {
   font-size: 7.5pt;
@@ -1393,14 +1403,14 @@
 }
 .rzp-page[data-kind='month'] .rzp-occasions {
   top: 208.5mm;
-  left: 19mm;
-  right: 19mm;
-  gap: 2.8mm;
+  left: var(--list-side);
+  right: var(--list-side);
+  gap: var(--list-gap);
   margin: 0;
   padding: 0;
   font-family: var(--photo-text);
-  font-size: 11pt;
-  line-height: 1.5;
+  font-size: var(--list-size);
+  line-height: var(--list-leading);
 }
 .rzp-occasion {
   display: flex;
@@ -1417,6 +1427,13 @@
 .rzp-page[data-kind='month'] .rzp-occasion2 {
   font-size: 0.8em;
   line-height: 1.4;
+}
+.rzp-page[data-kind='month'] .rzp-occasions[data-inline] .rzp-occasion2 {
+  display: inline;
+  line-height: inherit;
+}
+.rzp-occasions[data-inline] .rzp-occasion-text {
+  margin-inline-end: 0.5em;
 }
 .rzp-page[data-kind='month'] .rzp-occasions-more {
   padding: 0;
