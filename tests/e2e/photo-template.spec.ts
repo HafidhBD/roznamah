@@ -133,7 +133,7 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, its 
   });
   expect(geo.inPanel).toBe(true);
   expect(geo.right).toBeLessThan(12);
-  expect(geo.logoWidth).toBeGreaterThan(30);
+  expect(geo.logoWidth).toBeGreaterThan(26);
   expect(geo.logoUnderText).toBe(true);
   expect(geo.words).toBe('تصميم وإعداد');
   expect(geo.bottom).toBeLessThan(9);
@@ -230,6 +230,36 @@ for (const language of ['ar', 'bi'] as const) {
   });
 }
 
+test('a bilingual list keeps each language on one straight edge, around a column of dates', async ({ page }) => {
+  await seed(page, [], { language: 'bi' });
+  const sql = postgres(process.env.DATABASE_URL!);
+  const ids = (await sql<{ id: string }[]>`select id from events where active and g_month = 3`).map((r) => r.id);
+  await sql.end();
+  expect((await page.request.post('/api/draft/events', { data: { eventIds: ids } })).ok()).toBeTruthy();
+  await page.goto('/studio');
+  await goToPage(page, 3);
+  const list = preview(page).locator('[data-page="month"] .rzp-pairs');
+  await expect(list.locator('.rzp-occasion').nth(5)).toBeVisible();
+  const spread = await list.evaluate((ol) => {
+    const range = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+    // The ink of the words, not the box around them.
+    const ink = (sel: string) =>
+      [...ol.querySelectorAll(sel)]
+        .filter((el) => el.textContent)
+        .map((el) => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return r.getBoundingClientRect();
+        });
+    return {
+      en: range(ink('[lang="en"]').map((r) => r.left)),
+      date: range(ink('.rzp-occasion-date').map((r) => (r.left + r.right) / 2)),
+      ar: range(ink('[lang="ar"]').map((r) => r.right)),
+    };
+  });
+  for (const [column, px] of Object.entries(spread)) expect(px, column).toBeLessThan(1.5);
+});
+
 for (const language of ['ar', 'en', 'bi'] as const) {
   test(`the busiest month prints every occasion of the library (${language})`, async ({ page }) => {
     await seed(page, []);
@@ -249,12 +279,14 @@ for (const language of ['ar', 'en', 'bi'] as const) {
       await expect(month.locator('.rzp-occasions-more')).toHaveCount(0);
       const room = await month.evaluate((el) => {
         const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
-        const texts = [...el.querySelectorAll('.rzp-occasion-body')].map((t) => t.getBoundingClientRect());
+        const bodies = [...el.querySelectorAll('.rzp-occasion-body')];
+        const texts = bodies.map((t) => t.getBoundingClientRect());
+        const rows = [...el.querySelectorAll('.rzp-occasion')].map((t) => t.getBoundingClientRect());
         const foot = el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().top;
         return {
           foot: foot - list.bottom,
           inside: texts.every((t) => t.left >= list.left - 1 && t.right <= list.right + 1),
-          apart: texts.every((t, i) => !i || t.top >= texts[i - 1].bottom - 1),
+          apart: rows.every((r, i) => !i || r.top >= rows[i - 1].bottom - 1),
         };
       });
       expect(room.foot, `page ${index}`).toBeGreaterThan(0);

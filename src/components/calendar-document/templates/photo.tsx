@@ -128,38 +128,57 @@ function dateLabel(l: Lang, ev: SnapshotEvent): string {
   return `${dayOf(ev.start)} ${m1} – ${dayOf(ev.end)} ${monthName(l, ye, me - 1)}`;
 }
 
+/** The days alone, under a heading that names the month: «23», «10–12» or, into another month, «30/3–2/4». */
+function dayLabel(ev: SnapshotEvent): string {
+  if (ev.start === ev.end) return `${dayOf(ev.start)}`;
+  const month = (iso: string) => Number(iso.slice(5, 7));
+  const other = month(ev.start) !== month(ev.end);
+  return [ev.start, ev.end].map((iso) => dayOf(iso) + (other ? `/${month(iso)}` : '')).join('–');
+}
+
 /** «اليوم الوطني.» — each title closed with one full stop, as in a printed list. */
-const sentence = (title: string) => `${title.trim().replace(/[.。]+$/, '')}.`;
+const bare = (title: string) => title.trim().replace(/[.。]+$/, '');
+const sentence = (title: string) => `${bare(title)}.`;
 
 /*
  * Room for the occasion list, as in the reference: it starts at 206 mm and ends above the stamp. Every occasion
  * of the month is printed: a busy month takes the first of these settings that holds its whole list, from the
- * reference's 11 pt down. Sizes in mm unless named otherwise; `side` is the margin inside the 105 mm panel, and an
- * `inline` list runs the second language on after the first instead of under it.
+ * reference's 11 pt down. Sizes in mm unless named otherwise; `side` is the margin inside the 105 mm panel.
  */
-const LIST_MM = 64.5;
+const LIST_MM = 66;
 const PANEL_MM = 105;
 const PT_MM = 0.3528;
 const DATE_GAP_MM = 1.4;
-type ListStyle = { pt: number; side: number; gap: number; leading: number; inline?: boolean };
+type ListStyle = { pt: number; side: number; gap: number; leading: number };
 const LIST_STYLES: ListStyle[] = [
   { pt: 11, side: 19, gap: 2.8, leading: 1.5 },
   { pt: 10.2, side: 16, gap: 2.4, leading: 1.46 },
   { pt: 9.5, side: 13, gap: 2, leading: 1.43 },
   { pt: 8.8, side: 11.25, gap: 1.7, leading: 1.4 },
-  { pt: 8.8, side: 11.25, gap: 1.7, leading: 1.4, inline: true },
-  { pt: 8.2, side: 11.25, gap: 1.4, leading: 1.38, inline: true },
-  { pt: 7.7, side: 11.25, gap: 1.1, leading: 1.36, inline: true },
-  { pt: 7.2, side: 11.25, gap: 0.8, leading: 1.34, inline: true },
-  { pt: 6.8, side: 11.25, gap: 0.6, leading: 1.32, inline: true },
-  { pt: 6.4, side: 11.25, gap: 0.5, leading: 1.3, inline: true },
-  { pt: 6, side: 11.25, gap: 0.4, leading: 1.26, inline: true },
+  { pt: 8.2, side: 11.25, gap: 1.4, leading: 1.38 },
+  { pt: 7.7, side: 11.25, gap: 1.1, leading: 1.36 },
+  { pt: 7.2, side: 11.25, gap: 0.8, leading: 1.34 },
+  { pt: 6.8, side: 11.25, gap: 0.6, leading: 1.32 },
+  { pt: 6.4, side: 11.25, gap: 0.5, leading: 1.3 },
+  { pt: 6, side: 11.25, gap: 0.4, leading: 1.26 },
 ];
+/** The bilingual list's settings: each title has half the panel, so its sizes start lower. */
+const PAIR_STYLES: ListStyle[] = [
+  { pt: 8.6, side: 11.25, gap: 3, leading: 1.34 },
+  { pt: 8.2, side: 11.25, gap: 2.4, leading: 1.33 },
+  { pt: 7.7, side: 11.25, gap: 1.9, leading: 1.31 },
+  { pt: 7.2, side: 11.25, gap: 1.4, leading: 1.29 },
+  { pt: 6.8, side: 10, gap: 1.1, leading: 1.27 },
+  { pt: 6.4, side: 9, gap: 0.7, leading: 1.25 },
+  { pt: 6, side: 9, gap: 0.5, leading: 1.23 },
+];
+const PAIR_GAP_MM = 3;
 /** Average advance of a letter, in ems, a little over the library's median title as measured in the font. */
 const EM = { ar: 0.39, en: 0.475 };
-const SECOND_EM = 0.8;
+const DIGIT_EM = 0.6;
 
-type ListEntry = { label: string; text: string; text2: string };
+type ListEntry = { label: string; text: string };
+type Pair = { label: string; ar: string; en: string };
 
 /**
  * Lines a text takes. One estimated to all but fill the line is counted as wrapping, since titles vary in width;
@@ -168,30 +187,53 @@ type ListEntry = { label: string; text: string; text2: string };
 const linesOf = (text: number, width: number, em: number) =>
   text <= width * 0.95 ? 1 : Math.max(2, Math.ceil(text / (width - 1.5 * em)));
 
-function entryMm(e: ListEntry, s: ListStyle, main: Lang): number {
-  const em = s.pt * PT_MM;
-  const second = main === 'ar' ? EM.en : EM.ar;
-  const width = PANEL_MM - 2 * s.side - e.label.length * EM[main] * em - DATE_GAP_MM;
-  const text = e.text.length * EM[main] * em;
-  const text2 = e.text2.length * second * em * SECOND_EM;
-  if (s.inline || !e.text2) return linesOf(text + (text2 && text2 + 0.6 * em), width, em) * em * s.leading;
-  return linesOf(text, width, em) * em * s.leading + linesOf(text2, width, em) * em * SECOND_EM * 1.4;
-}
-
 /**
  * The setting that prints the whole list, and how many entries it holds. Only a month that overflows even the
  * smallest one (dozens of occasions, or many very long titles of the customer's own) is cut, with a «+N» line.
  */
-export function fitOccasions(entries: ListEntry[], main: Lang): { style: ListStyle; shown: number } {
-  const height = (list: ListEntry[], s: ListStyle) =>
-    list.reduce((sum, e) => sum + entryMm(e, s, main), 0) + Math.max(0, list.length - 1) * s.gap;
-  const style = LIST_STYLES.find((s) => height(entries, s) <= LIST_MM);
+function fit<T>(entries: T[], styles: ListStyle[], linesIn: (e: T, s: ListStyle) => number) {
+  const height = (list: T[], s: ListStyle) =>
+    list.reduce((sum, e) => sum + linesIn(e, s) * s.pt * PT_MM * s.leading, 0) + Math.max(0, list.length - 1) * s.gap;
+  const style = styles.find((s) => height(entries, s) <= LIST_MM);
   if (style) return { style, shown: entries.length };
-  const last = LIST_STYLES[LIST_STYLES.length - 1];
+  const last = styles[styles.length - 1];
   const room = LIST_MM - last.gap - last.pt * PT_MM * last.leading;
   let shown = 0;
   while (shown < entries.length && height(entries.slice(0, shown + 1), last) <= room) shown++;
   return { style: last, shown };
+}
+
+export const fitOccasions = (entries: ListEntry[], main: Lang) =>
+  fit(entries, LIST_STYLES, (e, s) => {
+    const em = s.pt * PT_MM;
+    const width = PANEL_MM - 2 * s.side - e.label.length * EM[main] * em - DATE_GAP_MM;
+    return linesOf(e.text.length * EM[main] * em, width, em);
+  });
+
+export function fitPairs(pairs: Pair[]) {
+  const digits = Math.max(...pairs.map((p) => p.label.length));
+  return fit(pairs, PAIR_STYLES, (p, s) => {
+    const em = s.pt * PT_MM;
+    const width = (PANEL_MM - 2 * s.side - digits * DIGIT_EM * em) / 2 - PAIR_GAP_MM;
+    return Math.max(linesOf(p.ar.length * EM.ar * em, width, em), linesOf(p.en.length * EM.en * em, width, em));
+  });
+}
+
+const listStyle = (s: ListStyle) =>
+  ({
+    '--list-size': `${s.pt}pt`,
+    '--list-side': `${s.side}mm`,
+    '--list-gap': `${s.gap}mm`,
+    '--list-leading': s.leading,
+  }) as CSSProperties;
+
+function More({ ctx, n }: { ctx: DocContext; n: number }) {
+  if (!n) return null;
+  return (
+    <li className="rzp-occasions-more">
+      +{n} {ctx.t('doc.more')}
+    </li>
+  );
 }
 
 /**
@@ -201,60 +243,60 @@ export function fitOccasions(entries: ListEntry[], main: Lang): { style: ListSty
 function Occasions({ ctx, month }: { ctx: DocContext; month: SnapshotMonth }) {
   const items = monthOccasions(month);
   if (!ctx.design.showDescriptions || !items.length) return null;
-  const { main, second } = ctx.langs;
+  if (ctx.langs.second) return <PairedOccasions ctx={ctx} items={items} />;
+  const { main } = ctx.langs;
   const groups = new Map<string, SnapshotEvent[]>();
   for (const ev of items) {
     const key = dateLabel(main, ev);
     groups.set(key, [...(groups.get(key) ?? []), ev]);
   }
-  const entries = [...groups.entries()].map(([label, evs]) => {
-    const titles = evs.map((ev) => sentence(eventTitle(ev, main))).join(' ');
-    const titles2 = second
-      ? evs
-          .map((ev) => eventTitle(ev, second))
-          .filter(Boolean)
-          .map(sentence)
-          .join(' ')
-      : '';
-    return { label, titles, titles2, count: evs.length };
-  });
-  const fit = fitOccasions(
-    entries.map((e) => ({ label: `${e.label}:`, text: e.titles, text2: e.titles2 === e.titles ? '' : e.titles2 })),
-    main,
-  );
-  const shown = entries.slice(0, fit.shown);
-  const hidden = entries.slice(shown.length).reduce((n, e) => n + e.count, 0);
+  const entries = [...groups.entries()].map(([label, evs]) => ({
+    label: `${label}:`,
+    text: evs.map((ev) => sentence(eventTitle(ev, main))).join(' '),
+    count: evs.length,
+  }));
+  const { style, shown } = fitOccasions(entries, main);
   return (
-    <ol
-      className="rzp-occasions"
-      data-inline={fit.style.inline || undefined}
-      style={
-        {
-          '--list-size': `${fit.style.pt}pt`,
-          '--list-side': `${fit.style.side}mm`,
-          '--list-gap': `${fit.style.gap}mm`,
-          '--list-leading': fit.style.leading,
-        } as CSSProperties
-      }
-    >
-      {shown.map((e) => (
+    <ol className="rzp-occasions" style={listStyle(style)}>
+      {entries.slice(0, shown).map((e) => (
         <li key={e.label} className="rzp-occasion">
-          <span className="rzp-occasion-date">{e.label}:</span>{' '}
-          <span className="rzp-occasion-body">
-            <span className="rzp-occasion-text">{e.titles}</span>
-            {e.titles2 && e.titles2 !== e.titles && (
-              <Second lang={second} className="rzp-occasion2">
-                {e.titles2}
-              </Second>
-            )}
-          </span>
+          <span className="rzp-occasion-date">{e.label}</span> <span className="rzp-occasion-body">{e.text}</span>
         </li>
       ))}
-      {hidden > 0 && (
-        <li className="rzp-occasions-more">
-          +{hidden} {ctx.t('doc.more')}
-        </li>
-      )}
+      <More ctx={ctx} n={entries.slice(shown).reduce((n, e) => n + e.count, 0)} />
+    </ol>
+  );
+}
+
+/**
+ * The bilingual list: the dates down the middle, the English titles from the left edge and the Arabic from the
+ * right, so each language keeps one straight edge. Occasions that share a date share its number.
+ */
+function PairedOccasions({ ctx, items }: { ctx: DocContext; items: SnapshotEvent[] }) {
+  const pairs = items.map((ev) => ({
+    id: `${ev.id}|${ev.start}`,
+    label: dayLabel(ev),
+    ar: bare(eventTitle(ev, 'ar')),
+    en: bare(eventTitle(ev, 'en')),
+  }));
+  const { style, shown } = fitPairs(pairs);
+  return (
+    <ol className="rzp-occasions rzp-pairs" dir="ltr" style={listStyle(style)}>
+      {pairs.slice(0, shown).map((p, i) => {
+        const again = p.label === pairs[i - 1]?.label;
+        return (
+          <li key={p.id} className="rzp-occasion rzp-pair" data-again={again || undefined}>
+            <span className="rzp-occasion-body" lang="en">
+              {p.en !== p.ar && p.en}
+            </span>
+            <span className="rzp-occasion-date">{!again && p.label}</span>
+            <span className="rzp-occasion-body" lang="ar" dir="rtl">
+              {p.ar}
+            </span>
+          </li>
+        );
+      })}
+      <More ctx={ctx} n={pairs.length - shown} />
     </ol>
   );
 }

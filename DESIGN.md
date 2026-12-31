@@ -379,9 +379,9 @@ The photo template, in Waves' own colours, is the only one offered (modern and o
 
 The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon, the calligraphy. Nothing of the customer's is added to it, only (when the calendar does not start in January) the range under the calligraphy, and the signature at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
 
-The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6.4pt) that holds it whole. In the modern and official ones, a month of more than eight occasions lists its titles alone, in three or four columns.
+The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6pt) that holds it whole. A bilingual list sets the dates down the middle, the English titles from the left edge and the Arabic from the right, with a hairline between dates. In the modern and official ones, a month of more than eight occasions lists its titles alone, in three or four columns.
 
-The signature closes every page: at the right edge of the foot «تصميم وإعداد» centred over the Waves logo (`WavesStamp`, 31mm wide in the photo template), and across from it, bottom left on the photo, Waves' accounts and site in one row with ringed icons (`WavesAccounts`, as linked from waves.sa and written as in its printed calendars). The photo darkens toward its foot so the row reads. On white footers the row stands beside the stamp.
+The signature closes every page: at the right edge of the foot «تصميم وإعداد» centred over the Waves logo (`WavesStamp`, 27mm wide in the photo template), and across from it, bottom left on the photo, Waves' accounts and site in one row with ringed icons (`WavesAccounts`, as linked from waves.sa and written as in its printed calendars). The photo darkens toward its foot so the row reads. On white footers the row stands beside the stamp.
 
 ### Component Conventions
 **The Prop, Not Override Rule.** When a primitive needs a different look, add a prop (`variant`, `size`, `Container size="narrow"`), never a conflicting `className`.

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fitOccasions } from '@/components/calendar-document/templates/photo';
+import { fitOccasions, fitPairs } from '@/components/calendar-document/templates/photo';
 
-const entry = (n: number, text2 = '') => ({ label: `${n} فبراير:`, text: 'اليوم العالمي للأراضي الرطبة.', text2 });
-const list = (n: number, text2?: string) => Array.from({ length: n }, (_, i) => entry(i + 1, text2));
+const list = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ label: `${i + 1} فبراير:`, text: 'اليوم العالمي للأراضي الرطبة.' }));
+const pairs = (n: number, en = 'World Wetlands Day') =>
+  Array.from({ length: n }, (_, i) => ({ label: `${i + 1}`, ar: 'اليوم العالمي للأراضي الرطبة', en }));
 
 describe('fitOccasions', () => {
   it('keeps the reference size while the list has room', () => {
@@ -17,12 +19,26 @@ describe('fitOccasions', () => {
       expect(style.pt).toBeLessThanOrEqual(last);
       last = style.pt;
     }
-    expect(fitOccasions(list(14, 'World Wetlands Day.'), 'ar').shown).toBe(14);
   });
 
   it('cuts only a list that no size can hold', () => {
     const { shown } = fitOccasions(list(60), 'ar');
     expect(shown).toBeGreaterThan(14);
     expect(shown).toBeLessThan(60);
+  });
+});
+
+describe('fitPairs', () => {
+  it('prints a busy bilingual month whole, in smaller type', () => {
+    const few = fitPairs(pairs(5));
+    const many = fitPairs(pairs(16));
+    expect(few.shown).toBe(5);
+    expect(many.shown).toBe(16);
+    expect(many.style.pt).toBeLessThan(few.style.pt);
+  });
+
+  it('gives a row the height of its longer title', () => {
+    const long = 'World Engineering Day for Sustainable Development';
+    expect(fitPairs(pairs(12, long)).style.pt).toBeLessThan(fitPairs(pairs(12)).style.pt);
   });
 });

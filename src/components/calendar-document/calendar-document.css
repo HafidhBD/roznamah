@@ -1050,16 +1050,16 @@
 }
 /* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
 .rz-stamp--on-photo {
-  gap: 1.1mm;
+  gap: 1mm;
   color: #fff;
-  font-size: 11pt;
+  font-size: 9.6pt;
   text-shadow: 0 0.2mm 0.8mm rgb(0 0 0 / 0.45);
 }
 .rz-stamp--on-photo[dir='ltr'] {
-  font-size: 7.4pt; /* the English words are longer */
+  font-size: 6.5pt; /* the English words are longer */
 }
 .rz-stamp--on-photo .rz-stamp-logo {
-  height: 11.5mm;
+  height: 10mm;
   filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
 }
 /* The accounts, across from the stamp: bottom left, on the photo and on the cover. */
@@ -1242,10 +1242,6 @@
   line-height: 1.5;
   text-align: start;
 }
-.rzp-occasion2 {
-  display: block;
-  font-size: 0.8em;
-}
 .rzp-occasions-more {
   font-size: 7.5pt;
   opacity: 0.8;
@@ -1386,6 +1382,9 @@
   font-weight: 400;
   opacity: 0.92;
 }
+.rzp-page[data-kind='month'] .rzp-dow .rz-second {
+  font-size: 0.88em;
+}
 /* Rows of 18 mm from 109 mm; a sixth week tightens them so the grid still ends by 199 mm. */
 .rzp-page[data-kind='month'] .rzp-grid {
   top: 109mm;
@@ -1433,16 +1432,37 @@
 .rzp-occasion-body {
   min-width: 0;
 }
-.rzp-page[data-kind='month'] .rzp-occasion2 {
-  font-size: 0.8em;
-  line-height: 1.4;
+/* The bilingual list: dates down the middle, a hairline between dates, each language on its own edge. */
+.rzp-page[data-kind='month'] .rzp-pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  column-gap: 3mm;
+  row-gap: 0;
 }
-.rzp-page[data-kind='month'] .rzp-occasions[data-inline] .rzp-occasion2 {
-  display: inline;
-  line-height: inherit;
+.rzp-pair {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding-block: calc(var(--list-gap) / 2);
 }
-.rzp-occasions[data-inline] .rzp-occasion-text {
-  margin-inline-end: 0.5em;
+.rzp-pair:first-child {
+  padding-top: 0;
+}
+.rzp-pair + .rzp-pair:not([data-again]) {
+  border-top: 0.2mm solid rgb(255 255 255 / 0.22);
+}
+.rzp-pair .rzp-occasion-date {
+  text-align: center;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.rzp-pair .rzp-occasion-body {
+  text-align: start;
+  text-wrap: balance;
+}
+.rzp-pairs .rzp-occasions-more {
+  grid-column: 1 / -1;
+  text-align: center;
 }
 .rzp-page[data-kind='month'] .rzp-occasions-more {
   padding: 0;
