@@ -19,7 +19,7 @@ import {
   type MonthProps,
   type Template,
 } from '../primitives';
-import { WavesStamp } from '../WavesStamp';
+import { WavesSign } from '../WavesStamp';
 
 const Ornament = () => (
   <div className="rzo-ornament" aria-hidden>
@@ -45,7 +45,7 @@ function Footer({ ctx, month, page }: { ctx: DocContext; month?: SnapshotMonth; 
       <div className="rzo-footer-side">
         <Legend ctx={ctx} month={month} />
       </div>
-      <WavesStamp lang={ctx.langs.main} />
+      <WavesSign lang={ctx.langs.main} />
       <div className="rzo-footer-side rzo-footer-end">
         <span dir="ltr">{page}</span>
       </div>

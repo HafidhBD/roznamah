@@ -301,45 +301,40 @@
   height: 2.2mm;
   border-radius: 0.6mm;
 }
-/* The signature, at the right edge of the foot: «تصميم وإعداد» centred over the Waves logo, and to its left,
-   behind a hairline, the accounts of Waves. */
+/* The signature: «تصميم وإعداد» centred over the Waves logo, at the right edge of the foot, and the accounts of
+   Waves in a row with ringed icons, to its left. */
 .rz-sign {
   flex: none;
   display: flex;
-  align-items: flex-end;
-  gap: 3.2mm;
+  align-items: center;
+  gap: 6mm;
   color: var(--ink);
 }
 .rz-accounts {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 1.1mm 3mm;
+  display: flex;
+  align-items: center;
+  gap: 3.4mm;
   margin: 0;
-  padding: 0 3.2mm 0 0;
-  border-right: 0.25mm solid color-mix(in srgb, currentColor 32%, transparent);
+  padding: 0;
   list-style: none;
   font-family: var(--geometric);
-  font-size: 7.6pt;
+  font-size: 7pt;
   font-weight: 500;
   line-height: 1;
 }
 .rz-account {
   display: flex;
   align-items: center;
-  gap: 1.3mm;
+  gap: 0.5em;
   white-space: nowrap;
-}
-/* The page's name, longer than a handle, on a line of its own. */
-.rz-account[data-account='linkedin'] {
-  grid-column: 1 / -1;
 }
 .rz-contact-icon {
   flex: none;
-  width: 3.8mm;
-  height: 3.8mm;
+  width: 1.8em;
+  height: 1.8em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1054,26 +1049,43 @@
   text-shadow: 0 0.4mm 3mm rgb(0 0 0 / 0.14);
 }
 /* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
-.rz-sign--on-photo {
+.rz-stamp--on-photo {
+  gap: 1.1mm;
   color: #fff;
+  font-size: 11pt;
   text-shadow: 0 0.2mm 0.8mm rgb(0 0 0 / 0.45);
 }
-.rz-sign--on-photo .rz-stamp {
-  gap: 1.2mm;
-  font-size: 12.5pt;
+.rz-stamp--on-photo[dir='ltr'] {
+  font-size: 7.4pt; /* the English words are longer */
 }
-.rz-sign--on-photo .rz-stamp[dir='ltr'] {
-  font-size: 8.4pt; /* the English words are longer */
-}
-.rz-sign--on-photo .rz-stamp-logo {
-  height: 13mm;
+.rz-stamp--on-photo .rz-stamp-logo {
+  height: 11.5mm;
   filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
+}
+/* The accounts, across from the stamp: bottom left, on the photo and on the cover. */
+.rzp-accounts {
+  position: absolute;
+  left: 9mm;
+  bottom: 7mm;
+}
+.rzp-accounts .rz-accounts {
+  gap: 5mm;
+  color: #fff;
+  font-size: 9.4pt;
+}
+/* The photo darkens toward its foot, so the accounts read on any of them. */
+.rzp-side::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--bleed)) calc(-1 * var(--bleed));
+  height: calc(34mm + var(--bleed));
+  background: linear-gradient(to top, rgb(20 10 18 / 0.78), rgb(20 10 18 / 0.58) 38%, transparent);
 }
 /* The partner logo sits centred at the foot of the photo, as in the reference. */
 .rzp-partner {
   position: absolute;
   left: 50%;
-  bottom: 14.5mm;
+  bottom: 18mm;
   height: auto;
   max-height: 42mm;
   object-fit: contain;

@@ -156,7 +156,7 @@ for (const run of RUNS) {
     // ---- studio: a bilingual calendar in Waves' design ----
     await nav(page, run, 'studio').click();
     await expect(page).toHaveURL(/\/studio$/);
-    await expect(page.getByTestId('preview').locator('[data-page="cover"] [data-waves-sign]')).toBeVisible();
+    await expect(page.getByTestId('preview').locator('[data-page="cover"] [data-waves-stamp]')).toBeVisible();
     await page.getByTestId('language-bi').click();
     await expect(page.getByTestId('preview').locator('.rz-doc')).toHaveAttribute('data-lang', 'bi');
     await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');

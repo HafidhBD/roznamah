@@ -381,7 +381,7 @@ The photo template's cover is the supplied artwork (`public/calendar/photos/full
 
 The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6.4pt) that holds it whole. In the modern and official ones, a month of more than eight occasions lists its titles alone, in three or four columns.
 
-The signature (`WavesStamp`) closes every page of every template at the right edge of the foot: «تصميم وإعداد» centred over the Waves logo, 35mm wide in the photo template, and to its left, behind a hairline, Waves' accounts and site (`WAVES_ACCOUNTS`, as linked from waves.sa).
+The signature closes every page: at the right edge of the foot «تصميم وإعداد» centred over the Waves logo (`WavesStamp`, 31mm wide in the photo template), and across from it, bottom left on the photo, Waves' accounts and site in one row with ringed icons (`WavesAccounts`, as linked from waves.sa and written as in its printed calendars). The photo darkens toward its foot so the row reads. On white footers the row stands beside the stamp.
 
 ### Component Conventions
 **The Prop, Not Override Rule.** When a primitive needs a different look, add a prop (`variant`, `size`, `Container size="narrow"`), never a conflicting `className`.

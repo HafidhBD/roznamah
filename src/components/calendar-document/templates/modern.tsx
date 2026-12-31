@@ -17,7 +17,7 @@ import {
   type MonthProps,
   type Template,
 } from '../primitives';
-import { WavesStamp } from '../WavesStamp';
+import { WavesSign } from '../WavesStamp';
 import type { SnapshotMonth } from '@/lib/snapshot-core';
 
 function Footer({ ctx, month, page }: { ctx: DocContext; month?: SnapshotMonth; page?: string }) {
@@ -31,7 +31,7 @@ function Footer({ ctx, month, page }: { ctx: DocContext; month?: SnapshotMonth; 
         )}
         <Legend ctx={ctx} month={month} />
       </div>
-      <WavesStamp lang={ctx.langs.main} />
+      <WavesSign lang={ctx.langs.main} />
     </footer>
   );
 }
@@ -178,11 +178,7 @@ function Cover({ ctx }: CoverProps) {
         <h3 className="rz-section-title">
           {ctx.t('doc.yearAtGlance')}
           <Second lang={langs.second}>{ctx.t2('doc.yearAtGlance')}</Second>
-          {count > 0 && (
-            <span className="rzm-glance-count">
-              {ctx.tn('calendar.count.short', count)}
-            </span>
-          )}
+          {count > 0 && <span className="rzm-glance-count">{ctx.tn('calendar.count.short', count)}</span>}
         </h3>
         <div className="rzm-glance-grid">
           {snap.months.map((m) => (

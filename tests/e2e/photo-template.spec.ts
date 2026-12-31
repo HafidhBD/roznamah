@@ -95,7 +95,7 @@ test('occasions: marked in the grid, listed under it, national days in their own
   await expect(month.locator('.rzp-occasion').first()).toContainText(`23 سبتمبر: ${NATIONAL}`);
 });
 
-test('the Waves stamp closes the panel: bottom right, large enough to read, its accounts beside it, with no plate', async ({
+test('the Waves stamp closes the panel: bottom right, large enough to read, its accounts across from it, with no plate', async ({
   page,
 }) => {
   await seed(page, []);
@@ -113,7 +113,7 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, its 
     const logo = s.querySelector('.rz-stamp-logo')!.getBoundingClientRect();
     const accounts = sheet.querySelector('[data-waves-accounts]')!;
     const c = accounts.getBoundingClientRect();
-    const panel = sheet.querySelector('.rzp-panel-body')!.getBoundingClientRect();
+    const partner = sheet.querySelector('.rzp-partner')!.getBoundingClientRect();
     return {
       inPanel: !!s.closest('.rzp-panel'),
       right: mm(art.right - b.right),
@@ -122,7 +122,10 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, its 
       words: s.querySelector('.rz-stamp')!.textContent,
       bottom: mm(art.bottom - b.bottom),
       logoWidth: mm(logo.width),
-      besideAccounts: c.right <= b.left && c.left >= panel.left && c.bottom <= logo.bottom + 1,
+      // On the photo half, in line with the logo's foot, under the partner's logo.
+      accountsLeft: mm(c.left - art.left),
+      accountsInPhoto: mm(c.right - art.left) < 102 && Math.abs(mm(c.bottom - logo.bottom)) < 1,
+      underPartner: mm(c.top - partner.bottom),
       accountPt: (parseFloat(getComputedStyle(accounts).fontSize) * 72) / 96,
       plate: getComputedStyle(s).backgroundColor,
       logo: s.querySelector('img')!.getAttribute('src'),
@@ -130,12 +133,15 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, its 
   });
   expect(geo.inPanel).toBe(true);
   expect(geo.right).toBeLessThan(12);
-  expect(geo.logoWidth).toBeGreaterThan(33);
+  expect(geo.logoWidth).toBeGreaterThan(30);
   expect(geo.logoUnderText).toBe(true);
   expect(geo.words).toBe('تصميم وإعداد');
   expect(geo.bottom).toBeLessThan(9);
-  expect(geo.besideAccounts).toBe(true);
-  expect(geo.accountPt).toBeGreaterThanOrEqual(7.5);
+  expect(geo.accountsLeft).toBeGreaterThan(8);
+  expect(geo.accountsLeft).toBeLessThan(12);
+  expect(geo.accountsInPhoto).toBe(true);
+  expect(geo.underPartner).toBeGreaterThan(3);
+  expect(geo.accountPt).toBeGreaterThanOrEqual(8);
   expect(geo.plate).toBe('rgba(0, 0, 0, 0)');
   expect(geo.logo).toBe('/brand/waves-white.png');
 
@@ -153,7 +159,7 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, its 
         () =>
           sheet.evaluate((el) => {
             const c = el.querySelector('[data-waves-accounts]')!.getBoundingClientRect();
-            const from = (el.querySelector('.rzp-panel-body') ?? el).getBoundingClientRect().left;
+            const from = el.querySelector('.rz-art')!.getBoundingClientRect().left;
             return (
               c.width &&
               Math.min(el.querySelector('.rz-stamp-text')!.getBoundingClientRect().left - c.right, c.left - from)
@@ -217,10 +223,7 @@ for (const language of ['ar', 'bi'] as const) {
         const art = el.querySelector('.rz-art')!.getBoundingClientRect();
         const mm = art.width / 210; // the preview scales the page to fit
         // The foot keeps its margin: nothing is pushed toward the trim, or under the stamp.
-        return (
-          list.bottom <= Math.min(accounts.top, stamp.top) &&
-          Math.max(accounts.bottom, stamp.bottom) <= art.bottom - 6.5 * mm
-        );
+        return list.bottom <= stamp.top && Math.max(accounts.bottom, stamp.bottom) <= art.bottom - 6.5 * mm;
       });
       expect(fits, `page ${index}`).toBe(true);
     }
@@ -247,7 +250,7 @@ for (const language of ['ar', 'en', 'bi'] as const) {
       const room = await month.evaluate((el) => {
         const list = el.querySelector('.rzp-occasions')!.getBoundingClientRect();
         const texts = [...el.querySelectorAll('.rzp-occasion-body')].map((t) => t.getBoundingClientRect());
-        const foot = el.querySelector('[data-waves-sign]')!.getBoundingClientRect().top;
+        const foot = el.querySelector('[data-waves-stamp]')!.getBoundingClientRect().top;
         return {
           foot: foot - list.bottom,
           inside: texts.every((t) => t.left >= list.left - 1 && t.right <= list.right + 1),
@@ -357,7 +360,7 @@ test('month names are set in the licensed display face as outlines; its font fil
   expect(fontFiles).toEqual([]);
 });
 
-test('months from the reference carry their partner logo at the foot of the photo, clear of the stamp', async ({
+test('months from the reference carry their partner logo at the foot of the photo, clear of the stamp and the accounts', async ({
   page,
 }) => {
   await seed(page, []);
@@ -378,12 +381,13 @@ test('months from the reference carry their partner logo at the foot of the phot
     return {
       centre: mm(l.left + l.width / 2 - art.left),
       bottom: mm(art.bottom - l.bottom),
+      overAccounts: mm(sheet.querySelector('[data-waves-accounts]')!.getBoundingClientRect().top - l.bottom),
       overlap: !(l.bottom <= s.top || s.bottom <= l.top || l.right <= s.left || s.right <= l.left),
     };
   });
   expect(Math.abs(geo.centre - 52.5)).toBeLessThan(1.5); // centred on the photo half
-  expect(geo.bottom).toBeGreaterThan(12);
-  expect(geo.bottom).toBeLessThan(18);
+  expect(geo.overAccounts).toBeGreaterThan(3); // at the foot, just over Waves' accounts
+  expect(geo.bottom).toBeLessThan(20);
   expect(geo.overlap).toBe(false);
 
   await goToPage(page, 3); // March has none in the reference

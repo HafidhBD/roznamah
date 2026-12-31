@@ -20,7 +20,7 @@ import {
 import { MonthOutline } from '../MonthOutline';
 import { monthTheme, photoSrc, type MonthTheme } from '../photo-themes';
 import { OrgLogo, Second, type CoverProps, type DocContext, type MonthProps, type Template } from '../primitives';
-import { WavesStamp } from '../WavesStamp';
+import { WavesAccounts, WavesStamp } from '../WavesStamp';
 
 /**
  * The month photo under the whole page. Installed photos come with their right half already
@@ -102,7 +102,7 @@ function Brand({ ctx }: { ctx: DocContext }) {
   return <div className="rzp-brand" />;
 }
 
-/** The sharp half: the stacked year at the top and the month's partner logo (if any) at the foot. */
+/** The sharp half: the stacked year at the top; the month's partner logo (if any) over Waves' accounts at the foot. */
 function PhotoSide({ year, logo = null }: { year: number; logo?: MonthTheme['logo'] }) {
   return (
     <>
@@ -111,6 +111,9 @@ function PhotoSide({ year, logo = null }: { year: number; logo?: MonthTheme['log
         // eslint-disable-next-line @next/next/no-img-element
         <img className="rzp-partner" src={logo.src} alt={logo.name} style={{ width: `${logo.width}mm` }} />
       )}
+      <div className="rzp-accounts">
+        <WavesAccounts />
+      </div>
     </>
   );
 }
@@ -134,7 +137,7 @@ const sentence = (title: string) => `${title.trim().replace(/[.。]+$/, '')}.`;
  * reference's 11 pt down. Sizes in mm unless named otherwise; `side` is the margin inside the 105 mm panel, and an
  * `inline` list runs the second language on after the first instead of under it.
  */
-const LIST_MM = 63;
+const LIST_MM = 64.5;
 const PANEL_MM = 105;
 const PT_MM = 0.3528;
 const DATE_GAP_MM = 1.4;
@@ -389,6 +392,9 @@ function Cover({ ctx }: CoverProps) {
             {langs.second && <Second lang={langs.second}>{yearRange(langs.second, snap)}</Second>}
           </p>
         )}
+      </div>
+      <div className="rzp-accounts">
+        <WavesAccounts />
       </div>
       <div className="rzp-stamp">
         <WavesStamp lang={langs.main} onPhoto />

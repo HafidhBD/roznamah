@@ -87,11 +87,9 @@ test('studio: the customer sets how the calendar reads; the look is fixed, in th
     await goToPage(page, i);
     await expect(preview(page).locator('[data-waves-stamp]')).toBeVisible();
     await expect(preview(page).locator('[data-waves-accounts] li')).toHaveText([
-      '@waves_pro',
-      '@waves.pro',
-      '@waves_pro',
-      'waves.sa',
-      'Waves Marketing Solutions',
+      'waves_pro',
+      'waves.pro',
+      'www.waves.sa',
     ]);
   }
 
