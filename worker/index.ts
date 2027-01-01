@@ -15,10 +15,11 @@ if (process.env.NODE_ENV !== 'production') {
 async function main() {
   // Imported after the env files so DATABASE_URL etc. are set when the modules initialise.
   const { createBoss, startBoss, RENDER_JOB } = await import('@/lib/queue');
-  const { launchBrowser } = await import('@/lib/render/pdf');
+  const { launchBrowser, safeMessage } = await import('@/lib/render/pdf');
   const { processDownload } = await import('@/lib/render/job');
   const { sql } = await import('@/db/client');
   const { applyRetention } = await import('@/lib/retention');
+  const { printAnnual } = await import('@/lib/render/annual');
   const { logConfigProblems } = await import('@/lib/config-check');
   logConfigProblems('worker');
 
@@ -31,6 +32,14 @@ async function main() {
     return browser;
   };
 
+  // One calendar is printed at a time, a visitor's or the annual one: each fills Chromium's memory.
+  let last: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+    const mine = last.then(work);
+    last = mine.catch(() => {});
+    return mine;
+  };
+
   const boss = await startBoss(createBoss());
   // batchSize 1 + a single work() subscription = one job at a time.
   await boss.work<RenderJobData>(
@@ -39,7 +48,7 @@ async function main() {
     async ([found]) => {
       const job = found as JobWithMetadata<RenderJobData>; // includeMetadata: true
       console.info(`[worker] job ${job.id} download ${job.data.downloadId} (attempt ${job.retryCount + 1})`);
-      await processDownload(job.data.downloadId, await liveBrowser(), job);
+      await inTurn(async () => processDownload(job.data.downloadId, await liveBrowser(), job));
     },
   );
   console.info(`[worker] listening for ${RENDER_JOB}`);
@@ -70,11 +79,23 @@ async function main() {
   void retention();
   const retentionTimer = setInterval(() => void retention(), 6 * 60 * 60 * 1000);
 
+  // The home page's ready-made calendar: at start, then again whenever the library's dates have changed.
+  let annualTimer: ReturnType<typeof setTimeout> | undefined;
+  const annual = async () => {
+    const ok = await inTurn(() => printAnnual(liveBrowser)).then(
+      () => true,
+      (err) => (console.error(`[worker] annual calendar failed: ${safeMessage(err)}`), false),
+    );
+    if (!stopping) annualTimer = setTimeout(() => void annual(), ok ? 10 * 60 * 1000 : 60 * 1000);
+  };
+  void annual();
+
   const shutdown = async (signal: string) => {
     if (stopping) return;
     stopping = true;
     clearTimeout(heartbeat);
     clearInterval(retentionTimer);
+    clearTimeout(annualTimer);
     console.info(`[worker] ${signal}: stopping`);
     await boss.stop({ graceful: true, timeout: 30_000 }).catch((e) => console.error(e));
     await browser.close().catch(() => {});

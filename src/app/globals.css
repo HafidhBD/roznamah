@@ -351,8 +351,12 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
 .rz-hero__actions {
   position: relative;
   z-index: 3;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  /* The pair shares the width of the annual calendar's button, whichever is wider. */
+  --btn-w: min(150px, 50vw - 22px);
+  grid-template-columns: repeat(2, minmax(var(--btn-w), 1fr));
+  width: fit-content;
+  margin-inline: auto;
   gap: 12px;
 }
 @media (min-width: 48rem) {
@@ -378,7 +382,29 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
     top: 31.8cqw;
     left: 50%;
     translate: -50% 0;
-    gap: max(1.8cqw, 14px);
+    --btn-w: max(10.35cqw, 150px);
+    gap: 12px max(1.8cqw, 14px);
+  }
+  /* The annual calendar's button takes a row of its own over the other two. On narrower screens the buttons stop
+     shrinking before the picture does, so the hero grows by what they need. */
+  .rz-hero[data-annual] {
+    padding-bottom: max(0px, 158px - 11.8vw);
+  }
+  .rz-hero[data-annual] .rz-hero__actions {
+    top: 27.6cqw;
+  }
+}
+
+/* A short phone: the logo and the gaps give way, so every button stands above the journey bar. */
+@media (max-width: 47.99rem) and (max-height: 700px) {
+  .rz-hero[data-annual] {
+    padding-block: 16px 24px;
+  }
+  .rz-hero[data-annual] .rz-hero__logo img {
+    width: 104px;
+  }
+  .rz-hero[data-annual] .rz-hero__stage {
+    margin-block: 8px 14px;
   }
 }
 
@@ -538,7 +564,6 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 150px;
   height: 48px;
   border-radius: 12px;
   font-family: var(--font-ui);
@@ -578,12 +603,49 @@ body:has([data-plan-bar]) [data-testid='site-footer'] {
   transition: background-position 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .rz-hero__btn:active { translate: 0 0; }
+.rz-hero__btn.rz-hero__btn--annual {
+  grid-column: 1 / -1;
+  gap: 14px;
+  height: 62px;
+  padding-inline: 20px;
+  border-color: rgb(232 196 228 / 0.5);
+}
+.rz-hero__btn--annual svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.rz-hero__btn--annual span {
+  display: grid;
+  gap: 3px;
+  line-height: 1.25;
+}
+.rz-hero__btn--annual strong {
+  font-size: 18px;
+  font-weight: 500;
+}
+.rz-hero__btn--annual small {
+  font-size: 13px;
+  color: #e8d6e6;
+}
 @media (min-width: 48rem) {
   .rz-hero__btn {
-    width: max(10.35cqw, 150px);
     height: max(3.05cqw, 46px);
     border-radius: max(0.6cqw, 10px);
     font-size: max(1.12cqw, 15px);
+  }
+  .rz-hero__btn.rz-hero__btn--annual {
+    height: max(4.3cqw, 60px);
+  }
+  .rz-hero__btn--annual svg {
+    width: max(1.7cqw, 24px);
+    height: max(1.7cqw, 24px);
+  }
+  .rz-hero__btn--annual strong {
+    font-size: max(1.28cqw, 18px);
+  }
+  .rz-hero__btn--annual small {
+    font-size: max(0.9cqw, 13px);
   }
 }
 

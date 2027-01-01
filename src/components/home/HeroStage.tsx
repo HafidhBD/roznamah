@@ -26,8 +26,10 @@ export type HeroLabels = {
   logo: string;
   year: string;
 };
+/** The ready-made calendar's button: what it says, what the file is, and where it is. */
+export type HeroAnnual = { label: string; note: string; href: string };
 
-export function HeroStage({ labels }: { labels: HeroLabels }) {
+export function HeroStage({ labels, annual }: { labels: HeroLabels; annual: HeroAnnual | null }) {
   const root = useRef<HTMLElement>(null);
   const [slots, setSlots] = useState<Slot[]>(() =>
     SLOTS.map((_, i) => ({ cur: HERO_PHOTOS[i].src, prev: null, n: 0 })),
@@ -123,7 +125,13 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
   }, []);
 
   return (
-    <section ref={root} aria-labelledby="hero-title" data-testid="hero" className="rz-hero">
+    <section
+      ref={root}
+      aria-labelledby="hero-title"
+      data-testid="hero"
+      data-annual={annual ? true : undefined}
+      className="rz-hero"
+    >
       <h1 id="hero-title" className="sr-only">
         {labels.title}
       </h1>
@@ -208,6 +216,32 @@ export function HeroStage({ labels }: { labels: HeroLabels }) {
       </div>
 
       <div className="rz-hero__actions">
+        {annual && (
+          <a
+            href={annual.href}
+            download
+            data-testid="hero-annual"
+            className={cx('rz-hero__btn rz-hero__btn--annual', focusRing)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.75}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M12 15V3" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            </svg>
+            <span>
+              <strong>{annual.label}</strong>
+              <small>{annual.note}</small>
+            </span>
+          </a>
+        )}
         <Link href="#plan" data-testid="hero-cta" className={cx('rz-hero__btn', focusRing)}>
           {labels.cta}
         </Link>

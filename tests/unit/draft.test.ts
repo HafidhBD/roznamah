@@ -4,7 +4,7 @@ import { db, sql } from '@/db/client';
 import { calendars, events } from '@/db/schema';
 import { DELETE as delEvent, PATCH as changeEvents, POST as postEvent } from '@/app/api/draft/events/route';
 import { GET, PATCH } from '@/app/api/draft/route';
-import { listNationalEventViews, resolveDraft } from '@/lib/draft';
+import { listLibraryEventViews, resolveDraft } from '@/lib/draft';
 
 const tokens: string[] = [];
 afterAll(async () => {
@@ -219,33 +219,22 @@ describe('PATCH /api/draft/events', () => {
   });
 });
 
-describe('listNationalEventViews', () => {
-  const slugs = ['t-nat-on', 't-nat-off', 't-intl-on'].map((s) => `${s}-${Date.now()}`);
+describe('listLibraryEventViews', () => {
+  const slugs = ['t-lib-on', 't-lib-off', 't-lib-other'].map((s) => `${s}-${Date.now()}`);
   afterAll(async () => {
     await db.delete(events).where(inArray(events.slug, slugs));
   });
 
-  it('returns only active national events with occurrences in the span', async () => {
-    const base = { titleEn: 'x', recurrence: 'gregorian_fixed' as const, gMonth: 3, gDay: 5 };
-    const [on, off, intl] = await db
-      .insert(events)
-      .values([
-        { ...base, slug: slugs[0], titleAr: 'وطنية فعالة', kind: 'national', color: '#123456', active: true },
-        { ...base, slug: slugs[1], titleAr: 'وطنية معطلة', kind: 'national', color: '#654321', active: false },
-        { ...base, slug: slugs[2], titleAr: 'دولية', kind: 'international', color: '#abcdef', active: true },
-      ])
-      .returning({ id: events.id });
-
-    const views = await listNationalEventViews('2027-01-01', 'ar', '#6d3df5');
-    const ids = views.map((v) => v.eventId);
-    expect(ids).toContain(on.id);
-    expect(ids).not.toContain(off.id);
-    expect(ids).not.toContain(intl.id);
-    expect(views.every((v) => v.kind === 'national')).toBe(true);
-    const mine = views.find((v) => v.eventId === on.id)!;
-    expect(mine.color).toBe('#123456');
-    expect(mine.title).toBe('وطنية فعالة');
-    expect(mine.occurrences.length).toBeGreaterThan(0);
-    expect(mine.occurrences[0].start).toBe('2027-03-05');
+  it('returns only the named occasions that are active, on their days', async () => {
+    const base = { titleEn: 'x', recurrence: 'gregorian_fixed' as const, gMonth: 3, gDay: 5, kind: 'national' as const };
+    await db.insert(events).values([
+      { ...base, slug: slugs[0], titleAr: 'فعالة', color: '#123456', active: true },
+      { ...base, slug: slugs[1], titleAr: 'معطلة', color: '#654321', active: false },
+      { ...base, slug: slugs[2], titleAr: 'غير مطلوبة', color: '#abcdef', active: true },
+    ]);
+    const views = await listLibraryEventViews([slugs[0], slugs[1], 'no-such-occasion'], '2027-01-01', 'ar');
+    expect(views).toHaveLength(1);
+    expect(views[0]).toMatchObject({ title: 'فعالة', color: '#123456' });
+    expect(views[0].occurrences.map((o) => o.start)).toEqual(['2027-03-05']);
   });
 });

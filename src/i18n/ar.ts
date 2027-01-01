@@ -69,6 +69,8 @@ export const ar = {
   'plan.hero.title': 'عامك بتوقيعك',
   'plan.hero.subtitle': 'اختر مناسبات مؤسستك، واستلم تقويمك جاهزًا للطباعة.',
   'plan.hero.body': 'حدّد مجال أعمالك، لنقترح عليك أبرز المناسبات والأيام العالمية التي تهمّك.',
+  'plan.hero.annual': 'حمّل التقويم السنوي',
+  'plan.hero.annualNote': 'ملف PDF جاهز بالمناسبات الرئيسية',
   'plan.hero.cta': 'خطّط تقويمك',
   'plan.hero.open': 'افتح تقويمك',
   'plan.hero.logoAlt': 'الحي يحيّيك',
