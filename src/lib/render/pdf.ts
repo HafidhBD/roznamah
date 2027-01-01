@@ -16,7 +16,11 @@ const ASSETS_TIMEOUT_MS = 30_000;
 const PDF_TIMEOUT_MS = 120_000;
 
 export function launchBrowser(): Promise<Browser> {
-  return chromium.launch(existsSync(BUNDLED_CHROMIUM) ? { executablePath: BUNDLED_CHROMIUM } : {});
+  return chromium.launch({
+    ...(existsSync(BUNDLED_CHROMIUM) ? { executablePath: BUNDLED_CHROMIUM } : {}),
+    // Playwright's headless shell rounds every letter's width to whole pixels, which spreads small text by some 8%.
+    args: ['--font-render-hinting=none'],
+  });
 }
 
 /**

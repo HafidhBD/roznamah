@@ -1006,7 +1006,9 @@
 
 /* ---------- photo ----------
    The page is one photo; its right half (physical, in both directions) is a frosted copy of the
-   same photo under the month's tint. Vars: --tint --sky (per page), --naskh --didone (doc). */
+   same photo under the month's tint. Vars: --tint --sky (per page), --naskh --didone (doc).
+   No text-shadow here: in a PDF each shadowed word becomes a picture of its own, a thousand in all. An iPhone
+   draws those as dark boxes behind the words, and turns the pages slowly. */
 
 .rzp-page {
   position: absolute;
@@ -1046,14 +1048,12 @@
   line-height: 0.92;
   letter-spacing: 0;
   font-variant-numeric: lining-nums;
-  text-shadow: 0 0.4mm 3mm rgb(0 0 0 / 0.14);
 }
-/* On the photo the stamp has no plate: a white logo and white text, with a soft shadow to read on bright skies. */
+/* On the photo the stamp has no plate: a white logo, with a soft shadow to read on bright skies, and white text. */
 .rz-stamp--on-photo {
   gap: 1mm;
   color: #fff;
   font-size: 9.6pt;
-  text-shadow: 0 0.2mm 0.8mm rgb(0 0 0 / 0.45);
 }
 .rz-stamp--on-photo[dir='ltr'] {
   font-size: 6.5pt; /* the English words are longer */
@@ -1141,7 +1141,6 @@
   align-items: center;
   padding: 16mm 11mm 12mm;
   text-align: center;
-  text-shadow: 0 0.2mm 1.2mm rgb(0 0 0 / 0.12);
 }
 .rzp-brand {
   flex: none;
@@ -1479,10 +1478,4 @@
   left: auto;
   right: 9mm;
   bottom: 7mm;
-}
-
-/* The digital PDF: every shadowed word becomes a picture of its own in the file, a thousand in all, which makes
-   phones slow to turn its pages. Text sits on the tinted panel, so it reads without them. */
-.rz-doc[data-digital] * {
-  text-shadow: none;
 }
