@@ -132,8 +132,8 @@ export type CalendarEventView = {
 type EventRow = typeof events.$inferSelect;
 type OverrideRow = typeof eventOccurrences.$inferSelect;
 
-/** One catalogue event as the calendar sees it (shared by a draft's events and the national preview). */
-function eventView(
+/** One catalogue event as the calendar sees it (shared by a draft's events and the annual calendar). */
+export function eventView(
   id: string,
   ev: EventRow,
   overrides: OverrideRow[],
@@ -160,25 +160,23 @@ function eventView(
 const byFirstOccurrence = (a: CalendarEventView, b: CalendarEventView) =>
   (a.occurrences[0]?.start ?? '9999').localeCompare(b.occurrences[0]?.start ?? '9999');
 
-/**
- * Every active national occasion over the 12 months from `startMonth`, for previews shown before a
- * visitor has a draft (the home hero). Reads only; never creates a draft.
- */
-export async function listNationalEventViews(
+/** The library occasions with these slugs that are active and fall in the 12 months from `startMonth`. */
+export async function listLibraryEventViews(
+  slugs: readonly string[],
   startMonth: string,
   lang: 'ar' | 'en',
-  primary: string,
 ): Promise<CalendarEventView[]> {
   const rows = await db
     .select()
     .from(events)
-    .where(and(eq(events.kind, 'national'), eq(events.active, true)));
+    .where(and(inArray(events.slug, [...slugs]), eq(events.active, true)))
+    .orderBy(events.slug);
   const ids = rows.map((r) => r.id);
   const overrides = ids.length
     ? await db.select().from(eventOccurrences).where(inArray(eventOccurrences.eventId, ids))
     : [];
   return rows
-    .map((ev) => eventView(ev.id, ev, overrides, startMonth, lang, primary))
+    .map((ev) => eventView(ev.id, ev, overrides, startMonth, lang, defaultDesign.primary))
     .filter((v) => v.occurrences.length > 0)
     .sort(byFirstOccurrence);
 }

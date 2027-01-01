@@ -114,4 +114,5 @@ docker compose ps
 - Startup lines `[app] CONFIG ERROR: ...` / `[worker] CONFIG ERROR: ...` name any missing or half-set variable.
 - Chromium runs without its sandbox (Playwright default in containers), relying on container isolation; `shm_size: 1gb` avoids shared-memory crashes.
 - `worker` runs with `mem_limit: 2g`, `init: true`, `shm_size: 1gb` for Chromium.
+- The home page's ready-made calendar lives in `/data/files/annual`. The worker prints it at start (`[worker] annual calendar (ar) in … ms`) and again within ten minutes of a date changing in the library; until it exists the home page shows no download button.
 - The `migrate` service runs `node worker/dist/migrate.js && node worker/dist/seed.js` (seed is insert-only; admin edits are never overwritten).

@@ -332,6 +332,9 @@ The approved footer artwork, rebuilt live (`ClosingBand`, `public/band`): plum w
 ### Glass button (`.rz-glass-btn`)
 For plum grounds only: a mauve gradient lit from below, 1px pale border, 12px corners, 56px high, regular weight. The shared Button's filled variants take the same look on the public site.
 
+### The annual calendar's button
+The first thing in the hero, over the other two and as wide as both: Waves' ready-made calendar with the year's main occasions (`src/lib/annual.ts`), downloaded in one press with no form. The same plum glass as the others, set apart by its size, its download icon and a second line that says what the file is. The file is the calendar document in Waves' own design, A4 for print, in the page's language; the worker prints it at start and again when the library's dates change. Until it exists the button is left out.
+
 ### Plan Builder (signature)
 Two halves edge to edge (`Questions`, `LiveCalendar`): white at the start with the four questions, a pale plum (#f4edf2) at the end, so the calendar does not run into the dark hero above it, with the calendar the answers are making. The questions are one list between 1px rules. One is open under a 2px purple rule: a bold title, a hint, and its options in two columns read downward, each with a line icon (Lucide drawings kept in `icons.tsx`); a chosen one takes the Lavender Wash and a tick. The closed ones show the question small and the answer bold, with «تغيير», or «اختر» while unanswered; the whole row is the button. Choosing a sector opens the next question by itself after 380ms unless the visitor does something else or has already answered it. When a question opens, focus moves to its title.
 

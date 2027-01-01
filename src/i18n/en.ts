@@ -74,6 +74,8 @@ export const en: Messages = {
   'plan.hero.subtitle': 'Choose your organization’s occasions and get your calendar ready to print.',
   'plan.hero.body':
     'Tell us your line of business, and we will suggest the key occasions and international days that matter to you.',
+  'plan.hero.annual': 'Download the annual calendar',
+  'plan.hero.annualNote': 'A ready PDF with the main occasions',
   'plan.hero.cta': 'Plan your calendar',
   'plan.hero.open': 'Open your calendar',
   'plan.hero.logoAlt': 'Al-Hay Yuhayik',

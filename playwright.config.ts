@@ -44,7 +44,11 @@ export default defineConfig({
   globalSetup: './tests/e2e/global-setup.ts',
   use: {
     baseURL,
-    launchOptions: existsSync(chromium) ? { executablePath: chromium } : {},
+    launchOptions: {
+      ...(existsSync(chromium) ? { executablePath: chromium } : {}),
+      // Without a UTF-8 locale Chromium saves a file with an Arabic name as «download».
+      env: { ...(process.env as Record<string, string>), LC_ALL: 'C.UTF-8' },
+    },
   },
   webServer: {
     command: `next dev -p ${port}`,

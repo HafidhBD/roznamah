@@ -7,6 +7,7 @@ import { draftKey, getDraft, listEventViews } from '@/lib/draft';
 import { HeroStage } from '@/components/home/HeroStage';
 import { ClosingBand } from '@/components/home/ClosingBand';
 import { getLang, t, type Lang } from '@/i18n';
+import { annualReady } from '@/lib/annual';
 import { DEFAULT_START_MONTH, startMonths } from '@/lib/edition';
 import { recommend, type Selections } from '@/lib/recommend';
 
@@ -48,9 +49,10 @@ export default async function Page() {
 
   const startMonth = draft?.startMonth ?? DEFAULT_START_MONTH;
   const selections = draft?.selections ?? emptySelections;
-  const [views, suggested] = await Promise.all([
+  const [views, suggested, annual] = await Promise.all([
     draft ? listEventViews(draft, lang) : [],
     recommend(selections, startMonth),
+    annualReady(lang),
   ]);
 
   return (
@@ -63,6 +65,11 @@ export default async function Page() {
           logo: t(lang, 'plan.hero.logoAlt'),
           year: t(lang, 'plan.hero.yearAlt'),
         }}
+        annual={
+          annual
+            ? { label: t(lang, 'plan.hero.annual'), note: t(lang, 'plan.hero.annualNote'), href: `/api/annual/${lang}` }
+            : null
+        }
       />
       <PlanBuilder
         key={draftKey(lang, draft)}

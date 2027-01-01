@@ -1,6 +1,7 @@
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type BrowserContext } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import postgres from 'postgres';
 
 const tokens: string[] = [];
@@ -59,6 +60,43 @@ test('hero CTA scrolls to the plan builder', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('hero-cta').click();
   await expect(page.locator('#plan')).toBeInViewport();
+});
+
+test('the first thing on the home page is the ready-made annual calendar, in the visitor’s language', async ({ browser }) => {
+  // The worker prints it once at the start of the run.
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  const button = page.getByTestId('hero-annual');
+  await expect(async () => {
+    await page.goto('/');
+    await expect(button).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 90_000 });
+  await expect(button).toContainText('حمّل التقويم السنوي');
+  // All three buttons stand clear of the steps at the foot of a short phone, the annual calendar first.
+  const bar = (await page.locator('nav:has([data-testid^=bottom-nav-])').boundingBox())!;
+  const tops = [];
+  for (const id of ['hero-annual', 'hero-cta', 'hero-open']) {
+    const box = (await page.getByTestId(id).boundingBox())!;
+    expect(box.y + box.height, id).toBeLessThanOrEqual(bar.y);
+    tops.push(box.y);
+  }
+  expect(tops[0]).toBeLessThan(tops[1]);
+
+  const save = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    return { name: download.suggestedFilename(), pdf: await PDFDocument.load(readFileSync(await download.path())) };
+  };
+  const ar = await save();
+  expect(ar.name).toBe('تقويم ويفز السنوي 2027.pdf');
+  expect(ar.pdf.getPageCount()).toBe(13);
+  expect(ar.pdf.getTitle()).toBe('تقويم ويفز السنوي');
+  expect((await ctx.cookies()).some((c) => c.name === 'rz_draft'), 'no calendar is started for it').toBe(false);
+
+  await page.getByTestId('lang-toggle').click();
+  await expect(button).toContainText('Download the annual calendar');
+  expect((await save()).name).toBe('Waves Annual Calendar 2027.pdf');
+  expect((await page.request.get('/api/annual/fr')).status()).toBe(404);
+  await ctx.close();
 });
 
 test('home makes no claims about unbuilt formats', async ({ page }) => {
