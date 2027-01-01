@@ -38,7 +38,7 @@ export function WavesStamp({ lang, onPhoto = false }: { lang: Lang; onPhoto?: bo
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="rz-stamp-logo"
-        src={onPhoto ? '/brand/waves-white.png' : '/brand/waves.png'}
+        src={onPhoto ? '/brand/waves-white.svg' : '/brand/waves.png'}
         alt={t(lang, 'doc.stamp.alt')}
       />
     </div>

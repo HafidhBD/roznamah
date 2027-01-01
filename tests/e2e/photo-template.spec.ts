@@ -143,7 +143,7 @@ test('the Waves stamp closes the panel: bottom right, large enough to read, its 
   expect(geo.underPartner).toBeGreaterThan(3);
   expect(geo.accountPt).toBeGreaterThanOrEqual(8);
   expect(geo.plate).toBe('rgba(0, 0, 0, 0)');
-  expect(geo.logo).toBe('/brand/waves-white.png');
+  expect(geo.logo).toBe('/brand/waves-white.svg');
 
   // The cover, in English, whose stamp has the longer words: the accounts stay clear of it and on the sheet.
   expect((await page.request.patch('/api/draft', { data: { design: { language: 'en' } } })).ok()).toBeTruthy();

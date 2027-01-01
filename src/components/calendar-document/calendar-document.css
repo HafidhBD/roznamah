@@ -1049,7 +1049,8 @@
   letter-spacing: 0;
   font-variant-numeric: lining-nums;
 }
-/* On the photo the stamp has no plate: a white logo, with a soft shadow to read on bright skies, and white text. */
+/* On the photo the stamp has no plate: a white logo and white text. A filter here would turn the drawn logo into a
+   300 dpi picture, which looks jagged when someone zooms in. */
 .rz-stamp--on-photo {
   gap: 1mm;
   color: #fff;
@@ -1060,7 +1061,6 @@
 }
 .rz-stamp--on-photo .rz-stamp-logo {
   height: 10mm;
-  filter: drop-shadow(0 0.2mm 0.6mm rgb(0 0 0 / 0.4));
 }
 /* The accounts, across from the stamp: bottom left, on the photo and on the cover. */
 .rzp-accounts {
