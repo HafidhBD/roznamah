@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import postgres from 'postgres';
 import { defaultDesign, type Design } from '../../src/lib/design';
 import type { CalendarEventView } from '../../src/lib/draft';
@@ -80,6 +80,15 @@ async function firstPageSize(file: string) {
   return { pages: doc.getPageCount(), width, height };
 }
 
+/** The grey pictures Chromium makes of blurred text shadows, one for each word. */
+async function shadowPictures(file: string) {
+  const doc = await PDFDocument.load(readFileSync(file));
+  const is = (o: PDFRawStream, key: string, value: string) => o.dict.get(PDFName.of(key)) === PDFName.of(value);
+  return doc.context
+    .enumerateIndirectObjects()
+    .filter(([, o]) => o instanceof PDFRawStream && is(o, 'Subtype', 'Image') && is(o, 'ColorSpace', 'DeviceGray') && is(o, 'Filter', 'DCTDecode')).length;
+}
+
 test.describe('wall PDF', () => {
   test.setTimeout(240_000);
 
@@ -125,6 +134,7 @@ test.describe('wall PDF', () => {
     expect(Math.abs(size.width - 216 * PT_PER_MM)).toBeLessThanOrEqual(1);
     expect(Math.abs(size.height - 303 * PT_PER_MM)).toBeLessThanOrEqual(1);
     expectArabicText(out);
+    expect(await shadowPictures(out), 'an iPhone draws each as a dark box behind the word').toBe(0);
   });
 
   test('digital: the photos keep every pixel, in a file still light enough for a chat', async ({ request }, testInfo) => {

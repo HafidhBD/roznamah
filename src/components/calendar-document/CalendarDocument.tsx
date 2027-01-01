@@ -73,7 +73,6 @@ export function CalendarDocument({ data, format = DEFAULT_FORMAT, mode, pages }:
       className="rz-doc"
       data-template={design.template}
       data-mode={mode}
-      data-digital={(mode === 'print' && format.kind === 'digital') || undefined}
       data-lang={design.language}
       lang={langs.main}
       dir={langs.dir}
