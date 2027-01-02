@@ -78,7 +78,11 @@ export function CalendarDocument({ data, format = DEFAULT_FORMAT, mode, pages }:
       dir={langs.dir}
       style={vars}
     >
-      {mode === 'print' && <style>{`@page { size: ${width}mm ${height}mm; margin: 0; }`}</style>}
+      {/* Next's hidden announcer stands a pixel past the page, for which Chromium shrinks the whole calendar and leaves
+          a white hairline at the foot and the right of every page. */}
+      {mode === 'print' && (
+        <style>{`@page { size: ${width}mm ${height}mm; margin: 0; } next-route-announcer { display: none; }`}</style>
+      )}
       {want(0) && (
         <Page kind="cover" format={format}>
           <CoverPage ctx={ctx} />

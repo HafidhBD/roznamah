@@ -380,7 +380,9 @@ Tables, inline styles and the literal palette constant; Waves logo, Readex headi
 ### Calendar Document (print)
 The photo template, in Waves' own colours, is the only one offered (modern and official stay in the code); out-of-month days quiet, cell line budgets measured in millimetres, never-clipped «+N» lines, grids sized to the month's weeks.
 
-The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon, the calligraphy. Nothing of the customer's is added to it, only (when the calendar does not start in January) the range under the calligraphy, and the signature at the foot. For any other year `cover-blank.webp` carries the ribbon, that year and the calligraphy.
+The photo template's cover is the supplied artwork (`public/calendar/photos/full/cover-2027.jpg`): plum cloth, the year woven with the ribbon; the calligraphy is drawn over it (`public/brand/alhay-yuhayik.svg`). Nothing of the customer's is added to it, only (when the calendar does not start in January) the range under the calligraphy, and the signature at the foot. For any other year `cover-blank.webp` carries the ribbon and that year.
+
+The photo template's pictures are 2828×4000, 342 dots an inch on A4. The supplied ones were 1414×2000: landscapes had their fine detail restored, and photographs with people in them (February, June, September) and the writing on the flag were only enlarged, never redrawn. Logos in one colour are outlines.
 
 The photo template prints every occasion of the month: the list takes the first of a fixed set of sizes (11pt down to 6pt) that holds it whole. A bilingual list sets the dates down the middle, the English titles from the left edge and the Arabic from the right, with a hairline between dates. In the modern and official ones, a month of more than eight occasions lists its titles alone, in three or four columns.
 

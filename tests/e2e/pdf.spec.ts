@@ -2,14 +2,16 @@
  * Wall-calendar PDF: renders a stored download snapshot through the print route with real
  * Chromium (the configured dev server must have RENDER_SECRET; playwright.config sets one).
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import postgres from 'postgres';
+import sharp from 'sharp';
 import { defaultDesign, type Design } from '../../src/lib/design';
 import type { CalendarEventView } from '../../src/lib/draft';
 import { DIGITAL_FORMAT, encodePageFormat } from '../../src/lib/print-sizes';
-import { renderPdf } from '../../src/lib/render/pdf';
+import { printUrl, renderPdf } from '../../src/lib/render/pdf';
 import { assembleSnapshot } from '../../src/lib/snapshot-core';
 import { containsArabicWord, joinSplitLetters, pdfText, tokensNear } from './pdf-text';
 
@@ -89,6 +91,22 @@ async function shadowPictures(file: string) {
     .filter(([, o]) => o instanceof PDFRawStream && is(o, 'Subtype', 'Image') && is(o, 'ColorSpace', 'DeviceGray') && is(o, 'Filter', 'DCTDecode')).length;
 }
 
+/** How bright the last row and the last column of a page are: 255 is bare paper. */
+async function lastEdges(file: string, page: number) {
+  const args = ['-r', '300', '-f', `${page}`, '-l', `${page}`, '-png', file];
+  const { data, info } = await sharp(execFileSync('pdftoppm', args, { maxBuffer: 1 << 28 }))
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const mean = (at: (i: number) => number, n: number) =>
+    Array.from({ length: n }, (_, i) => data[at(i)]).reduce((sum, v) => sum + v, 0) / n;
+  const { width, height } = info;
+  return {
+    bottom: mean((i) => (height - 1) * width + i, width),
+    right: mean((i) => i * width + width - 1, height),
+  };
+}
+
 test.describe('wall PDF', () => {
   test.setTimeout(240_000);
 
@@ -137,15 +155,36 @@ test.describe('wall PDF', () => {
     expect(await shadowPictures(out), 'an iPhone draws each as a dark box behind the word').toBe(0);
   });
 
-  test('digital: the photos keep every pixel, in a file still light enough for a chat', async ({ request }, testInfo) => {
+  test('photo template, A4 without bleed: the photo reaches the very edge of the paper', async ({ page }, testInfo) => {
+    const format = { kind: 'wall', size: 'A4', bleed: false } as const;
+    await page.goto(printUrl(downloadIds.photo, format, testInfo.project.use.baseURL));
+    // Next adds this to the page a moment after it loads; it must not make the page wider than the paper.
+    await page.waitForSelector('next-route-announcer', { state: 'attached' });
+    const out = testInfo.outputPath('photo-a4.pdf');
+    await page.pdf({ printBackground: true, preferCSSPageSize: true, path: out });
+    const february = await lastEdges(out, 3);
+    expect(february.bottom, 'a white hairline at the foot').toBeLessThan(200);
+    expect(february.right, 'a white hairline at the right').toBeLessThan(200);
+  });
+
+  test('digital: photos and logos sharp when zoomed, in a file still light enough for a chat', async ({ request }, testInfo) => {
     const query = `format=${encodePageFormat(DIGITAL_FORMAT)}&key=${encodeURIComponent(process.env.RENDER_SECRET!)}`;
     const html = await (await request.get(`/print/${downloadIds.photo}?${query}`)).text();
     expect(html).toContain('/calendar/photos/phone/01.jpg');
-    expect(html).toContain('/calendar/logos/phone/01.webp');
+    expect(html).toContain('/calendar/logos/01.webp');
     expect(html).not.toContain('/calendar/photos/light/');
-    const res = await renderPdf(downloadIds.photo, DIGITAL_FORMAT, testInfo.outputPath('digital.pdf'));
+    const out = testInfo.outputPath('digital.pdf');
+    const res = await renderPdf(downloadIds.photo, DIGITAL_FORMAT, out);
     expect(res.pages).toBe(13);
-    expect(res.bytes).toBeLessThan(8_000_000);
+    expect(res.bytes).toBeLessThan(13_000_000);
+    const list = execFileSync('pdfimages', ['-list', out], { encoding: 'utf8' }).trim().split('\n').slice(2);
+    const pictures = list.map((row) => row.trim().split(/\s+/)).map((c) => ({ page: +c[0], photo: c[8] === 'jpeg', ppi: +c[12] }));
+    const photos = pictures.filter((p) => p.photo);
+    expect(photos.map((p) => p.page)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    for (const { page, ppi } of photos) expect(ppi, `the photo on page ${page}, in dots an inch`).toBeGreaterThan(300);
+    for (const { page, ppi } of pictures.filter((p) => !p.photo)) expect(ppi, `the logo on page ${page}`).toBeGreaterThan(600);
+    // Waves' logo, the cover's calligraphy and the one-colour partner logos are drawn, sharp at any zoom: no picture of them.
+    for (const page of [1, 3, 5, 6, 9, 13]) expect(pictures.filter((p) => p.page === page), list.join('\n')).toHaveLength(1);
   });
 
   test('A3 with bleed: 13 pages of (297+6)×(420+6) mm; Arabic and mixed text extract', async ({}, testInfo) => {

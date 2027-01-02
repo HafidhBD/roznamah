@@ -135,7 +135,7 @@ test('download A4: dialog → email link → ready page → PDF', async ({ page 
 
   // The phone's version stays light enough for a chat.
   const digital = await page.request.get((await page.getByTestId('file-roznamah-digital.pdf').getAttribute('href'))!);
-  expect((await digital.body()).length).toBeLessThan(8_000_000);
+  expect((await digital.body()).length).toBeLessThan(13_000_000);
 });
 
 test('an unknown download link shows the request-again state', async ({ page }) => {
