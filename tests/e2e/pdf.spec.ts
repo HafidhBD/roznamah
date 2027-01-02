@@ -171,7 +171,7 @@ test.describe('wall PDF', () => {
     const query = `format=${encodePageFormat(DIGITAL_FORMAT)}&key=${encodeURIComponent(process.env.RENDER_SECRET!)}`;
     const html = await (await request.get(`/print/${downloadIds.photo}?${query}`)).text();
     expect(html).toContain('/calendar/photos/phone/01.jpg');
-    expect(html).toContain('/calendar/logos/phone/01.webp');
+    expect(html).toContain('/calendar/logos/01.webp');
     expect(html).not.toContain('/calendar/photos/light/');
     const out = testInfo.outputPath('digital.pdf');
     const res = await renderPdf(downloadIds.photo, DIGITAL_FORMAT, out);
@@ -182,6 +182,7 @@ test.describe('wall PDF', () => {
     const photos = pictures.filter((p) => p.photo);
     expect(photos.map((p) => p.page)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
     for (const { page, ppi } of photos) expect(ppi, `the photo on page ${page}, in dots an inch`).toBeGreaterThan(300);
+    for (const { page, ppi } of pictures.filter((p) => !p.photo)) expect(ppi, `the logo on page ${page}`).toBeGreaterThan(600);
     // Waves' logo, the cover's calligraphy and the one-colour partner logos are drawn, sharp at any zoom: no picture of them.
     for (const page of [1, 3, 5, 6, 9, 13]) expect(pictures.filter((p) => p.page === page), list.join('\n')).toHaveLength(1);
   });

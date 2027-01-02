@@ -48,10 +48,8 @@ export type MonthTheme = Required<Omit<Theme, 'logo'>> & {
   logo: { src: string; name: string; width: number } | null;
 };
 
-function logoSrc(weight: ArtWeight, mm: string, drawn?: true) {
-  if (drawn && weight !== 'light') return `/calendar/logos/${mm}.svg`;
-  return `/calendar/logos/${weight === 'full' ? '' : `${weight}/`}${mm}.webp`;
-}
+const logoSrc = (weight: ArtWeight, mm: string, drawn?: true) =>
+  `/calendar/logos/${weight === 'light' ? `light/${mm}.webp` : `${mm}.${drawn ? 'svg' : 'webp'}`}`;
 
 export function monthTheme(month0: number, weight: ArtWeight): MonthTheme {
   const n = month0 + 1;
