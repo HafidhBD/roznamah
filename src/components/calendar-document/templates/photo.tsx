@@ -386,7 +386,7 @@ function Month({ ctx, month }: MonthProps) {
 const ARTWORK_YEAR = 2027;
 
 /**
- * The cover, as designed: the artwork full bleed, the customer's logo (or name) above the year, and their
+ * The cover, as designed: the artwork full bleed, the calligraphy drawn over it, the customer's logo (or name) above the year, and their
  * own title under the calligraphy. A calendar of another year keeps the same cloth, ribbon and calligraphy
  * with its own year set over them.
  */
@@ -412,10 +412,14 @@ function Cover({ ctx }: CoverProps) {
           <p className="rzp-cover-year" dir="ltr">
             {first.year}
           </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="rzp-cover-greeting" src="/hero/alhay-yuhayik.png" alt="" />
         </div>
       )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="rzp-cover-greeting"
+        src={ctx.art === 'light' ? '/hero/alhay-yuhayik.png' : '/brand/alhay-yuhayik.svg'}
+        alt=""
+      />
       <div className="rzp-cover-brand">
         {ctx.logo && <OrgLogo ctx={ctx} className="rzp-cover-logo" />}
         {ctx.org && <p className={ctx.logo ? 'rzp-cover-org' : 'rzp-cover-org is-lead'}>{ctx.org}</p>}

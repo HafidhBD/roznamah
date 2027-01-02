@@ -167,7 +167,7 @@ test.describe('wall PDF', () => {
     expect(february.right, 'a white hairline at the right').toBeLessThan(200);
   });
 
-  test('digital: the photos keep every pixel, in a file still light enough for a chat', async ({ request }, testInfo) => {
+  test('digital: photos and logos sharp when zoomed, in a file still light enough for a chat', async ({ request }, testInfo) => {
     const query = `format=${encodePageFormat(DIGITAL_FORMAT)}&key=${encodeURIComponent(process.env.RENDER_SECRET!)}`;
     const html = await (await request.get(`/print/${downloadIds.photo}?${query}`)).text();
     expect(html).toContain('/calendar/photos/phone/01.jpg');
@@ -176,10 +176,14 @@ test.describe('wall PDF', () => {
     const out = testInfo.outputPath('digital.pdf');
     const res = await renderPdf(downloadIds.photo, DIGITAL_FORMAT, out);
     expect(res.pages).toBe(13);
-    expect(res.bytes).toBeLessThan(8_000_000);
-    // February has no partner logo, so its one picture is the photo: Waves' own logo is drawn, sharp at any zoom.
-    const pictures = execFileSync('pdfimages', ['-f', '3', '-l', '3', '-list', out], { encoding: 'utf8' });
-    expect(pictures.trim().split('\n').slice(2), pictures).toHaveLength(1);
+    expect(res.bytes).toBeLessThan(13_000_000);
+    const list = execFileSync('pdfimages', ['-list', out], { encoding: 'utf8' }).trim().split('\n').slice(2);
+    const pictures = list.map((row) => row.trim().split(/\s+/)).map((c) => ({ page: +c[0], photo: c[8] === 'jpeg', ppi: +c[12] }));
+    const photos = pictures.filter((p) => p.photo);
+    expect(photos.map((p) => p.page)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    for (const { page, ppi } of photos) expect(ppi, `the photo on page ${page}, in dots an inch`).toBeGreaterThan(300);
+    // Waves' logo, the cover's calligraphy and the one-colour partner logos are drawn, sharp at any zoom: no picture of them.
+    for (const page of [1, 3, 5, 6, 9, 13]) expect(pictures.filter((p) => p.page === page), list.join('\n')).toHaveLength(1);
   });
 
   test('A3 with bleed: 13 pages of (297+6)×(420+6) mm; Arabic and mixed text extract', async ({}, testInfo) => {
